@@ -639,7 +639,7 @@
                         </span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-noa-slate/15 text-noa-slate">お客様には非公開</span>
                     </div>
-                    <p class="text-[11px] text-noa-muted">※オーナー予定を登録すると、該当日は自動的に「予約不可」になります。</p>
+                    <p class="text-[11px] text-noa-muted">※「終日」または「細かく時間指定」で登録でき、指定時間帯は予約枠から自動除外されます（前後30分準備考慮）。</p>
 
                     <div class="grid grid-cols-3 gap-1.5" id="owner-event-categories">
                         <button type="button" onclick="selectOwnerCategory('撮影')" class="cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs">撮影</button>
@@ -649,13 +649,37 @@
                         <button type="button" onclick="selectOwnerCategory('その他')" class="cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs">その他</button>
                     </div>
 
-                    <div class="flex gap-2">
-                        <input type="time" id="owner-event-start" value="10:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
-                        <input type="time" id="owner-event-end" value="16:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="owner-event-mode-allday" onclick="setOwnerEventMode('allday')" class="py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all">
+                            終日
+                        </button>
+                        <button type="button" id="owner-event-mode-range" onclick="setOwnerEventMode('range')" class="py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all">
+                            細かく時間指定
+                        </button>
                     </div>
+
+                    <div id="owner-event-time-range" class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] text-noa-muted">
+                            <span>開始〜終了時刻（細かく指定可能）</span>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="applyQuickOwnerTimePreset('10:00', '12:00')" class="px-2 py-0.5 rounded bg-white border border-noa-border text-[10px] text-noa-text">10:00-12:00</button>
+                                <button type="button" onclick="applyQuickOwnerTimePreset('13:00', '15:00')" class="px-2 py-0.5 rounded bg-white border border-noa-border text-[10px] text-noa-text">13:00-15:00</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="time" id="owner-event-start" step="60" value="10:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
+                            <span class="text-xs text-noa-muted">〜</span>
+                            <input type="time" id="owner-event-end" step="60" value="12:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                    </div>
+
+                    <div id="owner-event-allday-note" class="hidden p-2.5 rounded-xl bg-white border border-noa-slate/30 text-[11px] text-slate-700">
+                        終日（10:00〜16:00）をオーナー予定としてブロックします。
+                    </div>
+
                     <input type="text" id="owner-event-memo" placeholder="予定の詳細メモ（オーナーのみ閲覧可能）" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
-                    <button type="button" onclick="saveOwnerEvent()" class="w-full py-2.5 rounded-xl bg-noa-slate text-white text-xs font-medium shadow-sm active:scale-95">
-                        オーナー予定を保存（終日予約不可に設定）
+                    <button type="button" id="owner-event-save-btn" onclick="saveOwnerEvent()" class="w-full py-2.5 rounded-xl bg-noa-slate text-white text-xs font-medium shadow-sm active:scale-95">
+                        オーナー予定を保存（指定時間帯を予約枠から除外）
                     </button>
                 </div>
             </div>
@@ -945,6 +969,7 @@
                     id: 'oe1',
                     date: '2026-12-05',
                     category: '撮影',
+                    allDay: true,
                     start: '10:00',
                     end: '16:00',
                     memo: 'サロン宣材写真・モデル撮影'
@@ -1020,6 +1045,7 @@
             ],
 
             selectedOwnerCategory: '撮影',
+            selectedOwnerEventMode: 'range',
             pendingEmailData: null,
 
             security: {
@@ -1186,8 +1212,9 @@
             const override = state.dayOverrides[dateStr];
             const ownerEvents = state.ownerEvents.filter(e => e.date === dateStr);
             const dayBookings = state.bookings.filter(b => b.date === dateStr && b.status !== 'cancelled');
+            const hasAllDayOwnerEvent = ownerEvents.some(ev => !!ev.allDay);
 
-            if (ownerEvents.length > 0) {
+            if (hasAllDayOwnerEvent) {
                 return {
                     status: 'owner_event',
                     bookable: false,
@@ -1204,7 +1231,7 @@
                     bookable: false,
                     label: '予約不可/臨時休',
                     reason: '臨時休業・予約不可設定日',
-                    ownerEvents: [],
+                    ownerEvents,
                     bookings: dayBookings
                 };
             }
@@ -1214,7 +1241,7 @@
                     bookable: true,
                     label: dayBookings.length > 0 ? '予約あり(特別営業)' : '予約可能(特別営業)',
                     reason: '',
-                    ownerEvents: [],
+                    ownerEvents,
                     bookings: dayBookings
                 };
             }
@@ -1226,17 +1253,17 @@
                     bookable: false,
                     label: holiday ? holiday : '定休日',
                     reason: reasonText,
-                    ownerEvents: [],
+                    ownerEvents,
                     bookings: dayBookings
                 };
             }
 
             return {
-                status: dayBookings.length > 0 ? 'booked' : 'available',
+                status: (dayBookings.length > 0 || ownerEvents.length > 0) ? 'booked' : 'available',
                 bookable: true,
-                label: dayBookings.length > 0 ? '予約あり' : '予約可能',
+                label: (dayBookings.length > 0 || ownerEvents.length > 0) ? '予約あり' : '予約可能',
                 reason: '',
-                ownerEvents: [],
+                ownerEvents,
                 bookings: dayBookings
             };
         }
@@ -1321,6 +1348,18 @@
                     timeToMinutes(state.settings.lunchEnd)
                 ]);
             }
+
+            dayInfo.ownerEvents.forEach(ev => {
+                if (ev.allDay) {
+                    blockedIntervals.push([0, 24 * 60]);
+                } else if (ev.start && ev.end) {
+                    const evStart = timeToMinutes(ev.start);
+                    const evEnd = timeToMinutes(ev.end);
+                    if (evEnd > evStart) {
+                        blockedIntervals.push([evStart, evEnd + prepMins]);
+                    }
+                }
+            });
 
             activeBookings.forEach(b => {
                 const bStart = timeToMinutes(b.startTime);
@@ -1737,7 +1776,7 @@
                     const weekDetailText = info.bookings.length > 0
                         ? info.bookings.map(b => `${b.startTime} ${b.customerName}様`).join(' / ') + ` (${info.bookings.length}/${SALON_INFO.maxDailyBookings}名)`
                         : (info.ownerEvents.length > 0
-                            ? (state.appMode === 'customer' ? '予約済み' : '')
+                            ? (state.appMode === 'customer' ? '予約枠表示' : info.ownerEvents.map(ev => ev.allDay ? `【${ev.category}】終日` : `【${ev.category}】${ev.start}〜${ev.end}`).join(' / '))
                             : (info.reason || `30分刻み・1日最大${SALON_INFO.maxDailyBookings}名・施術後30分準備`));
 
                     html += `
@@ -1787,9 +1826,9 @@
                     let contentHtml = `<span class="text-xs text-noa-muted">予約可能枠（30分刻み・1日最大3名・施術後30分準備）</span>`;
                     let rowStyle = 'bg-white border-noa-border/60';
 
-                    if (info.ownerEvents.length > 0) {
+                    if (info.ownerEvents.some(ev => ev.allDay || (blk.start < timeToMinutes(ev.end) && blk.end > timeToMinutes(ev.start)))) {
                         rowStyle = 'bg-noa-slate/10 border-noa-slate/30';
-                        contentHtml = state.appMode === 'customer' ? `<span class="text-xs font-medium text-slate-700">予約済み</span>` : `<span class="text-xs font-medium text-slate-700">オーナー予定</span>`;
+                        contentHtml = state.appMode === 'customer' ? `<span class="text-xs font-medium text-slate-700">予約枠表示</span>` : `<span class="text-xs font-medium text-slate-700">オーナー予定</span>`;
                     } else if (matchedBooking) {
                         const menuName = getBookingMenuName(matchedBooking);
                         rowStyle = 'bg-noa-goldLight/60 border-noa-gold';
@@ -1847,14 +1886,15 @@
 
             if (info.ownerEvents.length > 0) {
                 info.ownerEvents.forEach(ev => {
+                    const timeSpanLabel = ev.allDay ? '終日' : `${ev.start}〜${ev.end}`;
                     html += `
                         <div class="p-3 rounded-2xl bg-noa-slate/10 border border-noa-slate/30 flex items-center justify-between text-xs">
                             <div>
                                 <div class="font-semibold text-slate-800 flex items-center gap-1.5">
                                     <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                                    オーナー予定：【${ev.category}】 ${ev.start}〜${ev.end}
+                                    オーナー予定：【${ev.category}】 ${timeSpanLabel}
                                 </div>
-                                <p class="text-[11px] text-slate-600 mt-0.5">${ev.memo || '詳細メモなし'}（お客様非公開・自動予約不可）</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${ev.memo || '詳細メモなし'}（お客様非公開・該当枠は予約不可）</p>
                             </div>
                             <button type="button" onclick="deleteOwnerEvent('${ev.id}')" class="p-1.5 text-slate-500 hover:text-red-600">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1941,7 +1981,37 @@
             document.getElementById('modal-day-title').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 の営業・予定設定`;
             const currentOverride = state.dayOverrides[state.selectedDateStr] || 'auto';
             updateDayOverrideButtons(currentOverride);
+            setOwnerEventMode(state.selectedOwnerEventMode || 'range');
             document.getElementById('modal-day-config').classList.remove('hidden');
+        }
+
+        function setOwnerEventMode(mode) {
+            state.selectedOwnerEventMode = mode === 'allday' ? 'allday' : 'range';
+            const btnAllDay = document.getElementById('owner-event-mode-allday');
+            const btnRange = document.getElementById('owner-event-mode-range');
+            const rangeBox = document.getElementById('owner-event-time-range');
+            const allDayNote = document.getElementById('owner-event-allday-note');
+            const saveBtn = document.getElementById('owner-event-save-btn');
+
+            if (state.selectedOwnerEventMode === 'allday') {
+                btnAllDay.className = 'py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all';
+                btnRange.className = 'py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all';
+                rangeBox.classList.add('hidden');
+                allDayNote.classList.remove('hidden');
+                saveBtn.textContent = 'オーナー予定を保存（終日予約不可に設定）';
+            } else {
+                btnRange.className = 'py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all';
+                btnAllDay.className = 'py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all';
+                rangeBox.classList.remove('hidden');
+                allDayNote.classList.add('hidden');
+                saveBtn.textContent = 'オーナー予定を保存（指定時間帯を予約枠から除外）';
+            }
+        }
+
+        function applyQuickOwnerTimePreset(startVal, endVal) {
+            setOwnerEventMode('range');
+            document.getElementById('owner-event-start').value = startVal;
+            document.getElementById('owner-event-end').value = endVal;
         }
 
         function updateDayOverrideButtons(activeStatus) {
@@ -1983,14 +2053,21 @@
         }
 
         function saveOwnerEvent() {
-            const start = document.getElementById('owner-event-start').value || '10:00';
-            const end = document.getElementById('owner-event-end').value || '16:00';
+            const isAllDay = state.selectedOwnerEventMode === 'allday';
+            const start = isAllDay ? '10:00' : (document.getElementById('owner-event-start').value || '10:00');
+            const end = isAllDay ? '16:00' : (document.getElementById('owner-event-end').value || '12:00');
             const memo = document.getElementById('owner-event-memo').value.trim();
+
+            if (!isAllDay && timeToMinutes(end) <= timeToMinutes(start)) {
+                showToast('終了時刻は開始時刻より後の時間を指定してください', 'error');
+                return;
+            }
 
             state.ownerEvents.push({
                 id: 'oe_' + Date.now(),
                 date: state.selectedDateStr,
                 category: state.selectedOwnerCategory,
+                allDay: isAllDay,
                 start,
                 end,
                 memo
@@ -2003,7 +2080,7 @@
             renderSelectedDayPanel();
             updateAvailableTimeSlots('owner');
             updateAvailableTimeSlots('customer');
-            showToast('オーナー予定を保存し、該当日は予約不可に設定しました');
+            showToast(isAllDay ? '終日のオーナー予定を保存し、予約不可に設定しました' : `${start}〜${end}のオーナー予定を保存し、該当枠を除外しました`);
         }
 
         function deleteOwnerEvent(eventId) {
@@ -2318,7 +2395,7 @@
 
             if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
                 alertEl.classList.remove('hidden');
-                alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前のため受付停止となっております。';
+                alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前です。';
                 slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
@@ -2327,7 +2404,7 @@
             const dayInfo = getDayStatus(dateStr);
             if (!dayInfo.bookable) {
                 alertEl.classList.remove('hidden');
-                alertEl.textContent = `この日は${dayInfo.reason}のため予約受付を行っておりません。`;
+                alertEl.textContent = '予約受付終了しました。';
                 slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
@@ -2335,7 +2412,7 @@
 
             if (dayInfo.bookings.length >= SALON_INFO.maxDailyBookings) {
                 alertEl.classList.remove('hidden');
-                alertEl.textContent = `この日は1日のご予約上限（${SALON_INFO.maxDailyBookings}名様）に達しているため受付を終了しました。`;
+                alertEl.textContent = '予約受付終了しました。';
                 slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
@@ -2343,25 +2420,18 @@
 
             alertEl.classList.add('hidden');
 
-            if (mode === 'customer' && dayInfo.bookings.length > 0) {
-                const sortedBookings = [...dayInfo.bookings].sort((a, b) => a.startTime.localeCompare(b.startTime));
-                const bookedTimesText = sortedBookings.map(b => {
-                    const bEnd = minutesToTime(timeToMinutes(b.startTime) + b.treatmentMinutes + (b.prepMinutes ?? SALON_INFO.prepMinutes));
-                    return `${b.startTime}〜${bEnd}`;
-                }).join(' / ');
-                if (bookedSummaryEl) {
-                    bookedSummaryEl.classList.remove('hidden');
-                    bookedSummaryEl.textContent = `※この日は既に「${bookedTimesText}」に予約が入っているため、それ以外の時間帯をご案内しています。`;
-                }
-            }
-
             const availableSlots = getAvailableSlotsForDate(dateStr, treatmentMinutes);
             if (availableSlots.length === 0) {
                 alertEl.classList.remove('hidden');
-                alertEl.textContent = `選択されたメニュー（${treatmentMinutes}分＋施術後準備30分）を営業時間（〜${SALON_INFO.closeHour}:00・最終スタート14:00）内に収められる空き枠がありません。`;
+                alertEl.textContent = '予約受付終了しました。';
                 slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
+            }
+
+            if (mode === 'customer' && bookedSummaryEl) {
+                bookedSummaryEl.classList.remove('hidden');
+                bookedSummaryEl.textContent = '予約枠表示';
             }
 
             if (!availableSlots.some(s => s.startTime === formState.selectedTime)) {
