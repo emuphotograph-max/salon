@@ -463,7 +463,7 @@
                         </p>
                         <p class="text-[10px] text-noa-muted leading-relaxed">
                             ・現在の暗証番号（初期値: <span id="current-pin-display" class="font-semibold text-noa-text">0807</span>）でオーナー画面を保護します。<br>
-                            ・一定時間（10分）操作がない場合やタブ非表示時に自動で画面をロックし、お客様画面では顧客情報やオーナー予定を完全に遮断します。
+                            ・一定時間（5分）操作がない場合やタブ非表示時に自動で画面をロックし、お客様画面では顧客情報やオーナー予定を完全に遮断します。
                         </p>
                         <div class="flex gap-2">
                             <input type="password" id="new-owner-pin-input" maxlength="4" pattern="\d{4}" placeholder="新しい4桁PIN" class="flex-1 text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
@@ -846,7 +846,7 @@
             {
                 id: 'm3',
                 name: '水光肌フェイシャル',
-                desc: '「最近ツヤが足りない…」「話題のステラボーテPROを試してみたい！」そんな方へ。\n美肌ケアのIPL（光）照射でキメを整え、仕上げの濃密保湿でぷるんと輝く水光肌へ導きます。',
+                desc: '「最近ツヤが足りない…」「話題のステラボーテPROを試してみたい！」そんな方へ✨\n美肌ケアのIPL（光）照射でキメを整え、仕上げの濃密保湿でぷるんと輝く水光肌へ導きます。',
                 durationLabel: '30分',
                 priceLabel: '¥7,800（税込）',
                 photoUrl: 'https://i.ibb.co/N6HbRXz6/IMG-2873.jpg',
@@ -858,7 +858,7 @@
 
         const ADDONS = [
             { id: 'a1', name: 'ホットストーン（デコルテ）', duration: 10, price: 2000 },
-            { id: 'a2', name: '肩先から手のリンパケア', duration: 15, price: 2000 },
+            { id: 'a2', name: '肩先から手先リンパ', duration: 15, price: 2000 },
             { id: 'a3', name: '数秘＆カラー®️', duration: 15, price: 2000 }
         ];
 
@@ -1837,10 +1837,19 @@
                 html += `
                     <div class="text-center py-4 bg-noa-ivory/40 rounded-2xl border border-dashed border-noa-border space-y-2">
                         <p class="text-xs text-noa-muted">この日の予約はまだありません（30分刻み・1日最大3名・施術後30分準備時間）</p>
-                        <button type="button" onclick="switchOwnerTab('booking')" class="text-xs font-medium px-4 py-2 rounded-xl bg-noa-gold text-white shadow-xs">
-                            ＋ この日に予約を登録する
+                        <button type="button" onclick="openOwnerBookingForDate('${state.selectedDateStr}')" class="text-xs font-medium px-4 py-2 rounded-xl bg-noa-gold text-white shadow-xs">
+                            ＋ この日に予約を追加する
                         </button>
                     </div>
+                `;
+            }
+
+            if (info.bookable && info.bookings.length > 0 && info.bookings.length < SALON_INFO.maxDailyBookings) {
+                html += `
+                    <button type="button" onclick="openOwnerBookingForDate('${state.selectedDateStr}')" class="w-full py-2.5 rounded-2xl bg-noa-ivory border border-noa-gold/50 text-noa-goldDark text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-noa-gold hover:text-white transition-all active:scale-95">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        この日に別の予約を追加する（残り${SALON_INFO.maxDailyBookings - info.bookings.length}枠）
+                    </button>
                 `;
             }
 
@@ -1848,141 +1857,10 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function openDayConfigModal() {
-            const d = parseDateStr(state.selectedDateStr);
-            document.getElementById('modal-day-title').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 の営業・予定設定`;
-            const cur = state.dayOverrides[state.selectedDateStr] || 'auto';
-            ['auto', 'open', 'closed'].forEach(s => {
-                const btn = document.getElementById(`btn-status-${s}`);
-                if (s === cur) {
-                    btn.className = 'py-2.5 px-2 rounded-xl border-2 border-noa-gold bg-noa-goldLight/50 text-xs font-semibold text-noa-text';
-                } else {
-                    btn.className = 'py-2.5 px-2 rounded-xl border border-noa-border bg-white text-xs text-noa-muted';
-                }
-            });
-            document.getElementById('modal-day-config').classList.remove('hidden');
-        }
-
-        function setDayOverrideStatus(status) {
-            if (status === 'auto') {
-                delete state.dayOverrides[state.selectedDateStr];
-            } else {
-                state.dayOverrides[state.selectedDateStr] = status;
-            }
-            persistAllData();
-            openDayConfigModal();
-            renderCalendar();
-            renderSelectedDayPanel();
-            updateAvailableTimeSlots('owner');
-            showToast('営業ステータスを更新しました');
-        }
-
-        function selectOwnerCategory(cat) {
-            state.selectedOwnerCategory = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                if (btn.textContent === cat) {
-                    btn.className = 'cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs font-medium';
-                } else {
-                    btn.className = 'cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs';
-                }
-            });
-        }
-
-        function saveOwnerEvent() {
-            const start = document.getElementById('owner-event-start').value;
-            const end = document.getElementById('owner-event-end').value;
-            const memo = document.getElementById('owner-event-memo').value.trim();
-
-            state.ownerEvents.push({
-                id: 'oe_' + Date.now(),
-                date: state.selectedDateStr,
-                category: state.selectedOwnerCategory,
-                start,
-                end,
-                memo
-            });
-            persistAllData();
-            document.getElementById('owner-event-memo').value = '';
-            closeModal('modal-day-config');
-            renderCalendar();
-            renderSelectedDayPanel();
-            updateAvailableTimeSlots('owner');
-            showToast(`オーナー予定（${state.selectedOwnerCategory}）を登録し、予約不可にしました`);
-        }
-
-        function deleteOwnerEvent(id) {
-            state.ownerEvents = state.ownerEvents.filter(e => e.id !== id);
-            persistAllData();
-            renderCalendar();
-            renderSelectedDayPanel();
-            updateAvailableTimeSlots('owner');
-            showToast('オーナー予定を削除しました');
-        }
-
-        function openBulkScheduleModal() {
-            document.getElementById('bulk-start-date').value = state.selectedDateStr;
-            document.getElementById('bulk-end-date').value = state.selectedDateStr;
-            document.getElementById('modal-bulk-schedule').classList.remove('hidden');
-        }
-
-        function applyBulkSchedule() {
-            const startStr = document.getElementById('bulk-start-date').value;
-            const endStr = document.getElementById('bulk-end-date').value;
-            const action = document.getElementById('bulk-action-type').value;
-
-            if (!startStr || !endStr || startStr > endStr) {
-                showToast('正しい期間を指定してください', 'error');
-                return;
-            }
-
-            let cur = parseDateStr(startStr);
-            const end = parseDateStr(endStr);
-            let count = 0;
-
-            while (cur <= end) {
-                const dStr = formatDateStr(cur);
-                if (action === 'auto') {
-                    delete state.dayOverrides[dStr];
-                } else {
-                    state.dayOverrides[dStr] = action;
-                }
-                cur.setDate(cur.getDate() + 1);
-                count++;
-            }
-
-            persistAllData();
-            closeModal('modal-bulk-schedule');
-            renderCalendar();
-            renderSelectedDayPanel();
-            showToast(`${count}日分の営業スケジュールを一括更新しました`);
-        }
-
-        /* ==========================================================================
-           予約フォーム制御
-           ========================================================================== */
-        function selectBookingType(type) {
-            state.ownerForm.type = type;
-            document.getElementById('chk-new').checked = type === 'new';
-            document.getElementById('chk-repeat').checked = type === 'repeat';
-
-            const cardNew = document.getElementById('type-card-new');
-            const cardRep = document.getElementById('type-card-repeat');
-            const inputNew = document.getElementById('customer-input-new');
-            const inputRep = document.getElementById('customer-input-repeat');
-
-            if (type === 'new') {
-                cardNew.className = 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5';
-                cardRep.className = 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
-                inputNew.classList.remove('hidden');
-                inputRep.classList.add('hidden');
-            } else {
-                cardRep.className = 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5';
-                cardNew.className = 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
-                inputRep.classList.remove('hidden');
-                inputNew.classList.add('hidden');
-                renderRepeatCustomerSelect();
-            }
-            renderMenuSelectors();
+        function openOwnerBookingForDate(dateStr) {
+            state.selectedDateStr = dateStr;
+            document.getElementById('book-date').value = dateStr;
+            switchOwnerTab('booking');
             updateAvailableTimeSlots('owner');
         }
 
@@ -2346,6 +2224,20 @@
                 ? '次回ご予約特典（1,000円割引）'
                 : (b.benefitType === 'free_addon' ? '次回ご予約特典（オプション0円）' : 'なし');
 
+            const menuOptionsHtml = MENUS.map(m =>
+                `<option value="${m.id}" ${m.id === b.menuId ? 'selected' : ''}>${m.name}（${m.durationLabel} / ${m.priceLabel}）</option>`
+            ).join('');
+
+            const addonCheckboxesHtml = ADDONS.map(a => `
+                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-noa-ivory/60 border border-noa-border/70 cursor-pointer">
+                    <span class="flex items-center gap-2 text-xs text-noa-text">
+                        <input type="checkbox" class="edit-booking-addon accent-[#C5A880]" value="${a.id}" ${b.addonIds.includes(a.id) ? 'checked' : ''}>
+                        ${a.name}
+                    </span>
+                    <span class="text-[11px] text-noa-goldDark">+¥${a.price.toLocaleString()} / +${a.duration}分</span>
+                </label>
+            `).join('');
+
             const content = document.getElementById('booking-detail-content');
             content.innerHTML = `
                 <div class="bg-noa-ivory p-4 rounded-2xl space-y-2 border border-noa-border">
@@ -2358,12 +2250,12 @@
                         <span>${b.customerPhone} / ${b.customerEmail}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-noa-muted">予約日時</span>
+                        <span class="text-noa-muted">現在の予約日時</span>
                         <span class="font-semibold text-noa-goldDark">${b.date} ${b.startTime}〜${minutesToTime(endMins)}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-noa-muted">施術メニュー</span>
-                        <span class="text-right font-medium">${menu?.name}${addons.length ? '<br>＋' + addons.map(a => a.name).join('、') : ''}</span>
+                        <span class="text-right font-medium">${menu?.name || ''}${addons.length ? '<br>＋' + addons.map(a => a.name).join('、') : ''}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-noa-muted">次回ご予約特典</span>
@@ -2375,29 +2267,53 @@
                     </div>
                 </div>
 
-                <div class="bg-white p-3.5 rounded-2xl border border-noa-border space-y-2">
-                    <p class="font-semibold text-noa-text">日時の変更（変更後にLINE案内文を作成）</p>
-                    <div class="flex gap-2">
-                        <input type="date" id="edit-booking-date" value="${b.date}" class="w-1/2 px-3 py-2 rounded-xl bg-noa-ivory border border-noa-border">
-                        <input type="time" id="edit-booking-time" value="${b.startTime}" class="w-1/2 px-3 py-2 rounded-xl bg-noa-ivory border border-noa-border">
+                <div class="bg-white p-3.5 rounded-2xl border border-noa-border space-y-2.5 max-h-[52vh] overflow-y-auto">
+                    <p class="font-semibold text-noa-text">予約内容の変更（日時・メニュー・特典）</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-noa-muted mb-1">変更後の日付</label>
+                            <input type="date" id="edit-booking-date" value="${b.date}" class="w-full px-2.5 py-2 rounded-xl bg-noa-ivory border border-noa-border text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-noa-muted mb-1">変更後の開始時間</label>
+                            <input type="time" id="edit-booking-time" value="${b.startTime}" step="1800" class="w-full px-2.5 py-2 rounded-xl bg-noa-ivory border border-noa-border text-xs">
+                        </div>
                     </div>
-                    <button type="button" onclick="updateBookingDateTime('${b.id}')" class="w-full py-2.5 rounded-xl bg-noa-gold text-white font-medium">
-                        予約日時を変更してLINE案内文を作成
+                    <div>
+                        <label class="block text-[11px] text-noa-muted mb-1">メニュー変更</label>
+                        <select id="edit-booking-menu" class="w-full px-2.5 py-2 rounded-xl bg-noa-ivory border border-noa-border text-xs">
+                            ${menuOptionsHtml}
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-[11px] text-noa-muted">オプション変更</label>
+                        ${addonCheckboxesHtml}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-noa-muted mb-1">次回ご予約特典</label>
+                        <select id="edit-booking-benefit" class="w-full px-2.5 py-2 rounded-xl bg-noa-ivory border border-noa-border text-xs">
+                            <option value="none" ${(b.benefitType || 'none') === 'none' ? 'selected' : ''}>特典なし（通常料金）</option>
+                            <option value="discount1000" ${b.benefitType === 'discount1000' ? 'selected' : ''}>次回ご予約特典：1,000円割引</option>
+                            <option value="free_addon" ${b.benefitType === 'free_addon' ? 'selected' : ''}>次回ご予約特典：オプション0円（1点無料）</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="updateBookingDetails('${b.id}')" class="w-full py-2.5 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium shadow-xs active:scale-95">
+                        予約変更を保存してLINE案内文を作成
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="openOwnerBookingForDate('${b.date}'); closeModal('modal-booking-detail');" class="py-2.5 rounded-xl bg-noa-ivory border border-noa-gold/50 text-noa-goldDark font-medium">
+                        ＋ 別予約を追加
+                    </button>
+                    <button type="button" onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-semibold">
+                        この予約をキャンセル
                     </button>
                 </div>
 
                 <button type="button" onclick="sendReminderForBooking('${b.id}')" class="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-semibold">
                     公式LINE送信用のご案内文を表示・コピー
                 </button>
-
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" onclick="resendBookingEmail('${b.id}')" class="py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text font-medium">
-                        予約完了文を表示
-                    </button>
-                    <button type="button" onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium">
-                        予約キャンセル
-                    </button>
-                </div>
             `;
             document.getElementById('modal-booking-detail').classList.remove('hidden');
         }
@@ -2409,22 +2325,51 @@
             openEmailModal(b, '来店リマインダー');
         }
 
-        function updateBookingDateTime(bookingId) {
+        function updateBookingDetails(bookingId) {
             const b = state.bookings.find(x => x.id === bookingId);
             if (!b) return;
             const newDate = document.getElementById('edit-booking-date').value;
             const newTime = document.getElementById('edit-booking-time').value;
-            if (!newDate || !newTime) return;
+            const newMenuId = document.getElementById('edit-booking-menu').value;
+            const newBenefit = document.getElementById('edit-booking-benefit').value;
+            const newAddonIds = Array.from(document.querySelectorAll('.edit-booking-addon:checked')).map(el => el.value);
+
+            if (!newDate || !newTime) {
+                showToast('変更後の日付と開始時間を入力してください', 'error');
+                return;
+            }
+
+            const calc = calculateFormTotals({
+                type: b.isNew ? 'new' : 'repeat',
+                menuId: newMenuId,
+                addonIds: newAddonIds,
+                benefitType: newBenefit
+            });
+
+            const availableSlots = getAvailableSlotsForDate(newDate, calc.treatmentMinutes, b.id);
+            const isSlotValid = availableSlots.some(s => s.startTime === newTime);
+            if (!isSlotValid) {
+                showToast('変更先の日時は営業外・満席または他の予約と時間が重複しています', 'error');
+                return;
+            }
 
             b.date = newDate;
             b.startTime = newTime;
+            b.menuId = calc.menu.id;
+            b.addonIds = newAddonIds;
+            b.benefitType = newBenefit;
+            b.treatmentMinutes = calc.treatmentMinutes;
+            b.totalPrice = calc.totalPrice;
+
             state.selectedDateStr = newDate;
             persistAllData();
             closeModal('modal-booking-detail');
             renderCalendar();
             renderSelectedDayPanel();
             renderSalesDashboard();
-            showToast('予約日時を変更しました');
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('予約内容を変更しました');
             openEmailModal(b, '予約変更');
         }
 
@@ -2444,7 +2389,9 @@
             renderCalendar();
             renderSelectedDayPanel();
             renderSalesDashboard();
-            showToast('予約をキャンセルしました');
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('予約をキャンセルし、予約枠を空けました');
             openEmailModal(b, 'キャンセル確認');
         }
 
