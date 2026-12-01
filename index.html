@@ -249,10 +249,13 @@
 
                     <div id="customer-input-repeat" class="hidden space-y-3 bg-noa-ivory/60 p-3.5 rounded-2xl border border-noa-border/50">
                         <div>
-                            <label class="block text-xs text-noa-muted mb-1">登録済みのお客様を選択 <span class="text-noa-rose">*</span></label>
-                            <select id="book-repeat-select" onchange="onSelectRepeatCustomer()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
-                                <option value="">-- お客様を選択してください --</option>
-                            </select>
+                            <label class="block text-xs text-noa-muted mb-1">お名前で検索して選択 <span class="text-noa-rose">*</span></label>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-noa-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="book-repeat-name-search" oninput="onSearchRepeatCustomerName()" placeholder="例：高橋 美穂（お名前を入力）" autocomplete="off" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                            </div>
+                            <input type="hidden" id="book-repeat-select" value="">
+                            <div id="repeat-customer-search-results" class="hidden mt-1.5 max-h-40 overflow-y-auto rounded-xl bg-white border border-noa-border divide-y divide-noa-border/50 shadow-sm"></div>
                         </div>
                         <div id="repeat-customer-preview" class="hidden text-xs bg-white p-3 rounded-xl border border-noa-border/70 space-y-1 text-noa-muted"></div>
                     </div>
@@ -260,6 +263,36 @@
                     <div class="space-y-2">
                         <label class="text-xs font-medium text-noa-text">2. 希望メニュー（全て頭皮マッサージ・美容液パック付）</label>
                         <div id="menu-options-container" class="space-y-2"></div>
+
+                        <!-- モニター・臨時メニュー／料金 自由入力枠 -->
+                        <div id="owner-custom-menu-box" class="mt-2.5 p-3.5 rounded-2xl border border-noa-border bg-noa-ivory/60 space-y-2.5 transition-all">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span class="flex items-center gap-2 text-xs font-semibold text-noa-text">
+                                    <input type="checkbox" id="chk-owner-custom-menu" onchange="toggleOwnerCustomMenu(this.checked)" class="accent-[#C5A880] w-4 h-4 rounded">
+                                    <span>モニター・臨時メニュー／料金で登録する</span>
+                                </span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">自由入力枠</span>
+                            </label>
+                            <div id="owner-custom-menu-fields" class="hidden space-y-2.5 pt-1 border-t border-noa-border/60">
+                                <div>
+                                    <label class="block text-[11px] text-noa-muted mb-1">臨時メニュー名 <span class="text-noa-rose">*</span></label>
+                                    <input type="text" id="owner-custom-menu-name" oninput="onOwnerCustomMenuInput()" placeholder="例：新マシンモニター施術 / 特別集中ケア" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs focus:outline-none focus:border-noa-gold">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] text-noa-muted mb-1">施術時間（分） <span class="text-noa-rose">*</span></label>
+                                        <input type="number" id="owner-custom-menu-duration" oninput="onOwnerCustomMenuInput()" min="10" max="300" step="5" value="60" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs focus:outline-none focus:border-noa-gold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-noa-muted mb-1">モニター／臨時料金（円） <span class="text-noa-rose">*</span></label>
+                                        <input type="number" id="owner-custom-menu-price" oninput="onOwnerCustomMenuInput()" min="0" step="100" value="5000" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs focus:outline-none focus:border-noa-gold">
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-noa-muted leading-relaxed">
+                                    ※新規のお客様の場合は「＋30分」、全予約共通で「施術後準備30分」を自動加算して空き枠を計算します。
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="space-y-2">
@@ -882,6 +915,10 @@
             ownerForm: {
                 type: 'new',
                 menuId: 'm1',
+                useCustomMenu: false,
+                customMenuName: '',
+                customDuration: 60,
+                customPrice: 5000,
                 addonIds: [],
                 benefitType: 'none',
                 selectedTime: ''
@@ -1206,12 +1243,24 @@
         }
 
         function calculateFormTotals(formState) {
-            const menu = MENUS.find(m => m.id === formState.menuId) || MENUS[0] || {
-                id: 'default',
-                name: 'フェイシャルケア',
-                duration: 60,
-                price: 9800
-            };
+            const isCustom = !!formState.useCustomMenu;
+            const customName = (formState.customMenuName || '').trim() || 'モニター・臨時メニュー';
+            const customDuration = Math.max(10, Number(formState.customDuration) || 60);
+            const customPrice = Math.max(0, Number(formState.customPrice) || 0);
+
+            const menu = isCustom
+                ? {
+                    id: 'custom_temp',
+                    name: customName,
+                    duration: customDuration,
+                    price: customPrice
+                }
+                : (MENUS.find(m => m.id === formState.menuId) || MENUS[0] || {
+                    id: 'default',
+                    name: 'フェイシャルケア',
+                    duration: 60,
+                    price: 9800
+                });
             const addons = ADDONS.filter(a => formState.addonIds.includes(a.id));
             const extraNew = formState.type === 'new' ? SALON_INFO.newCustomerExtraMinutes : 0;
             const addonMins = addons.reduce((sum, a) => sum + a.duration, 0);
@@ -1232,6 +1281,12 @@
 
             const totalPrice = Math.max(0, menu.price + rawAddonPrice - benefitDiscount);
             return { menu, addons, treatmentMinutes, totalPrice, benefitType, benefitDiscount, benefitLabel };
+        }
+
+        function getBookingMenuName(booking) {
+            if (booking.customMenuName) return booking.customMenuName;
+            const menu = MENUS.find(m => m.id === booking.menuId);
+            return menu ? menu.name : 'モニター・臨時メニュー';
         }
 
         function getAvailableSlotsForDate(dateStr, requiredTreatmentMins, excludeBookingId = null) {
@@ -1723,9 +1778,9 @@
                         rowStyle = 'bg-noa-slate/10 border-noa-slate/30';
                         contentHtml = state.appMode === 'customer' ? `<span class="text-xs font-medium text-slate-700">予約済み</span>` : `<span class="text-xs font-medium text-slate-700">オーナー予定</span>`;
                     } else if (matchedBooking) {
-                        const menu = MENUS.find(m => m.id === matchedBooking.menuId);
+                        const menuName = getBookingMenuName(matchedBooking);
                         rowStyle = 'bg-noa-goldLight/60 border-noa-gold';
-                        contentHtml = `<div class="text-xs font-semibold text-noa-text">${matchedBooking.startTime}〜 ${matchedBooking.customerName}様 <span class="font-normal text-[11px] text-noa-goldDark">(${menu?.name} + 施術後30分準備)</span></div>`;
+                        contentHtml = `<div class="text-xs font-semibold text-noa-text">${matchedBooking.startTime}〜 ${matchedBooking.customerName}様 <span class="font-normal text-[11px] text-noa-goldDark">(${menuName} + 施術後30分準備)</span></div>`;
                     } else if (!info.bookable) {
                         rowStyle = 'bg-stone-100 border-stone-200';
                         contentHtml = `<span class="text-xs text-stone-400">受付停止</span>`;
@@ -1799,7 +1854,7 @@
             if (info.bookings.length > 0) {
                 html += `<div class="space-y-2 pt-1">`;
                 info.bookings.sort((a, b) => a.startTime.localeCompare(b.startTime)).forEach(b => {
-                    const menu = MENUS.find(m => m.id === b.menuId);
+                    const menuName = getBookingMenuName(b);
                     const endMins = timeToMinutes(b.startTime) + b.treatmentMinutes;
                     const prepEndMins = endMins + (b.prepMinutes ?? SALON_INFO.prepMinutes);
                     html += `
@@ -1816,17 +1871,16 @@
                                             ${b.isNew ? '新規(+30分)' : '2回目以降'}
                                         </span>
                                     </div>
-                                    <div class="text-xs text-noa-muted">${menu?.name}（¥${b.totalPrice.toLocaleString()}）</div>
+                                    <div class="text-xs text-noa-muted">${menuName}（¥${b.totalPrice.toLocaleString()}）</div>
                                 </div>
                                 <i data-lucide="chevron-right" class="w-4 h-4 text-noa-goldDark"></i>
                             </div>
-                            <div class="flex items-center gap-2 pt-1 border-t border-noa-border/50">
-                                <button type="button" onclick="sendReminderForBooking('${b.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-emerald-100 active:scale-95">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                    LINE案内文をコピー
+                            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-noa-border/60">
+                                <button type="button" onclick="openBookingDetail('${b.id}')" class="py-1.5 px-2 rounded-xl bg-white border border-noa-border text-[11px] font-medium text-noa-text hover:border-noa-gold active:scale-95">
+                                    変更・詳細
                                 </button>
-                                <button type="button" onclick="openBookingDetail('${b.id}')" class="py-2 px-3 rounded-xl bg-white border border-noa-border text-noa-text text-xs font-medium active:scale-95">
-                                    詳細・変更
+                                <button type="button" onclick="cancelBooking('${b.id}')" class="py-1.5 px-2 rounded-xl bg-noa-rose/15 text-[11px] font-semibold text-red-800 hover:bg-noa-rose/25 active:scale-95">
+                                    キャンセル
                                 </button>
                             </div>
                         </div>
@@ -1834,21 +1888,14 @@
                 });
                 html += `</div>`;
             } else if (info.bookable) {
-                html += `
-                    <div class="text-center py-4 bg-noa-ivory/40 rounded-2xl border border-dashed border-noa-border space-y-2">
-                        <p class="text-xs text-noa-muted">この日の予約はまだありません（30分刻み・1日最大3名・施術後30分準備時間）</p>
-                        <button type="button" onclick="openOwnerBookingForDate('${state.selectedDateStr}')" class="text-xs font-medium px-4 py-2 rounded-xl bg-noa-gold text-white shadow-xs">
-                            ＋ この日に予約を追加する
-                        </button>
-                    </div>
-                `;
+                html += `<p class="text-xs text-noa-muted py-2">この日のご予約はまだありません（30分刻み・1日最大${SALON_INFO.maxDailyBookings}名・施術後30分準備）。</p>`;
             }
 
-            if (info.bookable && info.bookings.length > 0 && info.bookings.length < SALON_INFO.maxDailyBookings) {
+            if (info.bookable && info.bookings.length < SALON_INFO.maxDailyBookings) {
                 html += `
-                    <button type="button" onclick="openOwnerBookingForDate('${state.selectedDateStr}')" class="w-full py-2.5 rounded-2xl bg-noa-ivory border border-noa-gold/50 text-noa-goldDark text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-noa-gold hover:text-white transition-all active:scale-95">
-                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                        この日に別の予約を追加する（残り${SALON_INFO.maxDailyBookings - info.bookings.length}枠）
+                    <button type="button" onclick="openOwnerBookingForDate('${state.selectedDateStr}')" class="w-full py-2.5 rounded-2xl bg-noa-goldLight/70 hover:bg-noa-gold hover:text-white text-noa-goldDark text-xs font-semibold transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        この日（${d.getMonth() + 1}/${d.getDate()}）に予約を追加する
                     </button>
                 `;
             }
@@ -1861,6 +1908,164 @@
             state.selectedDateStr = dateStr;
             document.getElementById('book-date').value = dateStr;
             switchOwnerTab('booking');
+            updateAvailableTimeSlots('owner');
+        }
+
+        function toggleAddon(mode, addonId) {
+            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+            const idx = formState.addonIds.indexOf(addonId);
+            if (idx === -1) {
+                formState.addonIds.push(addonId);
+            } else {
+                formState.addonIds.splice(idx, 1);
+            }
+            renderMenuSelectors();
+            updateAvailableTimeSlots(mode);
+        }
+
+        function openDayConfigModal() {
+            const d = parseDateStr(state.selectedDateStr);
+            document.getElementById('modal-day-title').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 の営業・予定設定`;
+            const currentOverride = state.dayOverrides[state.selectedDateStr] || 'auto';
+            updateDayOverrideButtons(currentOverride);
+            document.getElementById('modal-day-config').classList.remove('hidden');
+        }
+
+        function updateDayOverrideButtons(activeStatus) {
+            ['auto', 'open', 'closed'].forEach(st => {
+                const btn = document.getElementById(`btn-status-${st}`);
+                if (!btn) return;
+                if (st === activeStatus) {
+                    btn.className = 'py-2.5 px-2 rounded-xl border-2 border-noa-gold bg-noa-gold text-white text-xs font-semibold transition-all';
+                } else {
+                    btn.className = 'py-2.5 px-2 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all';
+                }
+            });
+        }
+
+        function setDayOverrideStatus(status) {
+            if (status === 'auto') {
+                delete state.dayOverrides[state.selectedDateStr];
+            } else {
+                state.dayOverrides[state.selectedDateStr] = status;
+            }
+            persistAllData();
+            updateDayOverrideButtons(status);
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('営業ステータスを更新しました');
+        }
+
+        function selectOwnerCategory(cat) {
+            state.selectedOwnerCategory = cat;
+            document.querySelectorAll('#owner-event-categories .cat-btn').forEach(btn => {
+                if (btn.textContent.trim() === cat) {
+                    btn.className = 'cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs';
+                } else {
+                    btn.className = 'cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs';
+                }
+            });
+        }
+
+        function saveOwnerEvent() {
+            const start = document.getElementById('owner-event-start').value || '10:00';
+            const end = document.getElementById('owner-event-end').value || '16:00';
+            const memo = document.getElementById('owner-event-memo').value.trim();
+
+            state.ownerEvents.push({
+                id: 'oe_' + Date.now(),
+                date: state.selectedDateStr,
+                category: state.selectedOwnerCategory,
+                start,
+                end,
+                memo
+            });
+
+            document.getElementById('owner-event-memo').value = '';
+            persistAllData();
+            closeModal('modal-day-config');
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('オーナー予定を保存し、該当日は予約不可に設定しました');
+        }
+
+        function deleteOwnerEvent(eventId) {
+            state.ownerEvents = state.ownerEvents.filter(e => e.id !== eventId);
+            persistAllData();
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('オーナー予定を削除しました');
+        }
+
+        function openBulkScheduleModal() {
+            document.getElementById('bulk-start-date').value = state.selectedDateStr;
+            document.getElementById('bulk-end-date').value = state.selectedDateStr;
+            document.getElementById('modal-bulk-schedule').classList.remove('hidden');
+        }
+
+        function applyBulkSchedule() {
+            const startStr = document.getElementById('bulk-start-date').value;
+            const endStr = document.getElementById('bulk-end-date').value;
+            const action = document.getElementById('bulk-action-type').value;
+
+            if (!startStr || !endStr) {
+                showToast('開始日と終了日を指定してください', 'error');
+                return;
+            }
+
+            const startDate = parseDateStr(startStr);
+            const endDate = parseDateStr(endStr);
+            if (startDate > endDate) {
+                showToast('終了日は開始日以降の日付を指定してください', 'error');
+                return;
+            }
+
+            const cursor = new Date(startDate);
+            let count = 0;
+            while (cursor <= endDate) {
+                const dStr = formatDateStr(cursor);
+                if (action === 'auto') {
+                    delete state.dayOverrides[dStr];
+                } else {
+                    state.dayOverrides[dStr] = action;
+                }
+                count += 1;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            persistAllData();
+            closeModal('modal-bulk-schedule');
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast(`${count}日分の営業スケジュールを一括更新しました`);
+        }
+
+        function selectBookingType(type) {
+            state.ownerForm.type = type;
+            document.getElementById('chk-new').checked = (type === 'new');
+            document.getElementById('chk-repeat').checked = (type === 'repeat');
+            const cardNew = document.getElementById('type-card-new');
+            const cardRep = document.getElementById('type-card-repeat');
+            if (type === 'new') {
+                cardNew.className = 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5';
+                cardRep.className = 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
+                document.getElementById('customer-input-new').classList.remove('hidden');
+                document.getElementById('customer-input-repeat').classList.add('hidden');
+            } else {
+                cardRep.className = 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5';
+                cardNew.className = 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
+                document.getElementById('customer-input-new').classList.add('hidden');
+                document.getElementById('customer-input-repeat').classList.remove('hidden');
+                renderRepeatCustomerSelect();
+            }
             updateAvailableTimeSlots('owner');
         }
 
@@ -1880,11 +2085,72 @@
         }
 
         function renderRepeatCustomerSelect() {
-            const sel = document.getElementById('book-repeat-select');
-            const currentVal = sel.value;
-            sel.innerHTML = `<option value="">-- 登録済みのお客様を選択 --</option>` +
-                state.customers.map(c => `<option value="${c.id}">${c.name} 様（来店${c.visitCount}回）</option>`).join('');
-            if (currentVal) sel.value = currentVal;
+            const hiddenInput = document.getElementById('book-repeat-select');
+            const searchInput = document.getElementById('book-repeat-name-search');
+            const resultsEl = document.getElementById('repeat-customer-search-results');
+            if (!hiddenInput || !searchInput || !resultsEl) return;
+
+            if (hiddenInput.value) {
+                const selected = state.customers.find(c => c.id === hiddenInput.value);
+                if (selected) {
+                    searchInput.value = selected.name;
+                    onSelectRepeatCustomer();
+                } else {
+                    hiddenInput.value = '';
+                }
+            }
+            onSearchRepeatCustomerName();
+        }
+
+        function onSearchRepeatCustomerName() {
+            const searchInput = document.getElementById('book-repeat-name-search');
+            const hiddenInput = document.getElementById('book-repeat-select');
+            const resultsEl = document.getElementById('repeat-customer-search-results');
+            if (!searchInput || !hiddenInput || !resultsEl) return;
+
+            const query = searchInput.value.trim().toLowerCase();
+            if (!query) {
+                hiddenInput.value = '';
+                document.getElementById('repeat-customer-preview').classList.add('hidden');
+                resultsEl.classList.add('hidden');
+                resultsEl.innerHTML = '';
+                return;
+            }
+
+            const matched = state.customers.filter(c => c.name.toLowerCase().includes(query));
+            if (matched.length === 0) {
+                hiddenInput.value = '';
+                document.getElementById('repeat-customer-preview').classList.add('hidden');
+                resultsEl.classList.remove('hidden');
+                resultsEl.innerHTML = `<div class="px-3 py-2.5 text-xs text-noa-muted">該当するお名前が見つかりません</div>`;
+                return;
+            }
+
+            const exactMatch = matched.find(c => c.name.toLowerCase() === query);
+            if (exactMatch) {
+                hiddenInput.value = exactMatch.id;
+                onSelectRepeatCustomer();
+            }
+
+            resultsEl.classList.remove('hidden');
+            resultsEl.innerHTML = matched.map(c => {
+                const isSelected = hiddenInput.value === c.id;
+                return `
+                    <button type="button" onclick="pickRepeatCustomerByName('${c.id}')" class="w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between hover:bg-noa-goldLight/40 transition-colors ${isSelected ? 'bg-noa-goldLight/50 font-semibold text-noa-goldDark' : 'text-noa-text'}">
+                        <span>${c.name} 様</span>
+                        <span class="text-[10px] text-noa-muted">来店${c.visitCount}回</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function pickRepeatCustomerByName(customerId) {
+            const c = state.customers.find(x => x.id === customerId);
+            if (!c) return;
+            document.getElementById('book-repeat-select').value = c.id;
+            document.getElementById('book-repeat-name-search').value = c.name;
+            document.getElementById('repeat-customer-search-results').classList.add('hidden');
+            onSelectRepeatCustomer();
         }
 
         function onSelectRepeatCustomer() {
@@ -1905,6 +2171,31 @@
             }
         }
 
+        function toggleOwnerCustomMenu(checked) {
+            state.ownerForm.useCustomMenu = !!checked;
+            const fields = document.getElementById('owner-custom-menu-fields');
+            const box = document.getElementById('owner-custom-menu-box');
+            if (fields) fields.classList.toggle('hidden', !checked);
+            if (box) {
+                box.className = checked
+                    ? 'mt-2.5 p-3.5 rounded-2xl border-2 border-noa-gold bg-noa-goldLight/30 space-y-2.5 transition-all'
+                    : 'mt-2.5 p-3.5 rounded-2xl border border-noa-border bg-noa-ivory/60 space-y-2.5 transition-all';
+            }
+            if (checked) {
+                onOwnerCustomMenuInput();
+            }
+            renderMenuSelectors();
+            updateAvailableTimeSlots('owner');
+        }
+
+        function onOwnerCustomMenuInput() {
+            state.ownerForm.customMenuName = document.getElementById('owner-custom-menu-name')?.value || '';
+            state.ownerForm.customDuration = Number(document.getElementById('owner-custom-menu-duration')?.value) || 60;
+            const priceVal = document.getElementById('owner-custom-menu-price')?.value;
+            state.ownerForm.customPrice = priceVal === '' ? 0 : Math.max(0, Number(priceVal));
+            updateAvailableTimeSlots('owner');
+        }
+
         function renderMenuSelectors() {
             ['owner', 'customer'].forEach(mode => {
                 const formState = mode === 'owner' ? state.ownerForm : state.custForm;
@@ -1917,7 +2208,7 @@
                     menuContainer.innerHTML = `<div class="p-4 rounded-2xl border border-noa-border bg-noa-ivory/60 text-xs text-noa-muted text-center">現在登録されているメニューはありません。「売上･設定」からメニューを追加してください。</div>`;
                 } else {
                     menuContainer.innerHTML = MENUS.map(m => {
-                        const isSelected = formState.menuId === m.id;
+                        const isSelected = !(mode === 'owner' && formState.useCustomMenu) && formState.menuId === m.id;
                         const displayPrice = m.priceLabel;
                         return `
                             <div onclick="chooseMenu('${mode}', '${m.id}')" class="cursor-pointer p-3.5 rounded-2xl border ${isSelected ? 'border-2 border-noa-gold bg-noa-goldLight/30' : 'border-noa-border bg-white'} transition-all flex items-start gap-3">
@@ -1960,16 +2251,11 @@
         function chooseMenu(mode, menuId) {
             const formState = mode === 'owner' ? state.ownerForm : state.custForm;
             formState.menuId = menuId;
-            renderMenuSelectors();
-            updateAvailableTimeSlots(mode);
-        }
-
-        function toggleAddon(mode, addonId) {
-            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
-            if (formState.addonIds.includes(addonId)) {
-                formState.addonIds = formState.addonIds.filter(id => id !== addonId);
-            } else {
-                formState.addonIds.push(addonId);
+            if (mode === 'owner' && formState.useCustomMenu) {
+                const chk = document.getElementById('chk-owner-custom-menu');
+                if (chk) chk.checked = false;
+                toggleOwnerCustomMenu(false);
+                return;
             }
             renderMenuSelectors();
             updateAvailableTimeSlots(mode);
@@ -2118,7 +2404,7 @@
                     customerId = document.getElementById('book-repeat-select').value;
                     const existing = state.customers.find(c => c.id === customerId);
                     if (!existing) {
-                        showToast('登録済みのお客様を選択してください', 'error');
+                        showToast('お名前検索から登録済みのお客様を選択してください', 'error');
                         return;
                     }
                     existing.visitCount += 1;
@@ -2131,15 +2417,15 @@
                 customerPhone = document.getElementById('cust-phone').value.trim();
                 customerEmail = document.getElementById('cust-email').value.trim();
                 if (!customerName || !customerPhone || !customerEmail) {
-                    showToast('お名前・お電話番号・メールアドレスをすべてご入力ください', 'error');
+                    showToast('お名前・電話番号・メールアドレスを入力してください', 'error');
                     return;
                 }
-                let existing = state.customers.find(c => c.phone === customerPhone || c.email === customerEmail);
-                if (existing) {
-                    existing.visitCount += 1;
-                    customerId = existing.id;
+                const matched = state.customers.find(c => c.name === customerName && c.phone === customerPhone);
+                if (matched) {
+                    customerId = matched.id;
+                    if (!isNew) matched.visitCount += 1;
                 } else {
-                    const newCustomer = {
+                    const newCust = {
                         id: 'c_' + Date.now(),
                         name: customerName,
                         phone: customerPhone,
@@ -2151,14 +2437,33 @@
                         afterSkin: '',
                         nextMenu: '',
                         nextDate: '',
-                        notes: 'WEBオンライン予約より登録'
+                        notes: 'WEB予約から登録'
                     };
-                    state.customers.unshift(newCustomer);
-                    customerId = newCustomer.id;
+                    state.customers.unshift(newCust);
+                    customerId = newCust.id;
+                }
+            }
+
+            if (mode === 'owner' && formState.useCustomMenu) {
+                const customName = document.getElementById('owner-custom-menu-name').value.trim();
+                const customDuration = Number(document.getElementById('owner-custom-menu-duration').value);
+                const customPriceRaw = document.getElementById('owner-custom-menu-price').value;
+                if (!customName) {
+                    showToast('臨時メニュー名を入力してください', 'error');
+                    return;
+                }
+                if (!customDuration || customDuration < 10) {
+                    showToast('施術時間（分）を10分以上で入力してください', 'error');
+                    return;
+                }
+                if (customPriceRaw === '' || Number(customPriceRaw) < 0) {
+                    showToast('モニター／臨時料金を0円以上で入力してください', 'error');
+                    return;
                 }
             }
 
             const { menu, addons, treatmentMinutes, totalPrice } = calculateFormTotals(formState);
+            const isOwnerCustomBooking = mode === 'owner' && formState.useCustomMenu;
 
             const newBooking = {
                 id: 'b_' + Date.now(),
@@ -2169,7 +2474,8 @@
                 isNew,
                 date: dateStr,
                 startTime: formState.selectedTime,
-                menuId: menu.id,
+                menuId: isOwnerCustomBooking ? 'custom_temp' : menu.id,
+                customMenuName: isOwnerCustomBooking ? menu.name : '',
                 addonIds: addons.map(a => a.id),
                 benefitType: mode === 'owner' ? (formState.benefitType || 'none') : 'none',
                 treatmentMinutes,
@@ -2181,6 +2487,14 @@
             state.bookings.push(newBooking);
             if (mode === 'owner') {
                 selectOwnerBenefit('none');
+                if (isOwnerCustomBooking) {
+                    const chk = document.getElementById('chk-owner-custom-menu');
+                    if (chk) chk.checked = false;
+                    document.getElementById('owner-custom-menu-name').value = '';
+                    document.getElementById('owner-custom-menu-duration').value = '60';
+                    document.getElementById('owner-custom-menu-price').value = '5000';
+                    toggleOwnerCustomMenu(false);
+                }
             }
             state.selectedDateStr = dateStr;
             const parsedBookDate = parseDateStr(dateStr);
@@ -2193,6 +2507,10 @@
                 document.getElementById('book-new-name').value = '';
                 document.getElementById('book-new-phone').value = '';
                 document.getElementById('book-new-email').value = '';
+                document.getElementById('book-repeat-name-search').value = '';
+                document.getElementById('book-repeat-select').value = '';
+                document.getElementById('repeat-customer-preview').classList.add('hidden');
+                document.getElementById('repeat-customer-search-results').classList.add('hidden');
             } else {
                 document.getElementById('cust-name').value = '';
                 document.getElementById('cust-phone').value = '';
@@ -2217,15 +2535,18 @@
         function openBookingDetail(bookingId) {
             const b = state.bookings.find(x => x.id === bookingId);
             if (!b) return;
-            const menu = MENUS.find(m => m.id === b.menuId);
+            const menuName = getBookingMenuName(b);
+            const isCustomMenuBooking = b.menuId === 'custom_temp' || !!b.customMenuName;
             const addons = ADDONS.filter(a => b.addonIds.includes(a.id));
             const endMins = timeToMinutes(b.startTime) + b.treatmentMinutes;
             const benefitText = b.benefitType === 'discount1000'
                 ? '次回ご予約特典（1,000円割引）'
                 : (b.benefitType === 'free_addon' ? '次回ご予約特典（オプション0円）' : 'なし');
 
-            const menuOptionsHtml = MENUS.map(m =>
-                `<option value="${m.id}" ${m.id === b.menuId ? 'selected' : ''}>${m.name}（${m.durationLabel} / ${m.priceLabel}）</option>`
+            const menuOptionsHtml = (isCustomMenuBooking
+                ? `<option value="custom_temp" selected>${menuName}（モニター・臨時メニュー / 現行設定）</option>`
+                : '') + MENUS.map(m =>
+                `<option value="${m.id}" ${!isCustomMenuBooking && m.id === b.menuId ? 'selected' : ''}>${m.name}（${m.durationLabel} / ${m.priceLabel}）</option>`
             ).join('');
 
             const addonCheckboxesHtml = ADDONS.map(a => `
@@ -2255,7 +2576,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-noa-muted">施術メニュー</span>
-                        <span class="text-right font-medium">${menu?.name || ''}${addons.length ? '<br>＋' + addons.map(a => a.name).join('、') : ''}</span>
+                        <span class="text-right font-medium">${menuName}${addons.length ? '<br>＋' + addons.map(a => a.name).join('、') : ''}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-noa-muted">次回ご予約特典</span>
@@ -2339,9 +2660,25 @@
                 return;
             }
 
+            const keepCustom = newMenuId === 'custom_temp' && (b.menuId === 'custom_temp' || !!b.customMenuName);
+            const existingAddonMins = ADDONS.filter(a => b.addonIds.includes(a.id)).reduce((s, a) => s + a.duration, 0);
+            const existingExtraNew = b.isNew ? SALON_INFO.newCustomerExtraMinutes : 0;
+            const baseCustomDuration = Math.max(10, b.treatmentMinutes - existingAddonMins - existingExtraNew);
+            const existingAddonPrice = ADDONS.filter(a => b.addonIds.includes(a.id)).reduce((s, a) => s + a.price, 0);
+            const existingBenefitDiscount = b.benefitType === 'discount1000'
+                ? 1000
+                : (b.benefitType === 'free_addon' && b.addonIds.length > 0
+                    ? Math.max(...ADDONS.filter(a => b.addonIds.includes(a.id)).map(a => a.price))
+                    : 0);
+            const baseCustomPrice = Math.max(0, b.totalPrice - existingAddonPrice + existingBenefitDiscount);
+
             const calc = calculateFormTotals({
                 type: b.isNew ? 'new' : 'repeat',
                 menuId: newMenuId,
+                useCustomMenu: keepCustom,
+                customMenuName: b.customMenuName || 'モニター・臨時メニュー',
+                customDuration: baseCustomDuration,
+                customPrice: baseCustomPrice,
                 addonIds: newAddonIds,
                 benefitType: newBenefit
             });
@@ -2355,7 +2692,8 @@
 
             b.date = newDate;
             b.startTime = newTime;
-            b.menuId = calc.menu.id;
+            b.menuId = keepCustom ? 'custom_temp' : calc.menu.id;
+            b.customMenuName = keepCustom ? calc.menu.name : '';
             b.addonIds = newAddonIds;
             b.benefitType = newBenefit;
             b.treatmentMinutes = calc.treatmentMinutes;
@@ -2399,13 +2737,13 @@
            公式LINE貼り付け用メッセージ生成＆ワンタップコピー
            ========================================================================== */
         function openEmailModal(booking, emailType) {
-            const menu = MENUS.find(m => m.id === booking.menuId);
+            const menuName = getBookingMenuName(booking);
             const addons = ADDONS.filter(a => booking.addonIds.includes(a.id));
             const endMins = timeToMinutes(booking.startTime) + booking.treatmentMinutes;
             const benefitSuffix = booking.benefitType === 'discount1000'
                 ? '・次回ご予約特典：1,000円割引適用\n'
                 : (booking.benefitType === 'free_addon' ? '・次回ご予約特典：オプション0円適用\n' : '');
-            const menuText = menu.name + (addons.length > 0 ? `（オプション：${addons.map(a => a.name).join('・')}）` : '');
+            const menuText = menuName + (addons.length > 0 ? `（オプション：${addons.map(a => a.name).join('・')}）` : '');
             const nextReleaseLabel = getNextReleaseDateLabel(booking.date);
 
             let subject = '';
@@ -2601,9 +2939,9 @@ Private Salon noa
                 historyEl.innerHTML = '<p class="text-[11px] text-noa-muted">予約・施術履歴はありません</p>';
             } else {
                 historyEl.innerHTML = history.map(b => {
-                    const menu = MENUS.find(m => m.id === b.menuId);
+                    const menuName = getBookingMenuName(b);
                     return `<div class="p-2 rounded-xl bg-noa-ivory text-[11px] flex justify-between">
-                        <span>${b.date} ${b.startTime} / ${menu?.name}</span>
+                        <span>${b.date} ${b.startTime} / ${menuName}</span>
                         <span class="font-semibold">¥${b.totalPrice.toLocaleString()}</span>
                     </div>`;
                 }).join('');
@@ -2668,8 +3006,8 @@ Private Salon noa
             document.getElementById('kpi-repeat-guests').textContent = `${repeatGuests}名`;
 
             const menuContainer = document.getElementById('menu-sales-breakdown');
-            menuContainer.innerHTML = MENUS.map(m => {
-                const mBookings = validBookings.filter(b => b.menuId === m.id);
+            const standardRows = MENUS.map(m => {
+                const mBookings = validBookings.filter(b => b.menuId === m.id && !b.customMenuName);
                 const mSales = mBookings.reduce((sum, b) => sum + b.totalPrice, 0);
                 const pct = totalSales > 0 ? Math.round((mSales / totalSales) * 100) : 0;
                 return `
@@ -2685,24 +3023,41 @@ Private Salon noa
                 `;
             }).join('');
 
-            const dailyMap = {};
-            validBookings.forEach(b => {
-                if (!dailyMap[b.date]) dailyMap[b.date] = { sales: 0, count: 0 };
-                dailyMap[b.date].sales += b.totalPrice;
-                dailyMap[b.date].count += 1;
-            });
+            const customBookings = validBookings.filter(b => b.menuId === 'custom_temp' || !!b.customMenuName);
+            const customSales = customBookings.reduce((sum, b) => sum + b.totalPrice, 0);
+            const customPct = totalSales > 0 ? Math.round((customSales / totalSales) * 100) : 0;
+            const customRow = `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-noa-text font-medium">モニター・臨時メニュー (${customBookings.length}件)</span>
+                        <span class="font-semibold text-noa-goldDark">¥${customSales.toLocaleString()}</span>
+                    </div>
+                    <div class="w-full h-2 bg-noa-ivory rounded-full overflow-hidden">
+                        <div class="h-full bg-noa-gold rounded-full" style="width: ${customPct}%"></div>
+                    </div>
+                </div>
+            `;
+
+            menuContainer.innerHTML = standardRows + customRow;
 
             const dailyContainer = document.getElementById('daily-sales-list');
-            const dates = Object.keys(dailyMap).sort().reverse();
-            if (dates.length === 0) {
-                dailyContainer.innerHTML = `<p class="text-xs text-noa-muted text-center py-3">対象月の売上データはありません</p>`;
+            if (validBookings.length === 0) {
+                dailyContainer.innerHTML = `<p class="text-xs text-noa-muted text-center py-4">該当月の売上データはありません</p>`;
             } else {
-                dailyContainer.innerHTML = dates.map(d => `
-                    <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-noa-ivory/60 text-xs">
-                        <span class="font-medium text-noa-text">${d}（${dailyMap[d].count}名）</span>
-                        <span class="font-serif text-sm font-semibold text-noa-goldDark">¥${dailyMap[d].sales.toLocaleString()}</span>
-                    </div>
-                `).join('');
+                const byDate = {};
+                validBookings.forEach(b => {
+                    if (!byDate[b.date]) byDate[b.date] = { count: 0, sum: 0 };
+                    byDate[b.date].count += 1;
+                    byDate[b.date].sum += b.totalPrice;
+                });
+                dailyContainer.innerHTML = Object.entries(byDate)
+                    .sort((a, b) => a[0].localeCompare(b[0]))
+                    .map(([d, info]) => `
+                        <div class="flex items-center justify-between text-xs bg-noa-ivory/70 px-3 py-2 rounded-xl">
+                            <span class="font-medium text-noa-text">${d} (${info.count}名)</span>
+                            <span class="font-semibold text-noa-goldDark">¥${info.sum.toLocaleString()}</span>
+                        </div>
+                    `).join('');
             }
         }
 
