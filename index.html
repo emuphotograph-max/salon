@@ -1,561 +1,2650 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Private Salon noa | 予約・顧客管理システム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans JP & Cormorant Garamond (Korean Chic Aesthetic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- EmailJS SDK (実メール送信連携用) -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-<title>noa photo salon | 広島市東区 女性専用アロマサロン</title>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        noa: {
+                            white: '#FDFCFB',
+                            ivory: '#F8F6F2',
+                            gray: '#F1EFEA',
+                            border: '#E6E1D6',
+                            gold: '#C5A880',
+                            goldDark: '#A88B63',
+                            goldLight: '#EFE8DC',
+                            text: '#3A3632',
+                            muted: '#8C857B',
+                            rose: '#D99B9B',
+                            sage: '#94A89A',
+                            slate: '#7D8B99'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 8px 30px rgba(197, 168, 128, 0.08)',
+                        'card': '0 2px 12px rgba(58, 54, 50, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
 
-<meta name="description" content="広島市東区・広島市南区・広島市西区・広島市安佐南区・安芸郡府中でアロマ、リンパ、肩こり、腰痛、むくみ、冷え、更年期ケアなら noa photo salon。元産婦人科看護師セラピストによる女性専用サロン。">
-
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Zen+Old+Mincho&display=swap" rel="stylesheet">
-
-<style>
-:root{
- --bg:#f8f4ef;
- --white:#ffffff;
- --main:#b89b8a;
- --sub:#e8ddd0;
- --text:#4d4d4d;
-}
-
-*{
- margin:0;
- padding:0;
- box-sizing:border-box;
-}
-
-html{
- scroll-behavior:smooth;
-}
-
-body{
- font-family:'Noto Sans JP', sans-serif;
- background:var(--bg);
- color:var(--text);
- line-height:1.9;
-}
-
-h1,h2,h3,.logo{
- font-family:'Zen Old Mincho', serif;
-}
-
-img{
- width:100%;
- display:block;
-}
-
-a{
- text-decoration:none;
- color:inherit;
-}
-
-.container{
- width:90%;
- max-width:1100px;
- margin:auto;
-}
-
-section{
- padding:90px 0;
-}
-
-h2{
- font-size:34px;
- text-align:center;
- margin-bottom:40px;
-}
-
-header{
- position:fixed;
- top:0;
- width:100%;
- z-index:999;
- background:rgba(255,255,255,0.95);
- box-shadow:0 2px 12px rgba(0,0,0,0.05);
-}
-
-nav{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:18px 5%;
- position:relative;
-}
-
-.logo{
- font-size:24px;
- color:#8f786a;
-}
-
-.menu{
- display:flex;
- gap:24px;
-}
-
-.card{
- background:white;
- border-radius:24px;
- padding:40px;
- box-shadow:0 8px 30px rgba(0,0,0,0.04);
-}
-
-.btn{
- display:inline-block;
- margin-top:24px;
- background:var(--main);
- color:white;
- padding:16px 32px;
- border-radius:999px;
-}
-
-.fixed-btn{
- position:fixed;
- right:18px;
- bottom:20px;
- background:#b69785;
- color:white;
- padding:18px 24px;
- border-radius:999px;
- z-index:999;
- font-size:14px;
- box-shadow:0 6px 20px rgba(0,0,0,0.15);
-}
-
-.hamburger{
- display:none;
- width:30px;
- cursor:pointer;
-}
-
-.hamburger span{
- display:block;
- height:2px;
- background:#8f786a;
- margin:7px 0;
-}
-
-.fade{
- opacity:0;
- transform:translateY(30px);
- transition:1s;
-}
-
-.fade.show{
- opacity:1;
- transform:translateY(0);
-}
-
-@media(max-width:768px){
- h2{font-size:26px;}
- section{padding:70px 0;}
- .card{padding:24px;}
-
- .hamburger{
-  display:block;
- }
-
- .menu{
-  display:none;
-  position:absolute;
-  top:70px;
-  left:0;
-  width:100%;
-  background:#fff;
-  flex-direction:column;
-  text-align:center;
-  padding:20px 0;
-  box-shadow:0 6px 20px rgba(0,0,0,0.08);
- }
-
- .menu.active{
-  display:flex;
- }
-}
-</style>
+    <style>
+        body {
+            background-color: #F4F2EE;
+            color: #3A3632;
+            font-family: 'Noto Sans JP', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CFC2;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 上品なフェードアニメーション */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-
-<body>
-
-<header>
-<nav>
-<div class="logo">noa photo salon</div>
-
-<div class="hamburger" onclick="toggleMenu()">
-<span></span>
-<span></span>
-<span></span>
-</div>
-
-<div class="menu" id="menu">
-<a href="#">HOME</a>
-<a href="#problem">お悩み</a>
-<a href="#menu-section">メニュー</a>
-<a href="#salon">サロン案内</a>
-<a href="https://forms.gle/UDmDebCcW1eyez5J6" target="_blank">ご予約</a>
-</div>
-</nav>
-</header>
-
-<a href="https://lin.ee/Tj38YB5O" target="_blank" class="fixed-btn">
-LINEで予約する
-</a>
-<section class="fade" style="padding-top:140px;">
-<div class="container">
-
-<div style="overflow:hidden;border-radius:24px;margin-bottom:40px;">
-<img src="https://i.ibb.co/prw1Gy9S/IMG-2892.jpg" alt="施術風景">
-</div>
-
-<div style="text-align:center;">
-
-<p style="font-size:28px;margin:20px 0;">頑張る女性が整う場所。</p>
-
-<p>
-元産婦人科看護師による<br>
-自律神経と巡りを整えるアロマケア
-</p>
-
-<br>
-
-<p>眠れない。</p>
-<p>疲れが抜けない。</p>
-<p>なんとなく不調が続く。</p>
-
-<br>
-
-<p>そんな毎日を過ごしていませんか？</p>
-
-<p>
-香りとホットストーンで<br>
-身体も心も緩めながら、<br>
- 巡りと呼吸を整えていきます。<br>
-</p>
-
-<p>
-自分を後回しにしてきた<br>あなためのための<br>
-小さなリトリート時間です。
-</p>
-
-<a href="https://forms.gle/UDmDebCcW1eyez5J6" target="_blank" class="btn">
-ご予約はこちら
-</a>
-</div>
-
-</div>
-</section>
-
-<section id="problem" class="fade">
-<div class="container">
-<h2>こんなお悩みありませんか？</h2>
-
-<div class="card">
-<p>□ 朝起きても疲れが残る</p>
-<p>□ 夜中に何度も目が覚める</p>
-<p>□ 首や肩が重い</p>
-<p>□ イライラしやすい</p>
-<p>□ 冷えやむくみが気になる</p>
-<p>□ 更年期世代の不調が気になる</p>
-<p>□ 自分のことを後回しにしている</p>
-</div>
-</div>
-</section>
-
-<section class="fade">
-<div class="container">
-<h2>不調の原因は<br>頑張りすぎかもしれません。</h2>
-
-<div class="card" style="text-align:center;">
-<p>ストレス</p>
-<p>↓</p>
-<p>緊張状態</p>
-<p>↓</p>
-<p>自律神経の乱れ</p>
-<p>↓</p>
-<p>血流や巡りの低下</p>
-<p>↓</p>
-<p>疲労・睡眠の質の低下</p>
-<p>↓</p>
-<p>なんとなく続く不調</p>
-</div>
-</div>
-</section>
-<section class="fade">
-<div class="container">
-<h2>アロマケア後に期待できること</h2>
-
-<div class="card">
-<p>□ 呼吸が深くなる</p>
-<p>□ 頭の中が静かになる</p>
-<p>□ 身体の力が抜ける</p>
-<p>□ 夜ぐっすり眠れる</p>
-<p>□ 心が軽くなる</p>
-<p>□ 自分を大切にする時間が持てる</p>
-</div>
-</div>
-</section>
-
- 
-<section class="fade">
-<div class="container">
-<h2>noaが、選ばれる理由</h2>
-
-<div class="card">
-<p><strong>① 女性特有の不調に寄り添える</strong></p>
-<p>妊娠・出産・更年期など女性特有の変化を理解しています。</p>
-<br>
-
-<p><strong>② 一人ひとりに合わせたケア</strong></p>
-<p>その日の状態に合わせて香りや施術をご提案します。</p>
-<br>
-
-<p><strong>③ 完全予約制のプライベート空間</strong></p>
-<p>誰にも気を遣わずゆっくり過ごしていただけます。</p>
-<br>
-
-<p><strong>④ 安心の都度払い制</strong></p>
-<p>無理な勧誘や回数券の販売なし。</p>
- 
-</div>
-</div>
-</section>
-
-<section class="fade">
-<div class="container">
-<h2>アロマへの想い</h2>
-
-<div class="card">
-
-<img src="https://i.ibb.co/ycDZLfDw/IMG-2893.jpg" alt="アロマ" style="margin-bottom:30px;border-radius:20px;">
-
-<p>
-直接肌に触れるものだから、<br>
-本当に安心できるものだけを。
-</p>
-
-<br>
-
-<p>
-noa photo salonでは、<br>
-<strong>doTERRA®</strong> のオイルのみを使用しています。
-</p>
-
-<br>
-
-<p>
-長男が赤ちゃんの頃から16年以上、<br>
-家族のセルフケアとして愛用してきました。
-</p>
-
-<p>
-そして、セラピストとして10年以上、<br>たくさんの方と心と身体に寄り添う中で、<br>
- 何度も植物の力に助けられてきました。
-</p>
-
-<br>
-
-<p>
-純度100%の贅沢な香りは、<br>
-心までふわっと緩めてくれます。
-</p>
-
-<br>
-
-<p>
-疲れたとき。<br>
- 眠れない夜。<br>
-なんとなく、不調を感じるとき。<br>
-</p>
-
-<br>
-そっと寄り添い、
- 本来持っている力を目覚めさせてくれます。
-<p>
-私にとってアロマは、<br>
-いい香りだけじゃない。
-</p>
-<br>
-家族を守るための、<br>
- 家庭の救急箱のような存在。
-<p></p>
-毎日を少し、心地よくするために。<br>
-大切な人を守るために。
-</p>
- <br>
-本当にいいものを、あなたへ。
-<p>
-
-</p>
-</div>
-</div>
-</section>
-
-<section id="menu-section" class="fade">
-<div class="container">
-<h2>Menu</h2>
-
-<div class="card" style="border:2px solid #b89b8a;">
-<h3>♡ 深巡アロマケア</h3>
- <p style="
-display:inline-block;
-background:#b89b8a;
-color:white;
-padding:6px 14px;
-border-radius:999px;
-font-size:13px;
-margin-bottom:12px;">
-人気No.1
-</p>
-<p><strong>90分 / 10,000円</strong></p>
-<img src="https://i.ibb.co/B228Gk96/IMG-2894.jpg" alt="深巡アロマケア" style="margin:20px 0;border-radius:20px;">
-
-<p>
-自分のことを後回しにしてきた女性へ。
-</p>
-
-<p>
-香りとホットストーンの温かさに包まれながら、<br>
-体も心も緊張をゆるめ、<br>
-深い休息へ導くリトリートケア。
-</p>
-
-<div style="background:#faf7f2;padding:20px;border-radius:16px;margin-top:20px;">
-<p style="font-size:14px;font-weight:bold;">【内容】</p>
-<p style="font-size:14px;">
-背面・表面・デコルテ・腕・ヘッド・ホットストーン
-</p>
-</div>
-
-<a href="https://forms.gle/UDmDebCcW1eyez5J6" target="_blank" class="btn">
-予約する
-</a>
-</div>
-</div>
-</section>
-
- 
-<div class="card" style="margin-bottom:30px;">
-<h3>♡ 整えるアロマケア</h3>
-<p><strong>60分 / 6,000円</strong></p>
-
-<img src="https://i.ibb.co/bM8KBmWK/IMG-2890.jpg" alt="整えるアロマケア" style="margin:20px 0;border-radius:20px;">
-
-<p>
-日々の緊張をゆるめ、心と身体を
-ニュートラルな状態へ戻していくケア。
-</p>
-
-<p>
-「最近少し疲れている」<br>
-「身体の力を抜きたい」<br>
-そんな方へ。
-</p>
-
-<div style="background:#faf7f2;padding:20px;border-radius:16px;margin-top:20px;">
-<p style="font-size:14px;font-weight:bold;">【内容】</p>
-<p style="font-size:14px;">
-背面・表面・デコルテ・腕・ヘッド
-</p>
-</div>
-
-<a href="https://forms.gle/UDmDebCcW1eyez5J6" target="_blank" class="btn">
-予約する
-</a>
-</div>
-
-
-
-<section id="salon" class="fade">
-<div class="container">
-<h2>Salon Information</h2>
-
-<div class="card">
-<p><strong>営業日</strong></p>
-<p>月曜日・火曜日</p>
-<br>
-
-<p><strong>完全予約制</strong></p>
-<p>① 11:00</p>
-<p>② 13:00</p>
-<br>
-
-<p><strong>
-女性限定・完全予約制</strong></p>
-<p>広島市東区・広島第一病院から徒歩6分
-</p>
-<p>（ご予約の方に、詳細はご案内します。）</p>
-<p>駐車場あり</p>
-
-<br>
-
-<p>セラピスト養成講座、無料相談受付中</p>
-</div>
-</div>
-</section>
-
-<section class="fade">
-<div class="container" style="text-align:center;">
-<h2>頑張る女性が整う場所。</h2>
-
-<p>
-家族のために。
-仕事のために。
-</p>
-
-<p>
-いつも誰かを優先してきたあなたへ。
-</p>
-
-<p>
-今度は、
-あなた自身を整える時間を。
-</p>
-
-<p>
-月曜日・火曜日限定。
-1日2名様のみ。
-</p>
-
-<p>
-心よりお待ちしております。
-
-</p>
-
-<a href="https://forms.gle/UDmDebCcW1eyez5J6" target="_blank" class="btn">
-ご予約はこちら
-</a>
-
-<p style="margin-top:20px;font-size:14px;">
-LINEでご予約の際は<br>
-お名前・ご連絡先・メニュー・ご希望日時を<br>
-お知らせください。
-</p>
-</div>
-</section>
-
-<script>
-function toggleMenu(){
- document.getElementById('menu').classList.toggle('active');
-}
-
-const fadeEls = document.querySelectorAll('.fade');
-
-const observer = new IntersectionObserver((entries)=>{
- entries.forEach(entry=>{
-  if(entry.isIntersecting){
-   entry.target.classList.add('show');
-  }
- });
-});
-
-fadeEls.forEach(el=>observer.observe(el));
-</script>
- 
-<footer style="background:#C3A792; color:#cfd6df; text-align:center; padding:24px 0; font-size:16px; margin-top:40px;">
-  © 2026 noa photo salon. All rights reserved.
-</footer>
-
- 
+<body class="min-h-screen flex justify-center">
+
+    <!-- アプリメインコンテナ (スマホ最適化・PCでも中央に美しく表示) -->
+    <div id="app" class="w-full max-w-md bg-noa-white min-h-screen shadow-2xl relative flex flex-col pb-24 border-x border-noa-border/60">
+
+        <!-- ヘッダー -->
+        <header class="sticky top-0 z-30 bg-noa-white/90 backdrop-blur-md border-b border-noa-border/70 px-5 py-3.5 flex items-center justify-between">
+            <div>
+                <p class="font-serif text-xs tracking-[0.2em] text-noa-gold uppercase">Facial & Relaxation</p>
+                <h1 class="font-serif text-xl font-semibold tracking-wider text-noa-text flex items-center gap-2">
+                    Private Salon noa
+                    <span id="mode-badge" class="text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark tracking-normal">
+                        オーナー管理
+                    </span>
+                </h1>
+            </div>
+            <!-- ヘッダー右側の操作ボタン群 -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="lockOwnerMode()" id="owner-lock-btn" title="画面をロック" class="p-2 rounded-full border border-noa-border bg-noa-ivory text-noa-muted hover:text-noa-text transition-all active:scale-95">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="toggleAppMode()" id="mode-switch-btn" class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-full border border-noa-gold/50 bg-noa-ivory text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all shadow-sm active:scale-95">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                    <span id="mode-switch-label">お客様画面へ</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- オーナー認証（PIN: 0807）ロック画面オーバーレイ -->
+        <div id="owner-auth-overlay" class="hidden fixed inset-0 z-40 bg-noa-ivory/95 backdrop-blur-md flex items-center justify-center p-5">
+            <div class="w-full max-w-sm bg-white rounded-3xl p-6 border border-noa-border shadow-2xl space-y-5 text-center">
+                <div class="mx-auto w-12 h-12 rounded-full bg-noa-goldLight text-noa-goldDark flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div class="space-y-1">
+                    <p class="font-serif text-xs tracking-[0.2em] text-noa-gold uppercase">Owner Security</p>
+                    <h2 class="text-base font-semibold text-noa-text">オーナー管理ロック解除</h2>
+                    <p class="text-[11px] text-noa-muted leading-relaxed">
+                        顧客カルテ・売上・オーナー予定を保護するため<br>4桁の暗証番号を入力してください。
+                    </p>
+                </div>
+
+                <!-- 4桁PINドット表示 -->
+                <div id="pin-dots" class="flex justify-center gap-3 py-1">
+                    <span class="w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all"></span>
+                </div>
+
+                <p id="pin-error-msg" class="text-xs text-red-600 h-4 font-medium"></p>
+
+                <!-- テンキー -->
+                <div class="grid grid-cols-3 gap-2.5 text-sm font-medium">
+                    <button type="button" onclick="appendPin('1')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">1</button>
+                    <button type="button" onclick="appendPin('2')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">2</button>
+                    <button type="button" onclick="appendPin('3')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">3</button>
+                    <button type="button" onclick="appendPin('4')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">4</button>
+                    <button type="button" onclick="appendPin('5')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">5</button>
+                    <button type="button" onclick="appendPin('6')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">6</button>
+                    <button type="button" onclick="appendPin('7')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">7</button>
+                    <button type="button" onclick="appendPin('8')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">8</button>
+                    <button type="button" onclick="appendPin('9')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">9</button>
+                    <button type="button" onclick="clearPin()" class="py-3 rounded-2xl bg-stone-100 text-xs text-noa-muted active:scale-95">クリア</button>
+                    <button type="button" onclick="appendPin('0')" class="py-3 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-border/70 text-noa-text active:scale-95">0</button>
+                    <button type="button" onclick="backspacePin()" class="py-3 rounded-2xl bg-stone-100 text-xs text-noa-muted active:scale-95">削除</button>
+                </div>
+
+                <button type="button" onclick="switchToCustomerFromLock()" class="w-full py-2.5 rounded-xl text-xs text-noa-goldDark underline underline-offset-2">
+                    お客様用WEB予約画面へ戻る
+                </button>
+            </div>
+        </div>
+
+        <!-- トースト通知エリア -->
+        <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+        <!-- ==================== オーナー専用管理画面 ==================== -->
+        <main id="owner-view" class="flex-1 px-4 pt-4 space-y-5 fade-in">
+
+            <!-- タブ1: 予約カレンダー & 営業日管理 -->
+            <section id="tab-calendar" class="space-y-4">
+                <!-- 表示切替 & アクションバー -->
+                <div class="flex items-center justify-between bg-noa-ivory p-1.5 rounded-2xl border border-noa-border/60">
+                    <div class="flex gap-1">
+                        <button onclick="setCalendarView('month')" id="cal-btn-month" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-noa-text shadow-sm transition-all">月別</button>
+                        <button onclick="setCalendarView('week')" id="cal-btn-week" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all">週別</button>
+                        <button onclick="setCalendarView('day')" id="cal-btn-day" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all">日別</button>
+                    </div>
+                    <button onclick="openBulkScheduleModal()" class="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-noa-goldLight text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all">
+                        <i data-lucide="calendar-off" class="w-3.5 h-3.5"></i>
+                        営業日一括設定
+                    </button>
+                </div>
+
+                <!-- カレンダーナビゲーション -->
+                <div class="flex items-center justify-between px-1">
+                    <button onclick="navigateCalendar(-1)" class="p-2 rounded-full bg-noa-ivory border border-noa-border/60 text-noa-text active:scale-95">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <div class="text-center">
+                        <h2 id="calendar-title" class="font-serif text-lg font-semibold tracking-wide text-noa-text">2026年 12月</h2>
+                        <button onclick="goToToday()" class="text-[11px] text-noa-goldDark underline underline-offset-2">今日へ戻る</button>
+                    </div>
+                    <button onclick="navigateCalendar(1)" class="p-2 rounded-full bg-noa-ivory border border-noa-border/60 text-noa-text active:scale-95">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- ステータス凡例 -->
+                <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] text-noa-muted bg-noa-ivory/70 py-2 px-3 rounded-xl border border-noa-border/40">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-white border border-noa-gold"></span>予約可能</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-noa-gold"></span>予約済み</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-noa-slate"></span>オーナー予定</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-noa-rose/70"></span>予約不可/臨時休</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-stone-300"></span>定休日(日･月･祝)</span>
+                </div>
+
+                <!-- カレンダー描画コンテナ -->
+                <div id="calendar-container" class="bg-white rounded-3xl p-3.5 shadow-card border border-noa-border/60"></div>
+
+                <!-- 選択日の詳細・オーナー予定・予約一覧 -->
+                <div id="selected-day-panel" class="bg-white rounded-3xl p-4 shadow-soft border border-noa-border/70 space-y-3">
+                    <!-- JSで動的描画 -->
+                </div>
+            </section>
+
+            <!-- タブ2: 新規・リピーター予約登録 -->
+            <section id="tab-booking" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
+                    <div class="border-b border-noa-border/60 pb-3">
+                        <h2 class="text-base font-semibold text-noa-text flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-noa-gold"></i>
+                            新規予約の登録
+                        </h2>
+                        <p class="text-xs text-noa-muted mt-0.5">営業時間 10:00〜16:00（昼休憩・準備30分を自動確保）</p>
+                    </div>
+
+                    <!-- 予約種別チェックボックス -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-noa-text">1. 予約種別を選択（所要時間を自動計算）</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label id="type-card-new" onclick="selectBookingType('new')" class="cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5">
+                                <input type="checkbox" id="chk-new" checked class="mt-0.5 accent-[#C5A880] w-4 h-4 rounded">
+                                <div>
+                                    <div class="text-xs font-semibold text-noa-text">新規のお客様</div>
+                                    <div class="text-[11px] text-noa-goldDark mt-0.5">施術時間 ＋ 30分</div>
+                                    <div class="text-[10px] text-noa-muted">カウンセリング込</div>
+                                </div>
+                            </label>
+                            <label id="type-card-repeat" onclick="selectBookingType('repeat')" class="cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5">
+                                <input type="checkbox" id="chk-repeat" class="mt-0.5 accent-[#C5A880] w-4 h-4 rounded">
+                                <div>
+                                    <div class="text-xs font-semibold text-noa-text">2回目以降</div>
+                                    <div class="text-[11px] text-noa-goldDark mt-0.5">施術時間のみ</div>
+                                    <div class="text-[10px] text-noa-muted">カルテ自動連携</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- お客様情報入力（新規 vs リピーター切替） -->
+                    <div id="customer-input-new" class="space-y-3 bg-noa-ivory/60 p-3.5 rounded-2xl border border-noa-border/50">
+                        <p class="text-[11px] font-medium text-noa-goldDark">※新規登録と同時に顧客カルテへ自動保存されます</p>
+                        <div>
+                            <label class="block text-xs text-noa-muted mb-1">お名前 <span class="text-noa-rose">*</span></label>
+                            <input type="text" id="book-new-name" placeholder="例：山田 花子" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                        </div>
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label class="block text-xs text-noa-muted mb-1">電話番号 <span class="text-noa-rose">*</span></label>
+                                <input type="tel" id="book-new-phone" placeholder="例：090-1234-5678" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-noa-muted mb-1">メールアドレス（予約完了メール送信先） <span class="text-noa-rose">*</span></label>
+                                <input type="email" id="book-new-email" placeholder="example@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="customer-input-repeat" class="hidden space-y-3 bg-noa-ivory/60 p-3.5 rounded-2xl border border-noa-border/50">
+                        <div>
+                            <label class="block text-xs text-noa-muted mb-1">登録済みのお客様を選択 <span class="text-noa-rose">*</span></label>
+                            <select id="book-repeat-select" onchange="onSelectRepeatCustomer()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                                <option value="">-- お客様を選択してください --</option>
+                            </select>
+                        </div>
+                        <div id="repeat-customer-preview" class="hidden text-xs bg-white p-3 rounded-xl border border-noa-border/70 space-y-1 text-noa-muted">
+                            <!-- 選択した顧客の連絡先・前回メニュー表示 -->
+                        </div>
+                    </div>
+
+                    <!-- メニュー選択 -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-noa-text">2. 希望メニュー（全て頭皮マッサージ・美容液パック付）</label>
+                        <div id="menu-options-container" class="space-y-2">
+                            <!-- JSで描画 -->
+                        </div>
+                    </div>
+
+                    <!-- オプション選択 -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-noa-text flex items-center justify-between">
+                            <span>3. 選べるオプション（各 2,000円 / ホットストーン＋10分・その他＋15分）</span>
+                        </label>
+                        <div id="addon-options-container" class="grid grid-cols-1 gap-2">
+                            <!-- JSで描画 -->
+                        </div>
+                    </div>
+
+                    <!-- 予約日 & 空き時間自動計算 -->
+                    <div class="space-y-3 pt-2 border-t border-noa-border/60">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-medium text-noa-text">4. 予約日と開始時間</label>
+                            <span id="total-duration-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-noa-goldLight text-noa-goldDark">
+                                合計所要: 90分 (+準備30分)
+                            </span>
+                        </div>
+                        <input type="date" id="book-date" onchange="updateAvailableTimeSlots('owner')" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+
+                        <div id="date-status-alert" class="hidden text-xs p-3 rounded-xl bg-noa-rose/15 text-red-700 border border-noa-rose/30"></div>
+
+                        <div>
+                            <p class="text-[11px] text-noa-muted mb-2">予約可能な開始時間（昼休憩・準備時間・営業時間16:00を考慮済）</p>
+                            <div id="owner-time-slots" class="grid grid-cols-3 gap-2">
+                                <!-- JSで空き枠ボタン生成 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 合計金額 & 確定ボタン -->
+                    <div class="bg-noa-ivory p-4 rounded-2xl border border-noa-gold/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-noa-muted">お会計予定金額</span>
+                            <span id="book-total-price" class="font-serif text-2xl font-semibold text-noa-text">¥12,800</span>
+                        </div>
+                        <button onclick="submitBooking('owner')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            予約を確定して完了メールを確認
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- タブ3: お客様カルテ・顧客管理 -->
+            <section id="tab-customers" class="hidden space-y-4">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-noa-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="customer-search" oninput="renderCustomerList()" placeholder="お名前・電話番号・お悩みで検索..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold shadow-card">
+                    </div>
+                    <button onclick="openNewCustomerModal()" class="p-2.5 rounded-2xl bg-noa-gold text-white shadow-sm active:scale-95" title="新規顧客登録">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="customer-list-container" class="space-y-3">
+                    <!-- JSで顧客カード一覧描画 -->
+                </div>
+            </section>
+
+            <!-- タブ4: 売上管理・設定・メール履歴 -->
+            <section id="tab-sales" class="hidden space-y-4">
+                <!-- 月選択 -->
+                <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-noa-border/70 shadow-card">
+                    <span class="text-xs font-medium text-noa-muted">集計対象月</span>
+                    <input type="month" id="sales-month-picker" onchange="renderSalesDashboard()" class="text-sm font-semibold text-noa-text bg-noa-ivory px-3 py-1 rounded-xl border border-noa-border focus:outline-none">
+                </div>
+
+                <!-- KPIサマリーカード -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card">
+                        <p class="text-[11px] text-noa-muted">月間売上合計</p>
+                        <p id="kpi-monthly-sales" class="font-serif text-2xl font-semibold text-noa-goldDark mt-1">¥0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card">
+                        <p class="text-[11px] text-noa-muted">客単価</p>
+                        <p id="kpi-avg-spend" class="font-serif text-2xl font-semibold text-noa-text mt-1">¥0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card col-span-2 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-noa-muted">総来店人数</p>
+                            <p id="kpi-total-guests" class="text-xl font-semibold text-noa-text mt-0.5">0名</p>
+                        </div>
+                        <div class="flex gap-4 text-right">
+                            <div>
+                                <p class="text-[10px] text-noa-muted">新規</p>
+                                <p id="kpi-new-guests" class="text-sm font-semibold text-noa-goldDark">0名</p>
+                            </div>
+                            <div class="border-l border-noa-border pl-4">
+                                <p class="text-[10px] text-noa-muted">リピーター</p>
+                                <p id="kpi-repeat-guests" class="text-sm font-semibold text-noa-sage">0名</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- メニュー別売上 -->
+                <div class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card space-y-3">
+                    <h3 class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-noa-gold"></i>
+                        メニュー別売上構成
+                    </h3>
+                    <div id="menu-sales-breakdown" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 日別売上一覧 -->
+                <div class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card space-y-3">
+                    <h3 class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-noa-gold"></i>
+                        日別売上明細
+                    </h3>
+                    <div id="daily-sales-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
+                </div>
+
+                <!-- 休憩時間 & メール配信設定 -->
+                <div class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card space-y-3">
+                    <h3 class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                        <i data-lucide="settings" class="w-4 h-4 text-noa-gold"></i>
+                        サロン運用・実メール送信設定
+                    </h3>
+                    <!-- 昼休憩設定 -->
+                    <div class="bg-noa-ivory p-3 rounded-2xl space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-noa-text">昼休憩時間の自動確保</span>
+                            <input type="checkbox" id="setting-lunch-enabled" checked onchange="saveSalonSettings()" class="accent-[#C5A880] w-4 h-4">
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <input type="time" id="setting-lunch-start" value="12:00" onchange="saveSalonSettings()" class="bg-white border border-noa-border rounded-lg px-2 py-1">
+                            <span>〜</span>
+                            <input type="time" id="setting-lunch-end" value="13:00" onchange="saveSalonSettings()" class="bg-white border border-noa-border rounded-lg px-2 py-1">
+                            <span class="text-[10px] text-noa-muted">(予約不可枠)</span>
+                        </div>
+                    </div>
+
+                    <!-- EmailJS API連携設定 -->
+                    <div class="bg-noa-ivory p-3 rounded-2xl space-y-2">
+                        <p class="text-xs font-medium text-noa-text">外部メール送信サービス連携 (EmailJS)</p>
+                        <p class="text-[10px] text-noa-muted leading-relaxed">
+                            EmailJSのIDを設定するとアプリから直接自動送信します。未設定時は端末のメールアプリを起動してワンタップ送信できます。
+                        </p>
+                        <input type="text" id="emailjs-service-id" placeholder="Service ID (例: service_xxxxx)" onchange="saveSalonSettings()" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
+                        <input type="text" id="emailjs-template-id" placeholder="Template ID (例: template_xxxxx)" onchange="saveSalonSettings()" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
+                        <input type="text" id="emailjs-public-key" placeholder="Public Key" onchange="saveSalonSettings()" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
+                    </div>
+
+                    <!-- メール送信履歴 -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-noa-text">メール送信履歴</span>
+                            <span id="email-log-count" class="text-[10px] text-noa-muted">0件</span>
+                        </div>
+                        <div id="email-history-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- セキュリティ管理（PIN変更・即時ロック） -->
+                    <div class="bg-noa-ivory p-3 rounded-2xl border border-noa-border/70 space-y-2.5">
+                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                            <i data-lucide="shield" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                            セキュリティ・情報漏洩対策
+                        </p>
+                        <p class="text-[10px] text-noa-muted leading-relaxed">
+                            ・現在の暗証番号（初期値: <span id="current-pin-display" class="font-semibold text-noa-text">0807</span>）でオーナー画面を保護します。<br>
+                            ・一定時間（5分）操作がない場合やタブ非表示時に自動で画面をロックし、お客様画面では顧客情報やオーナー予定を完全に遮断します。
+                        </p>
+                        <div class="flex gap-2">
+                            <input type="password" id="new-owner-pin-input" maxlength="4" pattern="\d{4}" placeholder="新しい4桁PIN" class="flex-1 text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
+                            <button type="button" onclick="updateOwnerPin()" class="px-3 py-1.5 rounded-lg bg-noa-gold text-white text-xs font-medium active:scale-95">PIN変更</button>
+                        </div>
+                        <button type="button" onclick="lockOwnerMode()" class="w-full py-2 rounded-xl bg-white border border-noa-border text-xs font-medium text-noa-text hover:border-noa-gold">
+                            今すぐオーナー画面をロックする
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== お客様用 WEB予約画面 ==================== -->
+        <main id="customer-view" class="hidden flex-1 px-4 pt-5 pb-10 space-y-5 fade-in">
+            <!-- サロンウェルカムバナー -->
+            <div class="bg-gradient-to-br from-noa-ivory to-noa-goldLight/60 rounded-3xl p-5 border border-noa-gold/30 text-center space-y-2 shadow-soft">
+                <!-- noa ロゴマーク -->
+                <div class="mx-auto w-14 h-14 rounded-full bg-white/90 border border-noa-gold/50 shadow-sm flex items-center justify-center">
+                    <svg viewBox="0 0 64 64" class="w-10 h-10 text-noa-goldDark" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Private Salon noa ロゴマーク">
+                        <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7"/>
+                        <path d="M32 13C35.5 21 42 26.5 42 34C42 39.5228 37.5228 44 32 44C26.4772 44 22 39.5228 22 34C22 26.5 28.5 21 32 13Z" stroke="currentColor" stroke-width="1.5" fill="#EFE8DC" fill-opacity="0.45"/>
+                        <text x="32" y="38" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="14" font-style="italic" font-weight="600" fill="#3A3632">noa</text>
+                    </svg>
+                </div>
+                <p class="font-serif text-xs tracking-[0.25em] text-noa-goldDark uppercase">Private Salon noa</p>
+                <h2 class="text-lg font-medium text-noa-text">女性専用プライベートサロン オンライン予約</h2>
+                <p class="text-xs text-noa-muted leading-relaxed">
+                    広島市東区戸坂（詳細はご予約後にご案内）/ 営業時間 10:00〜16:00<br>
+                    定休日：毎週日曜・月曜・祝日（完全予約制）
+                </p>
+            </div>
+
+            <!-- お客様予約フォーム -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
+                <!-- ご来店回数 -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-noa-text">STEP 1. ご来店回数</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="cust-btn-new" onclick="selectCustomerFormType('new')" class="p-3 rounded-2xl border-2 border-noa-gold bg-noa-goldLight/40 text-left transition-all">
+                            <div class="text-xs font-semibold text-noa-text">初めてのご来店</div>
+                            <div class="text-[10px] text-noa-goldDark mt-0.5">丁寧なカウンセリング付 (+30分)</div>
+                        </button>
+                        <button type="button" id="cust-btn-repeat" onclick="selectCustomerFormType('repeat')" class="p-3 rounded-2xl border border-noa-border bg-noa-ivory/50 text-left transition-all">
+                            <div class="text-xs font-semibold text-noa-text">2回目以降のご来店</div>
+                            <div class="text-[10px] text-noa-muted mt-0.5">リピーター様はこちら</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- メニュー選択 -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-noa-text">STEP 2. メニューをお選びください</label>
+                    <p class="text-[11px] text-noa-goldDark">※全メニューに頭皮マッサージ・美容液たっぷりパックが付きます</p>
+                    <div id="cust-menu-list" class="space-y-2"></div>
+                </div>
+
+                <!-- オプション選択 -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-noa-text">STEP 3. オプション（任意・各2,000円 / ホットストーン＋10分・他＋15分）</label>
+                    <div id="cust-addon-list" class="space-y-2"></div>
+                </div>
+
+                <!-- 日時選択 -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-noa-text">STEP 4. ご希望の日時</label>
+                    <input type="date" id="cust-book-date" onchange="updateAvailableTimeSlots('customer')" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                    <div id="cust-date-alert" class="hidden text-xs p-3 rounded-xl bg-noa-rose/15 text-red-700"></div>
+                    <div id="cust-time-slots" class="grid grid-cols-3 gap-2 pt-1"></div>
+                </div>
+
+                <!-- お客様情報 -->
+                <div class="space-y-3 pt-2 border-t border-noa-border/60">
+                    <label class="text-xs font-semibold text-noa-text">STEP 5. お客様情報</label>
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">お名前（フルネーム） <span class="text-noa-rose">*</span></label>
+                        <input type="text" id="cust-name" placeholder="例：佐藤 美咲" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory/60 border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">お電話番号 <span class="text-noa-rose">*</span></label>
+                        <input type="tel" id="cust-phone" placeholder="例：090-0000-0000" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory/60 border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">メールアドレス（確認メールをお送りします） <span class="text-noa-rose">*</span></label>
+                        <input type="email" id="cust-email" placeholder="example@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory/60 border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
+                    </div>
+                </div>
+
+                <div class="bg-noa-ivory p-4 rounded-2xl border border-noa-gold/40 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-noa-muted">合計金額（税込）</span>
+                        <span id="cust-total-price" class="font-serif text-2xl font-semibold text-noa-text">¥12,800</span>
+                    </div>
+                    <button onclick="submitBooking('customer')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all active:scale-[0.98]">
+                        この内容で予約を申し込む
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ボトムナビゲーション (オーナー管理モード時のみ表示・片手操作最適) -->
+        <nav id="owner-bottom-nav" class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-noa-border/80 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+            <button onclick="switchOwnerTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-goldDark transition-all">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">カレンダー</span>
+            </button>
+            <button onclick="switchOwnerTab('booking')" id="nav-booking" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">予約登録</span>
+            </button>
+            <button onclick="switchOwnerTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
+                <i data-lucide="book-heart" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">顧客カルテ</span>
+            </button>
+            <button onclick="switchOwnerTab('sales')" id="nav-sales" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">売上･設定</span>
+            </button>
+        </nav>
+
+        <!-- ==================== モーダル群 ==================== -->
+
+        <!-- 1. オーナー予定 & 営業日設定モーダル -->
+        <div id="modal-day-config" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-noa-border pb-3">
+                    <h3 id="modal-day-title" class="font-semibold text-base text-noa-text">2026年12月1日 の営業・予定設定</h3>
+                    <button onclick="closeModal('modal-day-config')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- 営業ステータス切替 -->
+                <div class="space-y-2">
+                    <label class="text-xs font-medium text-noa-text">営業ステータス設定</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setDayOverrideStatus('auto')" id="btn-status-auto" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">自動判定(標準)</button>
+                        <button onclick="setDayOverrideStatus('open')" id="btn-status-open" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">予約可能にする</button>
+                        <button onclick="setDayOverrideStatus('closed')" id="btn-status-closed" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">予約不可/臨時休</button>
+                    </div>
+                </div>
+
+                <!-- オーナー予定追加（登録すると自動的に予約不可になります） -->
+                <div class="bg-noa-ivory p-4 rounded-2xl border border-noa-border/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 text-noa-slate"></i>
+                            オーナー専用予定の登録
+                        </span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-noa-slate/15 text-noa-slate">お客様には非公開</span>
+                    </div>
+                    <p class="text-[11px] text-noa-muted">※オーナー予定を登録すると、該当日は自動的に「予約不可」になります。</p>
+
+                    <div class="grid grid-cols-3 gap-1.5" id="owner-event-categories">
+                        <button type="button" onclick="selectOwnerCategory('撮影')" class="cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs">撮影</button>
+                        <button type="button" onclick="selectOwnerCategory('着付け')" class="cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs">着付け</button>
+                        <button type="button" onclick="selectOwnerCategory('研修')" class="cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs">研修</button>
+                        <button type="button" onclick="selectOwnerCategory('私用')" class="cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs">私用</button>
+                        <button type="button" onclick="selectOwnerCategory('その他')" class="cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs">その他</button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="time" id="owner-event-start" value="10:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
+                        <input type="time" id="owner-event-end" value="16:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
+                    </div>
+                    <input type="text" id="owner-event-memo" placeholder="予定の詳細メモ（オーナーのみ閲覧可能）" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
+                    <button onclick="saveOwnerEvent()" class="w-full py-2.5 rounded-xl bg-noa-slate text-white text-xs font-medium shadow-sm active:scale-95">
+                        オーナー予定を登録（終日予約不可に設定）
+                    </button>
+                </div>
+
+                <button onclick="closeModal('modal-day-config')" class="w-full py-3 rounded-xl bg-noa-gold text-white text-xs font-medium">完了</button>
+            </div>
+        </div>
+
+        <!-- 2. 複数日一括予約不可設定モーダル -->
+        <div id="modal-bulk-schedule" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-noa-border pb-3">
+                    <h3 class="font-semibold text-base text-noa-text">複数日をまとめて予約不可に設定</h3>
+                    <button onclick="closeModal('modal-bulk-schedule')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">開始日</label>
+                        <input type="date" id="bulk-start-date" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">終了日</label>
+                        <input type="date" id="bulk-end-date" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">設定種別</label>
+                        <select id="bulk-action-type" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm">
+                            <option value="closed">予約不可（臨時休業・連休）にする</option>
+                            <option value="open">予約可能（特別営業）にする</option>
+                            <option value="auto">標準設定（自動判定）に戻す</option>
+                        </select>
+                    </div>
+                    <button onclick="applyBulkSchedule()" class="w-full py-3 rounded-2xl bg-noa-gold text-white text-sm font-medium shadow-md active:scale-95">
+                        一括設定を適用する
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. メール送信前確認 & 送信モーダル -->
+        <div id="modal-email-preview" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-noa-border pb-3">
+                    <div>
+                        <span id="email-type-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">予約完了メール</span>
+                        <h3 class="font-semibold text-base text-noa-text mt-1">送信内容の確認</h3>
+                    </div>
+                    <button onclick="closeModal('modal-email-preview')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                    <div class="bg-noa-ivory p-3 rounded-xl border border-noa-border/60">
+                        <span class="text-noa-muted">宛先：</span>
+                        <span id="preview-email-to" class="font-medium text-noa-text"></span>
+                    </div>
+                    <div>
+                        <label class="block text-noa-muted mb-1">件名（編集可能）</label>
+                        <input type="text" id="preview-email-subject" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-noa-muted mb-1">本文（編集可能）</label>
+                        <textarea id="preview-email-body" rows="11" class="w-full px-3 py-2.5 rounded-xl bg-white border border-noa-border text-xs leading-relaxed focus:outline-none focus:border-noa-gold"></textarea>
+                    </div>
+                </div>
+
+                <div id="email-send-status" class="hidden text-xs p-3 rounded-xl"></div>
+
+                <div class="grid grid-cols-1 gap-2 pt-1">
+                    <button onclick="executeSendEmail()" id="btn-send-email-exec" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md flex items-center justify-center gap-2 active:scale-95">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        この内容でメールを送信する
+                    </button>
+                    <button onclick="copyEmailText()" class="w-full py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text text-xs font-medium">
+                        本文をクリップボードにコピー
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. お客様カルテ詳細・編集モーダル -->
+        <div id="modal-customer-karte" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-noa-border pb-3">
+                    <div>
+                        <p class="font-serif text-xs text-noa-gold tracking-widest">CUSTOMER KARTE</p>
+                        <h3 id="karte-title" class="font-semibold text-base text-noa-text">お客様カルテ</h3>
+                    </div>
+                    <button onclick="closeModal('modal-customer-karte')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <input type="hidden" id="karte-id">
+
+                <div class="space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-noa-muted mb-1">お名前 <span class="text-noa-rose">*</span></label>
+                            <input type="text" id="karte-name" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border">
+                        </div>
+                        <div>
+                            <label class="block text-noa-muted mb-1">初回来店日</label>
+                            <input type="date" id="karte-first-visit" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-noa-muted mb-1">電話番号</label>
+                            <input type="tel" id="karte-phone" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border">
+                        </div>
+                        <div>
+                            <label class="block text-noa-muted mb-1">来店回数</label>
+                            <input type="number" id="karte-visit-count" min="0" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-noa-muted mb-1">メールアドレス</label>
+                        <input type="email" id="karte-email" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border">
+                    </div>
+
+                    <div class="border-t border-noa-border/60 pt-3 space-y-3">
+                        <div>
+                            <label class="block font-medium text-noa-text mb-1">肌のお悩み</label>
+                            <textarea id="karte-concerns" rows="2" placeholder="例：頬のたるみ、乾燥、くすみ、肩こり" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-noa-text mb-1">施術履歴・使用した美容機器</label>
+                            <textarea id="karte-equipment" rows="2" placeholder="例：ラジオ波×LED（出力Lv.3）、ステラボーテ光フェイシャル" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-noa-text mb-1">施術後の肌状態</label>
+                            <textarea id="karte-after-skin" rows="2" placeholder="例：フェイスラインが引き締まり、トーンアップしてツヤが出た" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-medium text-noa-text mb-1">次回おすすめメニュー</label>
+                                <input type="text" id="karte-next-menu" placeholder="例：若見えハリ艶肌" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-noa-text mb-1">次回来店予定日</label>
+                                <input type="date" id="karte-next-date" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-noa-text mb-1">備考欄（お好みの力加減・会話メモ等）</label>
+                            <textarea id="karte-notes" rows="2" placeholder="例：デコルテはしっかりめがお好み。数秘＆カラーも興味あり。" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 過去の予約・施術履歴リスト -->
+                    <div class="border-t border-noa-border/60 pt-3">
+                        <p class="font-medium text-noa-text mb-2">予約・施術履歴</p>
+                        <div id="karte-booking-history" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <button onclick="saveCustomerKarte()" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md active:scale-95">
+                    カルテ内容を保存する
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. 予約詳細・変更・キャンセル確認モーダル -->
+        <div id="modal-booking-detail" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-noa-border pb-3">
+                    <h3 class="font-semibold text-base text-noa-text">予約詳細・変更・キャンセル</h3>
+                    <button onclick="closeModal('modal-booking-detail')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="booking-detail-content" class="space-y-3 text-xs"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================================================
+           Private Salon noa マスターデータ & 状態管理
+           ========================================================================== */
+        const SALON_INFO = {
+            name: 'Private Salon noa',
+            address: '広島市東区戸坂南2の5の8',
+            openHour: 10, // 10:00
+            closeHour: 16, // 16:00
+            prepMinutes: 30, // 施術後準備時間30分
+            newCustomerExtraMinutes: 30 // 新規カウンセリング等 +30分
+        };
+
+        const MENUS = [
+            {
+                id: 'm1',
+                name: '若見えハリ艶肌フェイシャル',
+                desc: '温感ラジオ波とLEDのWアプローチ。肌を温めながらケアし、ハリと艶のある肌を目指します。目元、フェイスラインのたるみ、ご一緒に引き締めていくケアです。顔、首、肩、デコルテのリンパをやさしく流していきます。（頭皮マッサージ・美容液パック付）',
+                durationLabel: '60分',
+                priceLabel: '12,800円',
+                photoText: 'PHOTO ① 若見えハリ艶肌',
+                duration: 60,
+                price: 12800
+            },
+            {
+                id: 'm2',
+                name: 'リフトUP×うる艶肌フェイシャル',
+                desc: '手のぬくもりで丁寧に行う、贅沢な極みのフェイシャル。顔・首・肩・デコルテのリンパをしっかりとほぐし、リフトアップと潤いのある艶肌へ。（頭皮マッサージ・美容液パック付）',
+                durationLabel: '60分',
+                priceLabel: '9,800円',
+                photoText: 'PHOTO ② リフトUP×うる艶肌',
+                duration: 60,
+                price: 9800
+            },
+            {
+                id: 'm3',
+                name: 'ステラボーテ光フェイシャル',
+                desc: '透明美肌×ムダ毛ケア。話題の「IPL×グリーンLED」同時照射で、くすみ印象をケアして透明感あふれるツヤ肌へ。まずはサロンで、お試し。気に入ったら、その場で予約購入いただけます！（頭皮マッサージ・美容液パック付）',
+                durationLabel: '30分',
+                priceLabel: '5,800円',
+                photoText: 'PHOTO ③ ステラボーテ光',
+                duration: 30,
+                price: 5800
+            }
+        ];
+
+        const ADDONS = [
+            { id: 'a1', name: 'ホットストーン', duration: 10, price: 2000 },
+            { id: 'a2', name: '肩先から手先リンパ', duration: 15, price: 2000 },
+            { id: 'a3', name: '数秘＆カラー®️', duration: 15, price: 2000 }
+        ];
+
+        // アプリケーション状態（単一セッション内メモリ管理＋初期サンプルデータ）
+        let state = {
+            appMode: 'owner', // 'owner' | 'customer'
+            ownerTab: 'calendar', // 'calendar' | 'booking' | 'customers' | 'sales'
+            calendarView: 'month', // 'month' | 'week' | 'day'
+            currentDate: new Date(2026, 11, 1), // 2026-12-01
+            selectedDateStr: '2026-12-02',
+
+            // 予約フォーム状態 (オーナー)
+            ownerForm: {
+                type: 'new', // 'new' | 'repeat'
+                menuId: 'm1',
+                addonIds: [],
+                selectedTime: ''
+            },
+            // 予約フォーム状態 (お客様)
+            custForm: {
+                type: 'new',
+                menuId: 'm1',
+                addonIds: [],
+                selectedTime: ''
+            },
+
+            // サロン設定
+            settings: {
+                lunchEnabled: true,
+                lunchStart: '12:00',
+                lunchEnd: '13:00',
+                emailjsServiceId: '',
+                emailjsTemplateId: '',
+                emailjsPublicKey: ''
+            },
+
+            // 営業日オーバーライド { 'YYYY-MM-DD': 'open' | 'closed' }
+            dayOverrides: {
+                '2026-12-10': 'closed' // 臨時休業サンプル
+            },
+
+            // オーナー予定（登録すると自動的に予約不可＆お客様非公開）
+            ownerEvents: [
+                {
+                    id: 'oe1',
+                    date: '2026-12-05',
+                    category: '撮影',
+                    start: '10:00',
+                    end: '16:00',
+                    memo: 'サロン宣材写真・モデル撮影'
+                }
+            ],
+
+            // 顧客マスタ
+            customers: [
+                {
+                    id: 'c1',
+                    name: '高橋 美穂',
+                    phone: '090-3344-5566',
+                    email: 'miho.takahashi@example.com',
+                    firstVisit: '2026-09-12',
+                    visitCount: 4,
+                    concerns: 'フェイスラインのたるみ、目元の乾燥小じわ',
+                    equipment: 'ラジオ波×LED（出力Lv.3）、デコルテ集中ケア',
+                    afterSkin: '頬の位置が高くなり、翌朝までしっとり感が持続',
+                    nextMenu: '若見えハリ艶肌フェイシャル＋肩先から手先リンパ',
+                    nextDate: '2026-12-18',
+                    notes: '肩こりが強いため、デコルテ〜肩先のリンパ流しを喜ばれます。'
+                },
+                {
+                    id: 'c2',
+                    name: '中村 彩乃',
+                    phone: '080-7788-9900',
+                    email: 'ayano.n@example.com',
+                    firstVisit: '2026-11-04',
+                    visitCount: 2,
+                    concerns: 'くすみ、毛穴の開き、冷え性',
+                    equipment: 'ステラボーテ光フェイシャル、ホットストーン',
+                    afterSkin: '透明感がアップし、お顔全体がポカポカに',
+                    nextMenu: 'リフトupうる艶肌フェイシャル',
+                    nextDate: '2026-12-15',
+                    notes: '数秘＆カラー®️にもご興味あり。静かにリラックスしたい派。'
+                }
+            ],
+
+            // 予約データ
+            bookings: [
+                {
+                    id: 'b1',
+                    customerId: 'c1',
+                    customerName: '高橋 美穂',
+                    customerPhone: '090-3344-5566',
+                    customerEmail: 'miho.takahashi@example.com',
+                    isNew: false,
+                    date: '2026-12-02',
+                    startTime: '10:00',
+                    menuId: 'm1',
+                    addonIds: ['a2'],
+                    treatmentMinutes: 75, // 60 + 15
+                    prepMinutes: 30,
+                    totalPrice: 14800,
+                    status: 'confirmed'
+                },
+                {
+                    id: 'b2',
+                    customerId: 'c2',
+                    customerName: '中村 彩乃',
+                    customerPhone: '080-7788-9900',
+                    customerEmail: 'ayano.n@example.com',
+                    isNew: false,
+                    date: '2026-12-02',
+                    startTime: '13:30',
+                    menuId: 'm3',
+                    addonIds: ['a1'],
+                    treatmentMinutes: 45, // 30 + 15
+                    prepMinutes: 30,
+                    totalPrice: 7800,
+                    status: 'confirmed'
+                }
+            ],
+
+            // メール送信履歴
+            emailLogs: [
+                {
+                    id: 'el1',
+                    timestamp: '2026-11-28 14:20',
+                    to: 'miho.takahashi@example.com',
+                    customerName: '高橋 美穂',
+                    type: '予約完了',
+                    status: 'success'
+                }
+            ],
+
+            selectedOwnerCategory: '撮影',
+            pendingEmailData: null,
+
+            // セキュリティ状態（初期PIN: 0807）
+            security: {
+                ownerPin: '0807',
+                isUnlocked: false,
+                failedAttempts: 0,
+                lockoutUntil: 0,
+                lastActivityAt: Date.now()
+            }
+        };
+
+        let pinBuffer = '';
+        const AUTO_LOCK_MS = 5 * 60 * 1000; // 5分無操作で自動ロック
+
+        /* ==========================================================================
+           日本の祝日自動判定（毎週日曜・月曜とあわせて定休日扱い）
+           ========================================================================== */
+        function getJapaneseHolidayName(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = dateObj.getMonth() + 1;
+            const d = dateObj.getDate();
+            const dow = dateObj.getDay();
+
+            // 固定祝日
+            const fixed = {
+                '1-1': '元日',
+                '2-11': '建国記念の日',
+                '2-23': '天皇誕生日',
+                '4-29': '昭和の日',
+                '5-3': '憲法記念日',
+                '5-4': 'みどりの日',
+                '5-5': 'こどもの日',
+                '8-11': '山の日',
+                '11-3': '文化の日',
+                '11-23': '勤労感謝の日'
+            };
+            if (fixed[`${m}-${d}`]) return fixed[`${m}-${d}`];
+
+            // ハッピーマンデー（第2月曜 / 第3月曜）
+            const nthMonday = Math.floor((d - 1) / 7) + 1;
+            if (dow === 1) {
+                if (m === 1 && nthMonday === 2) return '成人の日';
+                if (m === 7 && nthMonday === 3) return '海の日';
+                if (m === 9 && nthMonday === 3) return '敬老の日';
+                if (m === 10 && nthMonday === 2) return 'スポーツの日';
+            }
+
+            // 春分の日・秋分の日（近似式）
+            const vernal = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+            const autumnal = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+            if (m === 3 && d === vernal) return '春分の日';
+            if (m === 9 && d === autumnal) return '秋分の日';
+
+            // 振替休日（前日が日曜かつ祝日の場合）
+            const yesterday = new Date(y, m - 1, d - 1);
+            if (yesterday.getDay() === 0 && getJapaneseHolidayName(yesterday)) {
+                return '振替休日';
+            }
+
+            return null;
+        }
+
+        /* ==========================================================================
+           日付ステータス判定（定休日・祝日・オーナー予定・予約不可・予約済・可能）
+           ========================================================================== */
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDateStr(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function getDayStatus(dateStr) {
+            const dateObj = parseDateStr(dateStr);
+            const dow = dateObj.getDay(); // 0:日, 1:月
+            const holiday = getJapaneseHolidayName(dateObj);
+            const override = state.dayOverrides[dateStr];
+            const ownerEvents = state.ownerEvents.filter(e => e.date === dateStr);
+            const dayBookings = state.bookings.filter(b => b.date === dateStr && b.status !== 'cancelled');
+
+            // 1. オーナー予定がある場合は自動的に予約不可
+            if (ownerEvents.length > 0) {
+                return {
+                    status: 'owner_event',
+                    bookable: false,
+                    label: 'オーナー予定',
+                    reason: 'オーナー予定のため終日予約不可',
+                    ownerEvents,
+                    bookings: dayBookings
+                };
+            }
+
+            // 2. オーナー手動オーバーライド（臨時休業 / 特別営業）
+            if (override === 'closed') {
+                return {
+                    status: 'closed',
+                    bookable: false,
+                    label: '予約不可/臨時休',
+                    reason: '臨時休業・予約不可設定日',
+                    ownerEvents: [],
+                    bookings: dayBookings
+                };
+            }
+            if (override === 'open') {
+                return {
+                    status: dayBookings.length > 0 ? 'booked' : 'available',
+                    bookable: true,
+                    label: dayBookings.length > 0 ? '予約あり(特別営業)' : '予約可能(特別営業)',
+                    reason: '',
+                    ownerEvents: [],
+                    bookings: dayBookings
+                };
+            }
+
+            // 3. 定休日判定（毎週日曜・月曜・祝日）
+            if (dow === 0 || dow === 1 || holiday) {
+                const reasonText = holiday ? `祝日（${holiday}）` : (dow === 0 ? '定休日（毎週日曜日）' : '定休日（毎週月曜日）');
+                return {
+                    status: 'regular_holiday',
+                    bookable: false,
+                    label: holiday ? holiday : '定休日',
+                    reason: reasonText,
+                    ownerEvents: [],
+                    bookings: dayBookings
+                };
+            }
+
+            // 4. 通常営業日
+            return {
+                status: dayBookings.length > 0 ? 'booked' : 'available',
+                bookable: true,
+                label: dayBookings.length > 0 ? '予約あり' : '予約可能',
+                reason: '',
+                ownerEvents: [],
+                bookings: dayBookings
+            };
+        }
+
+        /* ==========================================================================
+           予約時間の自動計算（重複防止・昼休憩確保・準備30分・16:00厳守）
+           ========================================================================== */
+        function timeToMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function minutesToTime(mins) {
+            const h = String(Math.floor(mins / 60)).padStart(2, '0');
+            const m = String(mins % 60).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function calculateFormTotals(formState) {
+            const menu = MENUS.find(m => m.id === formState.menuId) || MENUS[0];
+            const addons = ADDONS.filter(a => formState.addonIds.includes(a.id));
+            const extraNew = formState.type === 'new' ? SALON_INFO.newCustomerExtraMinutes : 0;
+            const addonMins = addons.reduce((sum, a) => sum + a.duration, 0);
+            const treatmentMinutes = menu.duration + extraNew + addonMins;
+            const totalPrice = menu.price + addons.reduce((sum, a) => sum + a.price, 0);
+            return { menu, addons, treatmentMinutes, totalPrice };
+        }
+
+        function getAvailableSlotsForDate(dateStr, requiredTreatmentMins, excludeBookingId = null) {
+            const dayInfo = getDayStatus(dateStr);
+            if (!dayInfo.bookable) return [];
+
+            const openMins = SALON_INFO.openHour * 60; // 600 (10:00)
+            const closeMins = SALON_INFO.closeHour * 60; // 960 (16:00)
+            const prepMins = SALON_INFO.prepMinutes; // 30分
+
+            // ブロックされる時間帯リスト [start, end]
+            const blockedIntervals = [];
+
+            // 1. 昼休憩ブロック
+            if (state.settings.lunchEnabled && state.settings.lunchStart && state.settings.lunchEnd) {
+                blockedIntervals.push([
+                    timeToMinutes(state.settings.lunchStart),
+                    timeToMinutes(state.settings.lunchEnd)
+                ]);
+            }
+
+            // 2. 既存予約ブロック（施術時間 ＋ 準備30分）
+            dayInfo.bookings.forEach(b => {
+                if (excludeBookingId && b.id === excludeBookingId) return;
+                const bStart = timeToMinutes(b.startTime);
+                const bEndWithPrep = bStart + b.treatmentMinutes + b.prepMinutes;
+                blockedIntervals.push([bStart, bEndWithPrep]);
+            });
+
+            // 15分刻みで空き枠探索
+            const availableSlots = [];
+            for (let start = openMins; start <= closeMins - requiredTreatmentMins; start += 15) {
+                const treatmentEnd = start + requiredTreatmentMins;
+                // 営業時間16:00を超える施術は不可
+                if (treatmentEnd > closeMins) continue;
+
+                // 次のお客様への準備時間を含めた占有終了時間
+                const blockEnd = Math.min(closeMins, treatmentEnd + prepMins);
+
+                // 既存予約や昼休憩との重複チェック
+                const isConflict = blockedIntervals.some(([bStart, bEnd]) => {
+                    return start < bEnd && blockEnd > bStart;
+                });
+
+                if (!isConflict) {
+                    availableSlots.push({
+                        startTime: minutesToTime(start),
+                        endTime: minutesToTime(treatmentEnd)
+                    });
+                }
+            }
+            return availableSlots;
+        }
+
+        /* ==========================================================================
+           UI初期化 & 画面切替
+           ========================================================================== */
+        window.onload = function () {
+            lucide.createIcons();
+
+            // 初期日付セット
+            document.getElementById('book-date').value = state.selectedDateStr;
+            document.getElementById('cust-book-date').value = state.selectedDateStr;
+            document.getElementById('sales-month-picker').value = '2026-12';
+
+            renderMenuSelectors();
+            renderRepeatCustomerSelect();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            renderCalendar();
+            renderSelectedDayPanel();
+            renderCustomerList();
+            renderSalesDashboard();
+            renderEmailHistory();
+
+            // 起動時は安全のためオーナーロック画面を表示（PIN: 0807 で解除）
+            showOwnerAuthOverlay();
+            setupSecurityListeners();
+        };
+
+        /* ==========================================================================
+           セキュリティ制御（PIN認証・自動ロック・情報漏洩防止）
+           ========================================================================== */
+        function setupSecurityListeners() {
+            ['click', 'touchstart', 'keydown'].forEach(evt => {
+                document.addEventListener(evt, () => {
+                    state.security.lastActivityAt = Date.now();
+                }, { passive: true });
+            });
+
+            // バックグラウンド移行時に顧客情報・オーナー予定を自動保護
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && state.appMode === 'owner') {
+                    lockOwnerMode();
+                }
+            });
+
+            // 定期的な無操作タイムアウト監視
+            setInterval(() => {
+                if (state.appMode === 'owner' && state.security.isUnlocked) {
+                    if (Date.now() - state.security.lastActivityAt > AUTO_LOCK_MS) {
+                        lockOwnerMode();
+                        showToast('安全のためオーナー画面を自動ロックしました');
+                    }
+                }
+            }, 15000);
+        }
+
+        function showOwnerAuthOverlay() {
+            pinBuffer = '';
+            updatePinDots();
+            document.getElementById('pin-error-msg').textContent = '';
+            document.getElementById('owner-auth-overlay').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function hideOwnerAuthOverlay() {
+            document.getElementById('owner-auth-overlay').classList.add('hidden');
+        }
+
+        function lockOwnerMode() {
+            state.security.isUnlocked = false;
+            pinBuffer = '';
+            if (state.appMode === 'owner') {
+                showOwnerAuthOverlay();
+            }
+        }
+
+        function switchToCustomerFromLock() {
+            hideOwnerAuthOverlay();
+            state.appMode = 'customer';
+            applyAppModeUI();
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('#pin-dots span');
+            dots.forEach((dot, idx) => {
+                if (idx < pinBuffer.length) {
+                    dot.className = 'w-3.5 h-3.5 rounded-full border border-noa-gold bg-noa-gold scale-110 transition-all';
+                } else {
+                    dot.className = 'w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all';
+                }
+            });
+        }
+
+        function appendPin(digit) {
+            const now = Date.now();
+            if (state.security.lockoutUntil > now) {
+                const sec = Math.ceil((state.security.lockoutUntil - now) / 1000);
+                document.getElementById('pin-error-msg').textContent = `試行回数が上限に達しました。${sec}秒後に再試行してください。`;
+                return;
+            }
+            if (pinBuffer.length >= 4) return;
+            pinBuffer += digit;
+            updatePinDots();
+
+            if (pinBuffer.length === 4) {
+                setTimeout(verifyPin, 120);
+            }
+        }
+
+        function backspacePin() {
+            pinBuffer = pinBuffer.slice(0, -1);
+            updatePinDots();
+            document.getElementById('pin-error-msg').textContent = '';
+        }
+
+        function clearPin() {
+            pinBuffer = '';
+            updatePinDots();
+            document.getElementById('pin-error-msg').textContent = '';
+        }
+
+        function verifyPin() {
+            if (pinBuffer === state.security.ownerPin) {
+                state.security.isUnlocked = true;
+                state.security.failedAttempts = 0;
+                state.security.lastActivityAt = Date.now();
+                pinBuffer = '';
+                hideOwnerAuthOverlay();
+                showToast('オーナー認証が完了しました');
+                renderCalendar();
+                renderSelectedDayPanel();
+                renderCustomerList();
+                renderSalesDashboard();
+            } else {
+                state.security.failedAttempts += 1;
+                pinBuffer = '';
+                updatePinDots();
+                if (state.security.failedAttempts >= 5) {
+                    state.security.lockoutUntil = Date.now() + 30000;
+                    state.security.failedAttempts = 0;
+                    document.getElementById('pin-error-msg').textContent = '5回誤入力のため30秒間ロックしました。';
+                } else {
+                    document.getElementById('pin-error-msg').textContent = '暗証番号が正しくありません。';
+                }
+            }
+        }
+
+        function updateOwnerPin() {
+            const input = document.getElementById('new-owner-pin-input');
+            const val = input.value.trim();
+            if (!/^\d{4}$/.test(val)) {
+                showToast('暗証番号は半角数字4桁で入力してください', 'error');
+                return;
+            }
+            state.security.ownerPin = val;
+            document.getElementById('current-pin-display').textContent = val;
+            input.value = '';
+            showToast('オーナー暗証番号を更新しました');
+        }
+
+        function applyAppModeUI() {
+            const ownerView = document.getElementById('owner-view');
+            const custView = document.getElementById('customer-view');
+            const nav = document.getElementById('owner-bottom-nav');
+            const badge = document.getElementById('mode-badge');
+            const switchLabel = document.getElementById('mode-switch-label');
+            const lockBtn = document.getElementById('owner-lock-btn');
+
+            if (state.appMode === 'customer') {
+                ownerView.classList.add('hidden');
+                nav.classList.add('hidden');
+                lockBtn.classList.add('hidden');
+                custView.classList.remove('hidden');
+                badge.textContent = 'WEB予約受付';
+                badge.className = 'text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-sage/20 text-emerald-800';
+                switchLabel.textContent = 'オーナー画面へ';
+                updateAvailableTimeSlots('customer');
+            } else {
+                custView.classList.add('hidden');
+                ownerView.classList.remove('hidden');
+                nav.classList.remove('hidden');
+                lockBtn.classList.remove('hidden');
+                badge.textContent = 'オーナー管理';
+                badge.className = 'text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark';
+                switchLabel.textContent = 'お客様画面へ';
+
+                if (!state.security.isUnlocked) {
+                    showOwnerAuthOverlay();
+                } else {
+                    hideOwnerAuthOverlay();
+                    renderCalendar();
+                    renderSelectedDayPanel();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-800 text-white' : 'bg-noa-text text-noa-white border border-noa-gold/50';
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-medium flex items-center justify-between fade-in`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleAppMode() {
+            if (state.appMode === 'owner') {
+                state.appMode = 'customer';
+            } else {
+                state.appMode = 'owner';
+                state.security.isUnlocked = false;
+            }
+            applyAppModeUI();
+        }
+
+        function switchOwnerTab(tabName) {
+            if (!state.security.isUnlocked) {
+                showOwnerAuthOverlay();
+                return;
+            }
+            state.security.lastActivityAt = Date.now();
+            state.ownerTab = tabName;
+            ['calendar', 'booking', 'customers', 'sales'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.classList.remove('text-noa-muted');
+                    btn.classList.add('text-noa-goldDark');
+                } else {
+                    btn.classList.add('text-noa-muted');
+                    btn.classList.remove('text-noa-goldDark');
+                }
+            });
+
+            if (tabName === 'calendar') {
+                renderCalendar();
+                renderSelectedDayPanel();
+            } else if (tabName === 'booking') {
+                renderRepeatCustomerSelect();
+                updateAvailableTimeSlots('owner');
+            } else if (tabName === 'customers') {
+                renderCustomerList();
+            } else if (tabName === 'sales') {
+                renderSalesDashboard();
+                renderEmailHistory();
+            }
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           カレンダー描画（月別・週別・日別） & 営業日管理
+           ========================================================================== */
+        function setCalendarView(view) {
+            state.calendarView = view;
+            ['month', 'week', 'day'].forEach(v => {
+                const btn = document.getElementById(`cal-btn-${v}`);
+                if (v === view) {
+                    btn.className = 'cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-noa-text shadow-sm transition-all';
+                } else {
+                    btn.className = 'cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all';
+                }
+            });
+            renderCalendar();
+        }
+
+        function navigateCalendar(delta) {
+            const d = parseDateStr(state.selectedDateStr);
+            if (state.calendarView === 'month') {
+                d.setMonth(d.getMonth() + delta);
+            } else if (state.calendarView === 'week') {
+                d.setDate(d.getDate() + delta * 7);
+            } else {
+                d.setDate(d.getDate() + delta);
+            }
+            state.selectedDateStr = formatDateStr(d);
+            state.currentDate = new Date(d.getFullYear(), d.getMonth(), 1);
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function goToToday() {
+            const today = new Date();
+            state.selectedDateStr = formatDateStr(today);
+            state.currentDate = new Date(today.getFullYear(), today.getMonth(), 1);
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function selectCalendarDate(dateStr) {
+            state.selectedDateStr = dateStr;
+            document.getElementById('book-date').value = dateStr;
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-container');
+            const titleEl = document.getElementById('calendar-title');
+            const selDate = parseDateStr(state.selectedDateStr);
+
+            if (state.calendarView === 'month') {
+                const year = selDate.getFullYear();
+                const month = selDate.getMonth();
+                titleEl.textContent = `${year}年 ${month + 1}月`;
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+                let html = `<div class="grid grid-cols-7 gap-1 text-center mb-2">`;
+                weekdays.forEach((w, idx) => {
+                    const color = idx === 0 ? 'text-noa-rose' : (idx === 1 ? 'text-noa-muted' : 'text-noa-text');
+                    html += `<div class="text-[11px] font-medium ${color}">${w}</div>`;
+                });
+                html += `</div><div class="grid grid-cols-7 gap-1.5">`;
+
+                for (let i = 0; i < firstDay; i++) {
+                    html += `<div></div>`;
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const info = getDayStatus(dStr);
+                    const isSelected = dStr === state.selectedDateStr;
+
+                    let cellBg = 'bg-white border-noa-border/80 text-noa-text';
+                    let dotHtml = '';
+
+                    if (info.status === 'regular_holiday') {
+                        cellBg = 'bg-stone-100 border-stone-200 text-stone-400';
+                    } else if (info.status === 'closed') {
+                        cellBg = 'bg-noa-rose/15 border-noa-rose/40 text-red-800';
+                    } else if (info.status === 'owner_event') {
+                        cellBg = 'bg-noa-slate/15 border-noa-slate/40 text-slate-800';
+                        dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-noa-slate"></span>`;
+                    } else if (info.status === 'booked') {
+                        cellBg = 'bg-noa-goldLight/60 border-noa-gold text-noa-text font-semibold';
+                        dotHtml = `<span class="text-[9px] font-bold text-noa-goldDark">${info.bookings.length}件</span>`;
+                    } else {
+                        dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-noa-gold/50"></span>`;
+                    }
+
+                    const ringClass = isSelected ? 'ring-2 ring-noa-gold ring-offset-1' : '';
+
+                    html += `
+                        <button onclick="selectCalendarDate('${dStr}')" class="h-12 rounded-2xl border ${cellBg} ${ringClass} flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95">
+                            <span class="text-xs">${day}</span>
+                            ${dotHtml}
+                        </button>
+                    `;
+                }
+                html += `</div>`;
+                container.innerHTML = html;
+
+            } else if (state.calendarView === 'week') {
+                // 週別表示
+                const startOfWeek = new Date(selDate);
+                startOfWeek.setDate(selDate.getDate() - selDate.getDay());
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+                titleEl.textContent = `${startOfWeek.getMonth() + 1}/${startOfWeek.getDate()} 〜 ${endOfWeek.getMonth() + 1}/${endOfWeek.getDate()}`;
+
+                const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+                let html = `<div class="space-y-2">`;
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(startOfWeek);
+                    d.setDate(startOfWeek.getDate() + i);
+                    const dStr = formatDateStr(d);
+                    const info = getDayStatus(dStr);
+                    const isSelected = dStr === state.selectedDateStr;
+
+                    let badgeColor = 'bg-noa-ivory text-noa-goldDark';
+                    if (info.status === 'regular_holiday') badgeColor = 'bg-stone-200 text-stone-600';
+                    if (info.status === 'closed') badgeColor = 'bg-noa-rose/20 text-red-800';
+                    if (info.status === 'owner_event') badgeColor = 'bg-noa-slate/20 text-slate-800';
+                    if (info.status === 'booked') badgeColor = 'bg-noa-gold text-white';
+
+                    const displayLabel = state.appMode === 'customer' && info.status === 'owner_event' ? '予約済み' : info.label;
+                    const weekDetailText = info.bookings.length > 0
+                        ? info.bookings.map(b => `${b.startTime} ${b.customerName}様`).join(' / ')
+                        : (info.ownerEvents.length > 0
+                            ? (state.appMode === 'customer' ? '予約済み' : '')
+                            : (info.reason || '空き枠あり'));
+
+                    html += `
+                        <div onclick="selectCalendarDate('${dStr}')" class="p-3 rounded-2xl border ${isSelected ? 'border-noa-gold bg-noa-goldLight/20' : 'border-noa-border/70 bg-white'} flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="text-center w-10">
+                                    <div class="text-[10px] text-noa-muted">${weekdays[d.getDay()]}</div>
+                                    <div class="text-sm font-semibold">${d.getDate()}</div>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full ${badgeColor} font-medium">${displayLabel}</span>
+                                    <div class="text-xs text-noa-text mt-1">
+                                        ${weekDetailText}
+                                    </div>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-noa-muted"></i>
+                        </div>
+                    `;
+                }
+                html += `</div>`;
+                container.innerHTML = html;
+
+            } else {
+                // 日別タイムライン表示 (10:00〜16:00)
+                titleEl.textContent = `${selDate.getFullYear()}年${selDate.getMonth() + 1}月${selDate.getDate()}日`;
+                const info = getDayStatus(state.selectedDateStr);
+                const hours = [10, 11, 12, 13, 14, 15];
+
+                let html = `<div class="space-y-2">`;
+                if (!info.bookable) {
+                    html += `<div class="p-3 rounded-2xl bg-noa-ivory text-xs text-center text-noa-muted">${info.reason}</div>`;
+                }
+                hours.forEach(h => {
+                    const slotStart = h * 60;
+                    const slotEnd = (h + 1) * 60;
+                    const timeLabel = `${String(h).padStart(2, '0')}:00`;
+
+                    // 該当時間帯の予約・昼休憩・オーナー予定を検索
+                    const matchedBooking = info.bookings.find(b => {
+                        const bs = timeToMinutes(b.startTime);
+                        const be = bs + b.treatmentMinutes + b.prepMinutes;
+                        return slotStart < be && slotEnd > bs;
+                    });
+                    const isLunch = state.settings.lunchEnabled && slotStart >= timeToMinutes(state.settings.lunchStart) && slotStart < timeToMinutes(state.settings.lunchEnd);
+
+                    let contentHtml = `<span class="text-xs text-noa-muted">予約可能</span>`;
+                    let rowStyle = 'bg-white border-noa-border/60';
+
+                    if (info.ownerEvents.length > 0) {
+                        rowStyle = 'bg-noa-slate/10 border-noa-slate/30';
+                        contentHtml = state.appMode === 'customer' ? `<span class="text-xs font-medium text-slate-700">予約済み</span>` : ``;
+                    } else if (matchedBooking) {
+                        const menu = MENUS.find(m => m.id === matchedBooking.menuId);
+                        rowStyle = 'bg-noa-goldLight/60 border-noa-gold';
+                        contentHtml = `<div class="text-xs font-semibold text-noa-text">${matchedBooking.startTime}〜 ${matchedBooking.customerName}様 <span class="font-normal text-[11px] text-noa-goldDark">(${menu?.name} + 準備30分)</span></div>`;
+                    } else if (isLunch) {
+                        rowStyle = 'bg-noa-ivory border-noa-border';
+                        contentHtml = `<span class="text-xs text-noa-muted">昼休憩（自動確保枠）</span>`;
+                    } else if (!info.bookable) {
+                        rowStyle = 'bg-stone-100 border-stone-200';
+                        contentHtml = `<span class="text-xs text-stone-400">受付停止</span>`;
+                    }
+
+                    html += `
+                        <div class="flex items-center gap-3 p-2.5 rounded-2xl border ${rowStyle}">
+                            <span class="font-serif text-sm font-semibold text-noa-muted w-12">${timeLabel}</span>
+                            <div class="flex-1">${contentHtml}</div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                container.innerHTML = html;
+            }
+            lucide.createIcons();
+        }
+
+        function renderSelectedDayPanel() {
+            const panel = document.getElementById('selected-day-panel');
+            const d = parseDateStr(state.selectedDateStr);
+            const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+            const info = getDayStatus(state.selectedDateStr);
+
+            let badgeClass = 'bg-noa-ivory text-noa-goldDark border border-noa-gold/40';
+            if (info.status === 'regular_holiday') badgeClass = 'bg-stone-200 text-stone-600';
+            if (info.status === 'closed') badgeClass = 'bg-noa-rose/20 text-red-800';
+            if (info.status === 'owner_event') badgeClass = 'bg-noa-slate/20 text-slate-800';
+
+            let html = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-sm font-semibold text-noa-text">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${weekdays[d.getDay()]})</span>
+                        <span class="ml-2 text-[10px] px-2.5 py-0.5 rounded-full ${badgeClass} font-medium">${info.label}</span>
+                    </div>
+                    <button onclick="openDayConfigModal()" class="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text hover:border-noa-gold active:scale-95">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                        営業・予定設定
+                    </button>
+                </div>
+            `;
+
+            // オーナー予定表示（オーナー専用・非公開）
+            if (info.ownerEvents.length > 0) {
+                info.ownerEvents.forEach(ev => {
+                    html += `
+                        <div class="p-3 rounded-2xl bg-noa-slate/10 border border-noa-slate/30 flex items-center justify-between text-xs">
+                            <div>
+                                <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                    オーナー予定：【${ev.category}】 ${ev.start}〜${ev.end}
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${ev.memo || '詳細メモなし'}（お客様非公開・自動予約不可）</p>
+                            </div>
+                            <button onclick="deleteOwnerEvent('${ev.id}')" class="p-1.5 text-slate-500 hover:text-red-600">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+
+            // 予約リスト
+            if (info.bookings.length > 0) {
+                html += `<div class="space-y-2 pt-1">`;
+                info.bookings.sort((a, b) => a.startTime.localeCompare(b.startTime)).forEach(b => {
+                    const menu = MENUS.find(m => m.id === b.menuId);
+                    const endMins = timeToMinutes(b.startTime) + b.treatmentMinutes;
+                    const prepEndMins = endMins + b.prepMinutes;
+                    html += `
+                        <div onclick="openBookingDetail('${b.id}')" class="p-3.5 rounded-2xl bg-noa-ivory/80 border border-noa-gold/40 flex items-center justify-between cursor-pointer hover:bg-noa-goldLight/30 transition-all">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-serif text-sm font-semibold text-noa-goldDark">${b.startTime} 〜 ${minutesToTime(endMins)}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-noa-border text-noa-muted">準備 〜${minutesToTime(prepEndMins)}</span>
+                                </div>
+                                <div class="text-sm font-semibold text-noa-text">
+                                    ${b.customerName} 様
+                                    <span class="text-[10px] font-normal px-2 py-0.5 rounded-full ${b.isNew ? 'bg-noa-gold text-white' : 'bg-noa-sage/20 text-emerald-800'} ml-1">
+                                        ${b.isNew ? '新規(+30分)' : '2回目以降'}
+                                    </span>
+                                </div>
+                                <div class="text-xs text-noa-muted">${menu?.name}（¥${b.totalPrice.toLocaleString()}）</div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-noa-goldDark"></i>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            } else if (info.bookable) {
+                html += `
+                    <div class="text-center py-4 bg-noa-ivory/40 rounded-2xl border border-dashed border-noa-border space-y-2">
+                        <p class="text-xs text-noa-muted">この日の予約はまだありません</p>
+                        <button onclick="switchOwnerTab('booking')" class="text-xs font-medium px-4 py-2 rounded-xl bg-noa-gold text-white shadow-xs">
+                            ＋ この日に予約を登録する
+                        </button>
+                    </div>
+                `;
+            }
+
+            panel.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function openDayConfigModal() {
+            const d = parseDateStr(state.selectedDateStr);
+            document.getElementById('modal-day-title').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 の営業・予定設定`;
+            const cur = state.dayOverrides[state.selectedDateStr] || 'auto';
+            ['auto', 'open', 'closed'].forEach(s => {
+                const btn = document.getElementById(`btn-status-${s}`);
+                if (s === cur) {
+                    btn.className = 'py-2.5 px-2 rounded-xl border-2 border-noa-gold bg-noa-goldLight/50 text-xs font-semibold text-noa-text';
+                } else {
+                    btn.className = 'py-2.5 px-2 rounded-xl border border-noa-border bg-white text-xs text-noa-muted';
+                }
+            });
+            document.getElementById('modal-day-config').classList.remove('hidden');
+        }
+
+        function setDayOverrideStatus(status) {
+            if (status === 'auto') {
+                delete state.dayOverrides[state.selectedDateStr];
+            } else {
+                state.dayOverrides[state.selectedDateStr] = status;
+            }
+            openDayConfigModal();
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            showToast('営業ステータスを更新しました');
+        }
+
+        function selectOwnerCategory(cat) {
+            state.selectedOwnerCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.textContent === cat) {
+                    btn.className = 'cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs font-medium';
+                } else {
+                    btn.className = 'cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs';
+                }
+            });
+        }
+
+        function saveOwnerEvent() {
+            const start = document.getElementById('owner-event-start').value;
+            const end = document.getElementById('owner-event-end').value;
+            const memo = document.getElementById('owner-event-memo').value.trim();
+
+            state.ownerEvents.push({
+                id: 'oe_' + Date.now(),
+                date: state.selectedDateStr,
+                category: state.selectedOwnerCategory,
+                start,
+                end,
+                memo
+            });
+            document.getElementById('owner-event-memo').value = '';
+            closeModal('modal-day-config');
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            showToast(`オーナー予定（${state.selectedOwnerCategory}）を登録し、予約不可にしました`);
+        }
+
+        function deleteOwnerEvent(id) {
+            state.ownerEvents = state.ownerEvents.filter(e => e.id !== id);
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            showToast('オーナー予定を削除しました');
+        }
+
+        function openBulkScheduleModal() {
+            document.getElementById('bulk-start-date').value = state.selectedDateStr;
+            document.getElementById('bulk-end-date').value = state.selectedDateStr;
+            document.getElementById('modal-bulk-schedule').classList.remove('hidden');
+        }
+
+        function applyBulkSchedule() {
+            const startStr = document.getElementById('bulk-start-date').value;
+            const endStr = document.getElementById('bulk-end-date').value;
+            const action = document.getElementById('bulk-action-type').value;
+
+            if (!startStr || !endStr || startStr > endStr) {
+                showToast('正しい期間を指定してください', 'error');
+                return;
+            }
+
+            let cur = parseDateStr(startStr);
+            const end = parseDateStr(endStr);
+            let count = 0;
+
+            while (cur <= end) {
+                const dStr = formatDateStr(cur);
+                if (action === 'auto') {
+                    delete state.dayOverrides[dStr];
+                } else {
+                    state.dayOverrides[dStr] = action;
+                }
+                cur.setDate(cur.getDate() + 1);
+                count++;
+            }
+
+            closeModal('modal-bulk-schedule');
+            renderCalendar();
+            renderSelectedDayPanel();
+            showToast(`${count}日分の営業スケジュールを一括更新しました`);
+        }
+
+        /* ==========================================================================
+           予約フォーム制御（新規 / 2回目以降・メニュー・オプション・空き枠）
+           ========================================================================== */
+        function selectBookingType(type) {
+            state.ownerForm.type = type;
+            document.getElementById('chk-new').checked = type === 'new';
+            document.getElementById('chk-repeat').checked = type === 'repeat';
+
+            const cardNew = document.getElementById('type-card-new');
+            const cardRep = document.getElementById('type-card-repeat');
+            const inputNew = document.getElementById('customer-input-new');
+            const inputRep = document.getElementById('customer-input-repeat');
+
+            if (type === 'new') {
+                cardNew.className = 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5';
+                cardRep.className = 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
+                inputNew.classList.remove('hidden');
+                inputRep.classList.add('hidden');
+            } else {
+                cardRep.className = 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5';
+                cardNew.className = 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
+                inputRep.classList.remove('hidden');
+                inputNew.classList.add('hidden');
+                renderRepeatCustomerSelect();
+            }
+            updateAvailableTimeSlots('owner');
+        }
+
+        function selectCustomerFormType(type) {
+            state.custForm.type = type;
+            const btnNew = document.getElementById('cust-btn-new');
+            const btnRep = document.getElementById('cust-btn-repeat');
+            if (type === 'new') {
+                btnNew.className = 'p-3 rounded-2xl border-2 border-noa-gold bg-noa-goldLight/40 text-left transition-all';
+                btnRep.className = 'p-3 rounded-2xl border border-noa-border bg-noa-ivory/50 text-left transition-all';
+            } else {
+                btnRep.className = 'p-3 rounded-2xl border-2 border-noa-gold bg-noa-goldLight/40 text-left transition-all';
+                btnNew.className = 'p-3 rounded-2xl border border-noa-border bg-noa-ivory/50 text-left transition-all';
+            }
+            updateAvailableTimeSlots('customer');
+        }
+
+        function renderRepeatCustomerSelect() {
+            const sel = document.getElementById('book-repeat-select');
+            const currentVal = sel.value;
+            sel.innerHTML = `<option value="">-- 登録済みのお客様を選択 --</option>` +
+                state.customers.map(c => `<option value="${c.id}">${c.name} 様（来店${c.visitCount}回）</option>`).join('');
+            if (currentVal) sel.value = currentVal;
+        }
+
+        function onSelectRepeatCustomer() {
+            const cid = document.getElementById('book-repeat-select').value;
+            const preview = document.getElementById('repeat-customer-preview');
+            if (!cid) {
+                preview.classList.add('hidden');
+                return;
+            }
+            const c = state.customers.find(x => x.id === cid);
+            if (c) {
+                preview.classList.remove('hidden');
+                preview.innerHTML = `
+                    <div class="font-semibold text-noa-text">${c.name} 様（来店 ${c.visitCount}回目）</div>
+                    <div>TEL: ${c.phone} / Email: ${c.email}</div>
+                    <div class="text-noa-goldDark mt-1">前回お悩み・メモ: ${c.concerns || '記録なし'}</div>
+                `;
+            }
+        }
+
+        function renderMenuSelectors() {
+            // オーナー側 & お客様側の両方のメニュー・オプション描画
+            ['owner', 'customer'].forEach(mode => {
+                const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+                const menuContainer = document.getElementById(mode === 'owner' ? 'menu-options-container' : 'cust-menu-list');
+                const addonContainer = document.getElementById(mode === 'owner' ? 'addon-options-container' : 'cust-addon-list');
+
+                menuContainer.innerHTML = MENUS.map(m => {
+                    const isSelected = formState.menuId === m.id;
+                    return `
+                        <div onclick="chooseMenu('${mode}', '${m.id}')" class="cursor-pointer p-3.5 rounded-2xl border ${isSelected ? 'border-2 border-noa-gold bg-noa-goldLight/30' : 'border-noa-border bg-white'} transition-all flex items-start gap-3">
+                            <div class="w-20 h-20 rounded-xl bg-noa-ivory border border-noa-border/80 overflow-hidden shrink-0 flex items-center justify-center">
+                                <img src="https://placehold.co/160x160/F8F6F2/A88B63?text=${encodeURIComponent(m.photoText)}" alt="${m.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover">
+                                <div class="hidden w-full h-full flex-col items-center justify-center text-[10px] text-noa-muted text-center p-1">
+                                    <span>写真枠</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="text-xs font-semibold text-noa-text leading-snug">${m.name}</div>
+                                    <div class="text-right shrink-0">
+                                        <div class="text-xs font-semibold text-noa-goldDark">${m.priceLabel}</div>
+                                        <div class="text-[10px] text-noa-muted">${m.durationLabel}</div>
+                                    </div>
+                                </div>
+                                <div class="text-[11px] text-noa-muted mt-1 leading-relaxed whitespace-pre-line">${m.desc}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                addonContainer.innerHTML = ADDONS.map(a => {
+                    const isChecked = formState.addonIds.includes(a.id);
+                    return `
+                        <div onclick="toggleAddon('${mode}', '${a.id}')" class="cursor-pointer px-3.5 py-2.5 rounded-xl border ${isChecked ? 'border-noa-gold bg-noa-goldLight/40' : 'border-noa-border bg-noa-ivory/40'} flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" ${isChecked ? 'checked' : ''} class="accent-[#C5A880] pointer-events-none">
+                                <span class="text-xs font-medium text-noa-text">${a.name}</span>
+                            </div>
+                            <span class="text-xs text-noa-goldDark font-medium">+¥${a.price.toLocaleString()} / +${a.duration}分</span>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function chooseMenu(mode, menuId) {
+            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+            formState.menuId = menuId;
+            renderMenuSelectors();
+            updateAvailableTimeSlots(mode);
+        }
+
+        function toggleAddon(mode, addonId) {
+            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+            if (formState.addonIds.includes(addonId)) {
+                formState.addonIds = formState.addonIds.filter(id => id !== addonId);
+            } else {
+                formState.addonIds.push(addonId);
+            }
+            renderMenuSelectors();
+            updateAvailableTimeSlots(mode);
+        }
+
+        function updateAvailableTimeSlots(mode) {
+            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+            const dateInputId = mode === 'owner' ? 'book-date' : 'cust-book-date';
+            const alertId = mode === 'owner' ? 'date-status-alert' : 'cust-date-alert';
+            const slotsContainerId = mode === 'owner' ? 'owner-time-slots' : 'cust-time-slots';
+            const priceElId = mode === 'owner' ? 'book-total-price' : 'cust-total-price';
+
+            const dateStr = document.getElementById(dateInputId).value;
+            const { treatmentMinutes, totalPrice } = calculateFormTotals(formState);
+
+            document.getElementById(priceElId).textContent = `¥${totalPrice.toLocaleString()}`;
+            if (mode === 'owner') {
+                document.getElementById('total-duration-badge').textContent = `合計所要: ${treatmentMinutes}分 (+準備30分)`;
+            }
+
+            const alertEl = document.getElementById(alertId);
+            const slotsContainer = document.getElementById(slotsContainerId);
+
+            if (!dateStr) {
+                slotsContainer.innerHTML = '';
+                return;
+            }
+
+            const dayInfo = getDayStatus(dateStr);
+            if (!dayInfo.bookable) {
+                alertEl.classList.remove('hidden');
+                // お客様画面にはオーナー予定の詳細を伏せて「予約済み」と表示
+                alertEl.textContent = mode === 'customer' && dayInfo.status === 'owner_event'
+                    ? '申し訳ございません。この日は予約済みとなっております。別のお日にちをお選びください。'
+                    : `この日は予約不可日です（理由：${dayInfo.reason}）`;
+                slotsContainer.innerHTML = '';
+                formState.selectedTime = '';
+                return;
+            }
+
+            alertEl.classList.add('hidden');
+            const slots = getAvailableSlotsForDate(dateStr, treatmentMinutes);
+
+            if (slots.length === 0) {
+                slotsContainer.innerHTML = `<div class="col-span-3 text-xs text-center text-noa-muted py-3 bg-noa-ivory rounded-xl">ご希望の施術時間（${treatmentMinutes}分）を確保できる空き枠がありません</div>`;
+                formState.selectedTime = '';
+                return;
+            }
+
+            if (!slots.some(s => s.startTime === formState.selectedTime)) {
+                formState.selectedTime = slots[0].startTime;
+            }
+
+            slotsContainer.innerHTML = slots.map(s => {
+                const isSelected = formState.selectedTime === s.startTime;
+                return `
+                    <button type="button" onclick="selectTimeSlot('${mode}', '${s.startTime}')" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all ${isSelected ? 'border-noa-gold bg-noa-gold text-white shadow-xs' : 'border-noa-border bg-white text-noa-text hover:border-noa-gold'}">
+                        ${s.startTime}〜
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTimeSlot(mode, timeStr) {
+            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+            formState.selectedTime = timeStr;
+            updateAvailableTimeSlots(mode);
+        }
+
+        function submitBooking(mode) {
+            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
+            const dateStr = document.getElementById(mode === 'owner' ? 'book-date' : 'cust-book-date').value;
+
+            if (!dateStr || !formState.selectedTime) {
+                showToast('予約日と開始時間を選択してください', 'error');
+                return;
+            }
+
+            let customerId = '';
+            let customerName = '';
+            let customerPhone = '';
+            let customerEmail = '';
+            const isNew = formState.type === 'new';
+
+            if (mode === 'owner') {
+                if (isNew) {
+                    customerName = document.getElementById('book-new-name').value.trim();
+                    customerPhone = document.getElementById('book-new-phone').value.trim();
+                    customerEmail = document.getElementById('book-new-email').value.trim();
+                    if (!customerName || !customerPhone || !customerEmail) {
+                        showToast('お名前・電話番号・メールアドレスを入力してください', 'error');
+                        return;
+                    }
+                    // 新規顧客として保存
+                    const newCustomer = {
+                        id: 'c_' + Date.now(),
+                        name: customerName,
+                        phone: customerPhone,
+                        email: customerEmail,
+                        firstVisit: dateStr,
+                        visitCount: 1,
+                        concerns: '',
+                        equipment: '',
+                        afterSkin: '',
+                        nextMenu: '',
+                        nextDate: '',
+                        notes: ''
+                    };
+                    state.customers.unshift(newCustomer);
+                    customerId = newCustomer.id;
+                } else {
+                    customerId = document.getElementById('book-repeat-select').value;
+                    const existing = state.customers.find(c => c.id === customerId);
+                    if (!existing) {
+                        showToast('登録済みのお客様を選択してください', 'error');
+                        return;
+                    }
+                    existing.visitCount += 1;
+                    customerName = existing.name;
+                    customerPhone = existing.phone;
+                    customerEmail = existing.email;
+                }
+            } else {
+                // お客様WEB予約フォームからの送信
+                customerName = document.getElementById('cust-name').value.trim();
+                customerPhone = document.getElementById('cust-phone').value.trim();
+                customerEmail = document.getElementById('cust-email').value.trim();
+                if (!customerName || !customerPhone || !customerEmail) {
+                    showToast('お名前・お電話番号・メールアドレスをすべてご入力ください', 'error');
+                    return;
+                }
+                // 既存顧客照合または新規顧客自動保存
+                let existing = state.customers.find(c => c.phone === customerPhone || c.email === customerEmail);
+                if (existing) {
+                    existing.visitCount += 1;
+                    customerId = existing.id;
+                } else {
+                    const newCustomer = {
+                        id: 'c_' + Date.now(),
+                        name: customerName,
+                        phone: customerPhone,
+                        email: customerEmail,
+                        firstVisit: dateStr,
+                        visitCount: 1,
+                        concerns: '',
+                        equipment: '',
+                        afterSkin: '',
+                        nextMenu: '',
+                        nextDate: '',
+                        notes: 'WEBオンライン予約より登録'
+                    };
+                    state.customers.unshift(newCustomer);
+                    customerId = newCustomer.id;
+                }
+            }
+
+            const { menu, addons, treatmentMinutes, totalPrice } = calculateFormTotals(formState);
+
+            const newBooking = {
+                id: 'b_' + Date.now(),
+                customerId,
+                customerName,
+                customerPhone,
+                customerEmail,
+                isNew,
+                date: dateStr,
+                startTime: formState.selectedTime,
+                menuId: menu.id,
+                addonIds: addons.map(a => a.id),
+                treatmentMinutes,
+                prepMinutes: SALON_INFO.prepMinutes,
+                totalPrice,
+                status: 'confirmed'
+            };
+
+            state.bookings.push(newBooking);
+            state.selectedDateStr = dateStr;
+
+            // フォームリセット
+            if (mode === 'owner') {
+                document.getElementById('book-new-name').value = '';
+                document.getElementById('book-new-phone').value = '';
+                document.getElementById('book-new-email').value = '';
+            } else {
+                document.getElementById('cust-name').value = '';
+                document.getElementById('cust-phone').value = '';
+                document.getElementById('cust-email').value = '';
+            }
+
+            updateAvailableTimeSlots(mode);
+            renderCalendar();
+            renderSelectedDayPanel();
+            renderCustomerList();
+            renderSalesDashboard();
+
+            showToast('予約を確定し、顧客情報を保存しました');
+
+            // 予約完了メールの確認モーダルを表示
+            openEmailModal(newBooking, '予約完了');
+        }
+
+        /* ==========================================================================
+           予約詳細・変更・キャンセル
+           ========================================================================== */
+        function openBookingDetail(bookingId) {
+            const b = state.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            const menu = MENUS.find(m => m.id === b.menuId);
+            const addons = ADDONS.filter(a => b.addonIds.includes(a.id));
+            const endMins = timeToMinutes(b.startTime) + b.treatmentMinutes;
+
+            const content = document.getElementById('booking-detail-content');
+            content.innerHTML = `
+                <div class="bg-noa-ivory p-4 rounded-2xl space-y-2 border border-noa-border">
+                    <div class="flex justify-between">
+                        <span class="text-noa-muted">お客様名</span>
+                        <span class="font-semibold text-noa-text">${b.customerName} 様（${b.isNew ? '新規' : '2回目以降'}）</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-noa-muted">連絡先</span>
+                        <span>${b.customerPhone} / ${b.customerEmail}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-noa-muted">予約日時</span>
+                        <span class="font-semibold text-noa-goldDark">${b.date} ${b.startTime}〜${minutesToTime(endMins)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-noa-muted">施術メニュー</span>
+                        <span class="text-right font-medium">${menu?.name}${addons.length ? '<br>＋' + addons.map(a => a.name).join('、') : ''}</span>
+                    </div>
+                    <div class="flex justify-between border-t border-noa-border pt-2">
+                        <span class="text-noa-muted">合計金額</span>
+                        <span class="font-serif text-lg font-semibold">¥${b.totalPrice.toLocaleString()}</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-noa-border space-y-2">
+                    <p class="font-semibold text-noa-text">日時の変更（変更後に確認メール送信可能）</p>
+                    <div class="flex gap-2">
+                        <input type="date" id="edit-booking-date" value="${b.date}" class="w-1/2 px-3 py-2 rounded-xl bg-noa-ivory border border-noa-border">
+                        <input type="time" id="edit-booking-time" value="${b.startTime}" class="w-1/2 px-3 py-2 rounded-xl bg-noa-ivory border border-noa-border">
+                    </div>
+                    <button onclick="updateBookingDateTime('${b.id}')" class="w-full py-2.5 rounded-xl bg-noa-gold text-white font-medium">
+                        予約日時を変更して確認メールを作成
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="resendBookingEmail('${b.id}')" class="py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text font-medium">
+                        完了メール再送
+                    </button>
+                    <button onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium">
+                        予約キャンセル
+                    </button>
+                </div>
+            `;
+            document.getElementById('modal-booking-detail').classList.remove('hidden');
+        }
+
+        function updateBookingDateTime(bookingId) {
+            const b = state.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            const newDate = document.getElementById('edit-booking-date').value;
+            const newTime = document.getElementById('edit-booking-time').value;
+            if (!newDate || !newTime) return;
+
+            b.date = newDate;
+            b.startTime = newTime;
+            closeModal('modal-booking-detail');
+            renderCalendar();
+            renderSelectedDayPanel();
+            renderSalesDashboard();
+            showToast('予約日時を変更しました');
+            openEmailModal(b, '予約変更');
+        }
+
+        function resendBookingEmail(bookingId) {
+            const b = state.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            closeModal('modal-booking-detail');
+            openEmailModal(b, '予約完了');
+        }
+
+        function cancelBooking(bookingId) {
+            const b = state.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            b.status = 'cancelled';
+            closeModal('modal-booking-detail');
+            renderCalendar();
+            renderSelectedDayPanel();
+            renderSalesDashboard();
+            showToast('予約をキャンセルしました');
+            openEmailModal(b, 'キャンセル確認');
+        }
+
+        /* ==========================================================================
+           お客様への予約完了・変更・キャンセルメール生成＆実送信連携
+           ========================================================================== */
+        function openEmailModal(booking, emailType) {
+            const menu = MENUS.find(m => m.id === booking.menuId);
+            const addons = ADDONS.filter(a => booking.addonIds.includes(a.id));
+            const endMins = timeToMinutes(booking.startTime) + booking.treatmentMinutes;
+            const menuText = menu.name + (addons.length > 0 ? `（オプション：${addons.map(a => a.name).join('・')}）` : '');
+
+            let subject = '';
+            let greeting = '';
+
+            if (emailType === '予約完了') {
+                subject = `【Private Salon noa】ご予約完了のお知らせ（${booking.date}）`;
+                greeting = `この度は「Private Salon noa」へご予約いただき、誠にありがとうございます。\n以下の内容にてご予約を承りましたので、ご確認をお願いいたします。`;
+            } else if (emailType === '予約変更') {
+                subject = `【Private Salon noa】ご予約日時変更のお知らせ（${booking.date}）`;
+                greeting = `いつも「Private Salon noa」をご利用いただき誠にありがとうございます。\nご依頼いただきました通り、以下の内容へご予約を変更いたしました。`;
+            } else {
+                subject = `【Private Salon noa】ご予約キャンセル承りのお知らせ`;
+                greeting = `いつも「Private Salon noa」をご利用いただき誠にありがとうございます。\n以下のご予約につきまして、キャンセルを承りましたのでお知らせいたします。`;
+            }
+
+            const body = `${booking.customerName} 様
+
+${greeting}
+
+──────────────────────
+■ ご予約内容（${emailType}）
+・お名前：${booking.customerName} 様
+・ご予約日：${booking.date}
+・ご予約時間：${booking.startTime} 〜 ${minutesToTime(endMins)}
+・ご希望メニュー：${menuText}
+・お会計予定：¥${booking.totalPrice.toLocaleString()}（税込）
+──────────────────────
+
+■ サロン情報・ご来店案内
+サロン名：${SALON_INFO.name}
+所在地：〒732-0005 ${SALON_INFO.address}
+営業時間：10:00〜16:00（定休日：日・月・祝日）
+
+※完全予約制のプライベートサロンのため、ご予約時間の5分前を目安にお越しいただけますと幸いです。
+※道に迷われた際や、ご変更・キャンセルのご連絡は、本メールへのご返信またはお電話にてお気軽にお知らせくださいませ。
+
+${booking.customerName} 様にお会いできますことを、心より楽しみにお待ちしております。
+
+──────────────────────
+Private Salon noa
+所在地：${SALON_INFO.address}
+──────────────────────`;
+
+            state.pendingEmailData = {
+                to: booking.customerEmail,
+                customerName: booking.customerName,
+                type: emailType,
+                subject,
+                body
+            };
+
+            document.getElementById('email-type-badge').textContent = `${emailType}メール`;
+            document.getElementById('preview-email-to').textContent = `${booking.customerName} 様 <${booking.customerEmail}>`;
+            document.getElementById('preview-email-subject').value = subject;
+            document.getElementById('preview-email-body').value = body;
+            document.getElementById('email-send-status').classList.add('hidden');
+            document.getElementById('modal-email-preview').classList.remove('hidden');
+        }
+
+        async function executeSendEmail() {
+            if (!state.pendingEmailData) return;
+            const toEmail = state.pendingEmailData.to;
+            const subject = document.getElementById('preview-email-subject').value;
+            const body = document.getElementById('preview-email-body').value;
+            const statusBox = document.getElementById('email-send-status');
+            const btn = document.getElementById('btn-send-email-exec');
+
+            btn.disabled = true;
+            btn.innerHTML = `<span>送信処理中...</span>`;
+
+            const { emailjsServiceId, emailjsTemplateId, emailjsPublicKey } = state.settings;
+            const nowStr = new Date().toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+            try {
+                if (emailjsServiceId && emailjsTemplateId && emailjsPublicKey && window.emailjs) {
+                    // EmailJS 外部メールAPIによる実送信
+                    emailjs.init(emailjsPublicKey);
+                    await emailjs.send(emailjsServiceId, emailjsTemplateId, {
+                        to_email: toEmail,
+                        to_name: state.pendingEmailData.customerName,
+                        subject: subject,
+                        message: body,
+                        salon_name: SALON_INFO.name
+                    });
+
+                    state.emailLogs.unshift({
+                        id: 'el_' + Date.now(),
+                        timestamp: nowStr,
+                        to: toEmail,
+                        customerName: state.pendingEmailData.customerName,
+                        type: state.pendingEmailData.type,
+                        status: 'success'
+                    });
+
+                    statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    statusBox.textContent = '✓ お客様へメールを正常に送信しました。送信履歴に記録されました。';
+                    statusBox.classList.remove('hidden');
+                    showToast('メールの送信に成功しました');
+                } else {
+                    // 外部APIキー未設定時は標準メーラー（mailto:）を起動して実送信＆履歴記録
+                    const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                    window.location.href = mailtoUrl;
+
+                    state.emailLogs.unshift({
+                        id: 'el_' + Date.now(),
+                        timestamp: nowStr,
+                        to: toEmail,
+                        customerName: state.pendingEmailData.customerName,
+                        type: state.pendingEmailData.type,
+                        status: 'success'
+                    });
+
+                    statusBox.className = 'text-xs p-3 rounded-xl bg-noa-goldLight text-noa-goldDark border border-noa-gold/40';
+                    statusBox.textContent = '✓ メールアプリを起動しました。送信履歴に記録しました。（アプリ内直接送信を行う場合は「売上・設定」タブでEmailJSのIDを設定してください）';
+                    statusBox.classList.remove('hidden');
+                    showToast('メール送信画面を開きました');
+                }
+            } catch (err) {
+                state.emailLogs.unshift({
+                    id: 'el_' + Date.now(),
+                    timestamp: nowStr,
+                    to: toEmail,
+                    customerName: state.pendingEmailData.customerName,
+                    type: state.pendingEmailData.type,
+                    status: 'failed'
+                });
+                statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 text-red-800 border border-red-200';
+                statusBox.textContent = '✕ メール送信に失敗しました。設定内容またはネットワークをご確認ください。';
+                statusBox.classList.remove('hidden');
+                showToast('メール送信に失敗しました', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>この内容でメールを送信する</span>`;
+                lucide.createIcons();
+                renderEmailHistory();
+            }
+        }
+
+        function copyEmailText() {
+            const textarea = document.getElementById('preview-email-body');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('メール本文をコピーしました');
+        }
+
+        function renderEmailHistory() {
+            const container = document.getElementById('email-history-list');
+            document.getElementById('email-log-count').textContent = `${state.emailLogs.length}件`;
+            container.innerHTML = state.emailLogs.map(log => `
+                <div class="p-2.5 rounded-xl bg-noa-ivory/70 border border-noa-border/50 flex items-center justify-between text-[11px]">
+                    <div>
+                        <div class="font-medium text-noa-text">${log.customerName} 様 <span class="text-noa-muted">(${log.type})</span></div>
+                        <div class="text-[10px] text-noa-muted">${log.timestamp} / ${log.to}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${log.status === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                        ${log.status === 'success' ? '送信成功' : '送信失敗'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           お客様カルテ・顧客管理
+           ========================================================================== */
+        function renderCustomerList() {
+            const keyword = document.getElementById('customer-search').value.trim().toLowerCase();
+            const container = document.getElementById('customer-list-container');
+
+            const filtered = state.customers.filter(c =>
+                c.name.toLowerCase().includes(keyword) ||
+                c.phone.includes(keyword) ||
+                (c.concerns && c.concerns.toLowerCase().includes(keyword))
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-noa-muted bg-white rounded-3xl border border-noa-border">該当するお客様が見つかりません</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => `
+                <div onclick="openCustomerKarte('${c.id}')" class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card space-y-2 cursor-pointer hover:border-noa-gold transition-all">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-noa-goldLight text-noa-goldDark font-serif font-semibold flex items-center justify-center text-sm">
+                                ${c.name.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-noa-text">${c.name} 様</div>
+                                <div class="text-[11px] text-noa-muted">初回: ${c.firstVisit || '未設定'} / 来店 ${c.visitCount}回</div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-noa-ivory text-noa-goldDark">カルテを開く</span>
+                    </div>
+                    ${c.concerns ? `<div class="text-xs text-noa-muted bg-noa-ivory/60 px-3 py-1.5 rounded-xl truncate">お悩み：${c.concerns}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function openNewCustomerModal() {
+            document.getElementById('karte-id').value = '';
+            document.getElementById('karte-title').textContent = '新規お客様カルテ作成';
+            document.getElementById('karte-name').value = '';
+            document.getElementById('karte-first-visit').value = formatDateStr(new Date());
+            document.getElementById('karte-phone').value = '';
+            document.getElementById('karte-visit-count').value = 1;
+            document.getElementById('karte-email').value = '';
+            document.getElementById('karte-concerns').value = '';
+            document.getElementById('karte-equipment').value = '';
+            document.getElementById('karte-after-skin').value = '';
+            document.getElementById('karte-next-menu').value = '';
+            document.getElementById('karte-next-date').value = '';
+            document.getElementById('karte-notes').value = '';
+            document.getElementById('karte-booking-history').innerHTML = '<p class="text-[11px] text-noa-muted">履歴はまだありません</p>';
+            document.getElementById('modal-customer-karte').classList.remove('hidden');
+        }
+
+        function openCustomerKarte(customerId) {
+            const c = state.customers.find(x => x.id === customerId);
+            if (!c) return;
+
+            document.getElementById('karte-id').value = c.id;
+            document.getElementById('karte-title').textContent = `${c.name} 様 カルテ`;
+            document.getElementById('karte-name').value = c.name;
+            document.getElementById('karte-first-visit').value = c.firstVisit || '';
+            document.getElementById('karte-phone').value = c.phone || '';
+            document.getElementById('karte-visit-count').value = c.visitCount || 0;
+            document.getElementById('karte-email').value = c.email || '';
+            document.getElementById('karte-concerns').value = c.concerns || '';
+            document.getElementById('karte-equipment').value = c.equipment || '';
+            document.getElementById('karte-after-skin').value = c.afterSkin || '';
+            document.getElementById('karte-next-menu').value = c.nextMenu || '';
+            document.getElementById('karte-next-date').value = c.nextDate || '';
+            document.getElementById('karte-notes').value = c.notes || '';
+
+            const history = state.bookings.filter(b => b.customerId === c.id && b.status !== 'cancelled');
+            const historyEl = document.getElementById('karte-booking-history');
+            if (history.length === 0) {
+                historyEl.innerHTML = '<p class="text-[11px] text-noa-muted">予約・施術履歴はありません</p>';
+            } else {
+                historyEl.innerHTML = history.map(b => {
+                    const menu = MENUS.find(m => m.id === b.menuId);
+                    return `<div class="p-2 rounded-xl bg-noa-ivory text-[11px] flex justify-between">
+                        <span>${b.date} ${b.startTime} / ${menu?.name}</span>
+                        <span class="font-semibold">¥${b.totalPrice.toLocaleString()}</span>
+                    </div>`;
+                }).join('');
+            }
+
+            document.getElementById('modal-customer-karte').classList.remove('hidden');
+        }
+
+        function saveCustomerKarte() {
+            const id = document.getElementById('karte-id').value;
+            const name = document.getElementById('karte-name').value.trim();
+            if (!name) {
+                showToast('お名前を入力してください', 'error');
+                return;
+            }
+
+            const data = {
+                name,
+                firstVisit: document.getElementById('karte-first-visit').value,
+                phone: document.getElementById('karte-phone').value.trim(),
+                visitCount: Number(document.getElementById('karte-visit-count').value) || 0,
+                email: document.getElementById('karte-email').value.trim(),
+                concerns: document.getElementById('karte-concerns').value.trim(),
+                equipment: document.getElementById('karte-equipment').value.trim(),
+                afterSkin: document.getElementById('karte-after-skin').value.trim(),
+                nextMenu: document.getElementById('karte-next-menu').value.trim(),
+                nextDate: document.getElementById('karte-next-date').value,
+                notes: document.getElementById('karte-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = state.customers.findIndex(c => c.id === id);
+                if (idx !== -1) state.customers[idx] = { ...state.customers[idx], ...data };
+            } else {
+                state.customers.unshift({ id: 'c_' + Date.now(), ...data });
+            }
+
+            closeModal('modal-customer-karte');
+            renderCustomerList();
+            renderRepeatCustomerSelect();
+            showToast('お客様カルテを保存しました');
+        }
+
+        /* ==========================================================================
+           売上管理ダッシュボード & サロン設定
+           ========================================================================== */
+        function renderSalesDashboard() {
+            const targetMonth = document.getElementById('sales-month-picker').value; // 'YYYY-MM'
+            const validBookings = state.bookings.filter(b => b.status !== 'cancelled' && b.date.startsWith(targetMonth));
+
+            const totalSales = validBookings.reduce((sum, b) => sum + b.totalPrice, 0);
+            const totalGuests = validBookings.length;
+            const newGuests = validBookings.filter(b => b.isNew).length;
+            const repeatGuests = totalGuests - newGuests;
+            const avgSpend = totalGuests > 0 ? Math.round(totalSales / totalGuests) : 0;
+
+            document.getElementById('kpi-monthly-sales').textContent = `¥${totalSales.toLocaleString()}`;
+            document.getElementById('kpi-avg-spend').textContent = `¥${avgSpend.toLocaleString()}`;
+            document.getElementById('kpi-total-guests').textContent = `${totalGuests}名`;
+            document.getElementById('kpi-new-guests').textContent = `${newGuests}名`;
+            document.getElementById('kpi-repeat-guests').textContent = `${repeatGuests}名`;
+
+            // メニュー別売上集計
+            const menuContainer = document.getElementById('menu-sales-breakdown');
+            menuContainer.innerHTML = MENUS.map(m => {
+                const mBookings = validBookings.filter(b => b.menuId === m.id);
+                const mSales = mBookings.reduce((sum, b) => sum + b.totalPrice, 0);
+                const pct = totalSales > 0 ? Math.round((mSales / totalSales) * 100) : 0;
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-noa-text font-medium">${m.name} (${mBookings.length}件)</span>
+                            <span class="font-semibold text-noa-goldDark">¥${mSales.toLocaleString()}</span>
+                        </div>
+                        <div class="w-full h-2 bg-noa-ivory rounded-full overflow-hidden">
+                            <div class="h-full bg-noa-gold rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 日別売上一覧
+            const dailyMap = {};
+            validBookings.forEach(b => {
+                if (!dailyMap[b.date]) dailyMap[b.date] = { sales: 0, count: 0 };
+                dailyMap[b.date].sales += b.totalPrice;
+                dailyMap[b.date].count += 1;
+            });
+
+            const dailyContainer = document.getElementById('daily-sales-list');
+            const dates = Object.keys(dailyMap).sort().reverse();
+            if (dates.length === 0) {
+                dailyContainer.innerHTML = `<p class="text-xs text-noa-muted text-center py-3">対象月の売上データはありません</p>`;
+            } else {
+                dailyContainer.innerHTML = dates.map(d => `
+                    <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-noa-ivory/60 text-xs">
+                        <span class="font-medium text-noa-text">${d}（${dailyMap[d].count}名）</span>
+                        <span class="font-serif text-sm font-semibold text-noa-goldDark">¥${dailyMap[d].sales.toLocaleString()}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function saveSalonSettings() {
+            state.settings.lunchEnabled = document.getElementById('setting-lunch-enabled').checked;
+            state.settings.lunchStart = document.getElementById('setting-lunch-start').value;
+            state.settings.lunchEnd = document.getElementById('setting-lunch-end').value;
+            state.settings.emailjsServiceId = document.getElementById('emailjs-service-id').value.trim();
+            state.settings.emailjsTemplateId = document.getElementById('emailjs-template-id').value.trim();
+            state.settings.emailjsPublicKey = document.getElementById('emailjs-public-key').value.trim();
+            updateAvailableTimeSlots('owner');
+            showToast('サロン運用・メール設定を保存しました');
+        }
+    </script>
 </body>
 </html>
-
