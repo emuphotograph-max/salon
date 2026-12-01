@@ -12,8 +12,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- EmailJS SDK -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -98,10 +96,10 @@
                 </h1>
             </div>
             <div class="flex items-center gap-1.5">
-                <button onclick="lockOwnerMode()" id="owner-lock-btn" title="画面をロック" class="hidden p-2 rounded-full border border-noa-border bg-noa-ivory text-noa-muted hover:text-noa-text transition-all active:scale-95">
+                <button type="button" onclick="lockOwnerMode()" id="owner-lock-btn" title="画面をロック" class="hidden p-2 rounded-full border border-noa-border bg-noa-ivory text-noa-muted hover:text-noa-text transition-all active:scale-95">
                     <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="toggleAppMode()" id="mode-switch-btn" class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-full border border-noa-gold/50 bg-noa-ivory text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all shadow-sm active:scale-95">
+                <button type="button" onclick="toggleAppMode()" id="mode-switch-btn" class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-full border border-noa-gold/50 bg-noa-ivory text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all shadow-sm active:scale-95">
                     <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                     <span id="mode-switch-label">オーナー画面へ</span>
                 </button>
@@ -162,25 +160,25 @@
             <section id="tab-calendar" class="space-y-4">
                 <div class="flex items-center justify-between bg-noa-ivory p-1.5 rounded-2xl border border-noa-border/60">
                     <div class="flex gap-1">
-                        <button onclick="setCalendarView('month')" id="cal-btn-month" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-noa-text shadow-sm transition-all">月別</button>
-                        <button onclick="setCalendarView('week')" id="cal-btn-week" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all">週別</button>
-                        <button onclick="setCalendarView('day')" id="cal-btn-day" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all">日別</button>
+                        <button type="button" onclick="setCalendarView('month')" id="cal-btn-month" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-noa-text shadow-sm transition-all">月別</button>
+                        <button type="button" onclick="setCalendarView('week')" id="cal-btn-week" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all">週別</button>
+                        <button type="button" onclick="setCalendarView('day')" id="cal-btn-day" class="cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all">日別</button>
                     </div>
-                    <button onclick="openBulkScheduleModal()" class="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-noa-goldLight text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all">
+                    <button type="button" onclick="openBulkScheduleModal()" class="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-xl bg-noa-goldLight text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all">
                         <i data-lucide="calendar-off" class="w-3.5 h-3.5"></i>
                         営業日一括設定
                     </button>
                 </div>
 
                 <div class="flex items-center justify-between px-1">
-                    <button onclick="navigateCalendar(-1)" class="p-2 rounded-full bg-noa-ivory border border-noa-border/60 text-noa-text active:scale-95">
+                    <button type="button" onclick="navigateCalendar(-1)" class="p-2 rounded-full bg-noa-ivory border border-noa-border/60 text-noa-text active:scale-95">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     </button>
                     <div class="text-center">
                         <h2 id="calendar-title" class="font-serif text-lg font-semibold tracking-wide text-noa-text">2026年 12月</h2>
-                        <button onclick="goToToday()" class="text-[11px] text-noa-goldDark underline underline-offset-2">今日へ戻る</button>
+                        <button type="button" onclick="goToToday()" class="text-[11px] text-noa-goldDark underline underline-offset-2">今日へ戻る</button>
                     </div>
-                    <button onclick="navigateCalendar(1)" class="p-2 rounded-full bg-noa-ivory border border-noa-border/60 text-noa-text active:scale-95">
+                    <button type="button" onclick="navigateCalendar(1)" class="p-2 rounded-full bg-noa-ivory border border-noa-border/60 text-noa-text active:scale-95">
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -293,7 +291,7 @@
                             <span class="text-xs text-noa-muted">お会計予定金額</span>
                             <span id="book-total-price" class="font-serif text-2xl font-semibold text-noa-text">¥12,800</span>
                         </div>
-                        <button onclick="submitBooking('owner')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                        <button type="button" onclick="submitBooking('owner')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
                             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                             予約を確定してLINE送信用文面をコピー
                         </button>
@@ -308,7 +306,7 @@
                         <i data-lucide="search" class="w-4 h-4 text-noa-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="customer-search" oninput="renderCustomerList()" placeholder="お名前・電話番号・お悩みで検索..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-noa-border text-sm focus:outline-none focus:border-noa-gold shadow-card">
                     </div>
-                    <button onclick="openNewCustomerModal()" class="p-2.5 rounded-2xl bg-noa-gold text-white shadow-sm active:scale-95" title="新規顧客登録">
+                    <button type="button" onclick="openNewCustomerModal()" class="p-2.5 rounded-2xl bg-noa-gold text-white shadow-sm active:scale-95" title="新規顧客登録">
                         <i data-lucide="user-plus" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -482,7 +480,7 @@
                         <span class="text-xs text-noa-muted">合計金額（税込）</span>
                         <span id="cust-total-price" class="font-serif text-2xl font-semibold text-noa-text">¥12,800</span>
                     </div>
-                    <button onclick="submitBooking('customer')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all active:scale-[0.98]">
+                    <button type="button" onclick="submitBooking('customer')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all active:scale-[0.98]">
                         この内容で予約を申し込む
                     </button>
                 </div>
@@ -491,19 +489,19 @@
 
         <!-- ボトムナビゲーション (オーナー管理モード時のみ表示) -->
         <nav id="owner-bottom-nav" class="hidden fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-noa-border/80 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
-            <button onclick="switchOwnerTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-goldDark transition-all">
+            <button type="button" onclick="switchOwnerTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-goldDark transition-all">
                 <i data-lucide="calendar-days" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">カレンダー</span>
             </button>
-            <button onclick="switchOwnerTab('booking')" id="nav-booking" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
+            <button type="button" onclick="switchOwnerTab('booking')" id="nav-booking" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
                 <i data-lucide="plus-circle" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">予約登録</span>
             </button>
-            <button onclick="switchOwnerTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
+            <button type="button" onclick="switchOwnerTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
                 <i data-lucide="book-heart" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">顧客カルテ</span>
             </button>
-            <button onclick="switchOwnerTab('sales')" id="nav-sales" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
+            <button type="button" onclick="switchOwnerTab('sales')" id="nav-sales" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all">
                 <i data-lucide="trending-up" class="w-5 h-5"></i>
                 <span class="text-[10px] font-medium">売上･設定</span>
             </button>
@@ -516,7 +514,7 @@
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
                     <h3 id="modal-day-title" class="font-semibold text-base text-noa-text">2026年12月1日 の営業・予定設定</h3>
-                    <button onclick="closeModal('modal-day-config')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                    <button type="button" onclick="closeModal('modal-day-config')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -524,9 +522,9 @@
                 <div class="space-y-2">
                     <label class="text-xs font-medium text-noa-text">営業ステータス設定</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setDayOverrideStatus('auto')" id="btn-status-auto" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">自動判定(標準)</button>
-                        <button onclick="setDayOverrideStatus('open')" id="btn-status-open" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">予約可能にする</button>
-                        <button onclick="setDayOverrideStatus('closed')" id="btn-status-closed" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">予約不可/臨時休</button>
+                        <button type="button" onclick="setDayOverrideStatus('auto')" id="btn-status-auto" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">自動判定(標準)</button>
+                        <button type="button" onclick="setDayOverrideStatus('open')" id="btn-status-open" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">予約可能にする</button>
+                        <button type="button" onclick="setDayOverrideStatus('closed')" id="btn-status-closed" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all">予約不可/臨時休</button>
                     </div>
                 </div>
 
@@ -553,7 +551,7 @@
                         <input type="time" id="owner-event-end" value="16:00" class="w-1/2 px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
                     </div>
                     <input type="text" id="owner-event-memo" placeholder="予定の詳細メモ（オーナーのみ閲覧可能）" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs">
-                    <button onclick="saveOwnerEvent()" class="w-full py-2.5 rounded-xl bg-noa-slate text-white text-xs font-medium shadow-sm active:scale-95">
+                    <button type="button" onclick="saveOwnerEvent()" class="w-full py-2.5 rounded-xl bg-noa-slate text-white text-xs font-medium shadow-sm active:scale-95">
                         オーナー予定を保存（終日予約不可に設定）
                     </button>
                 </div>
@@ -565,7 +563,7 @@
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
                     <h3 class="font-semibold text-base text-noa-text">営業スケジュール一括設定</h3>
-                    <button onclick="closeModal('modal-bulk-schedule')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                    <button type="button" onclick="closeModal('modal-bulk-schedule')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -588,7 +586,7 @@
                             <option value="auto">標準ルール（日･月･祝休み）に戻す</option>
                         </select>
                     </div>
-                    <button onclick="applyBulkSchedule()" class="w-full py-3 rounded-2xl bg-noa-gold text-white font-medium shadow-sm">
+                    <button type="button" onclick="applyBulkSchedule()" class="w-full py-3 rounded-2xl bg-noa-gold text-white font-medium shadow-sm">
                         指定期間に一括適用する
                     </button>
                 </div>
@@ -603,7 +601,7 @@
                         <span id="email-type-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">公式LINE送信用テキスト</span>
                         <h3 class="font-semibold text-base text-noa-text mt-1">ご予約内容・ご案内文（コピー用）</h3>
                     </div>
-                    <button onclick="closeModal('modal-email-preview')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                    <button type="button" onclick="closeModal('modal-email-preview')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -625,11 +623,11 @@
                 <div id="email-send-status" class="hidden text-xs p-3 rounded-xl"></div>
 
                 <div class="grid grid-cols-1 gap-2 pt-1">
-                    <button onclick="copyEmailText()" id="btn-send-email-exec" class="w-full py-3.5 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95">
+                    <button type="button" onclick="copyEmailText()" id="btn-send-email-exec" class="w-full py-3.5 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95">
                         <i data-lucide="copy" class="w-4 h-4"></i>
                         公式LINE用に全文をコピーする
                     </button>
-                    <button onclick="closeModal('modal-email-preview')" class="w-full py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-muted text-xs font-medium active:scale-95">
+                    <button type="button" onclick="closeModal('modal-email-preview')" class="w-full py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-muted text-xs font-medium active:scale-95">
                         閉じる
                     </button>
                 </div>
@@ -644,7 +642,7 @@
                         <p class="font-serif text-xs text-noa-gold tracking-widest">CUSTOMER KARTE</p>
                         <h3 id="karte-title" class="font-semibold text-base text-noa-text">お客様カルテ</h3>
                     </div>
-                    <button onclick="closeModal('modal-customer-karte')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                    <button type="button" onclick="closeModal('modal-customer-karte')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -704,7 +702,7 @@
                         </div>
                         <div>
                             <label class="block font-medium text-noa-text mb-1">備考欄（お好みの力加減・会話メモ等）</label>
-                            <textarea id="karte-notes" rows="2" placeholder="例：デコルテはしっかりめがお好み。数秘＆カラーも興味あり。" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border"></textarea>
+                            <textarea id="karte-notes" rows="2" placeholder="例：デコルテはしっかりめがお好み。数秘＆カラー®️も興味あり。" class="w-full px-3 py-2 rounded-xl bg-noa-ivory/50 border border-noa-border"></textarea>
                         </div>
                     </div>
 
@@ -714,7 +712,7 @@
                     </div>
                 </div>
 
-                <button onclick="saveCustomerKarte()" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md active:scale-95">
+                <button type="button" onclick="saveCustomerKarte()" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md active:scale-95">
                     カルテ内容を保存する
                 </button>
             </div>
@@ -725,7 +723,7 @@
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
                     <h3 class="font-semibold text-base text-noa-text">予約詳細・変更・キャンセル</h3>
-                    <button onclick="closeModal('modal-booking-detail')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
+                    <button type="button" onclick="closeModal('modal-booking-detail')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -1097,7 +1095,9 @@
            UI初期化 & 画面切替
            ========================================================================== */
         window.onload = function () {
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
             loadPersistedSettings();
 
             document.getElementById('book-date').value = state.selectedDateStr;
@@ -1148,7 +1148,7 @@
             updatePinDots();
             document.getElementById('pin-error-msg').textContent = '';
             document.getElementById('owner-auth-overlay').classList.remove('hidden');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function hideOwnerAuthOverlay() {
@@ -1281,7 +1281,7 @@
                     renderSelectedDayPanel();
                 }
             }
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function showToast(message, type = 'success') {
@@ -1338,7 +1338,7 @@
             } else if (tabName === 'sales') {
                 renderSalesDashboard();
             }
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function closeModal(modalId) {
@@ -1441,7 +1441,7 @@
                     const ringClass = isSelected ? 'ring-2 ring-noa-gold ring-offset-1' : '';
 
                     html += `
-                        <button onclick="selectCalendarDate('${dStr}')" class="h-12 rounded-2xl border ${cellBg} ${ringClass} flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95">
+                        <button type="button" onclick="selectCalendarDate('${dStr}')" class="h-12 rounded-2xl border ${cellBg} ${ringClass} flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95">
                             <span class="text-xs">${day}</span>
                             ${dotHtml}
                         </button>
@@ -1549,7 +1549,7 @@
                 html += `</div>`;
                 container.innerHTML = html;
             }
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function renderSelectedDayPanel() {
@@ -1569,7 +1569,7 @@
                         <span class="text-sm font-semibold text-noa-text">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${weekdays[d.getDay()]})</span>
                         <span class="ml-2 text-[10px] px-2.5 py-0.5 rounded-full ${badgeClass} font-medium">${info.label}</span>
                     </div>
-                    <button onclick="openDayConfigModal()" class="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text hover:border-noa-gold active:scale-95">
+                    <button type="button" onclick="openDayConfigModal()" class="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text hover:border-noa-gold active:scale-95">
                         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-noa-goldDark"></i>
                         営業・予定設定
                     </button>
@@ -1587,7 +1587,7 @@
                                 </div>
                                 <p class="text-[11px] text-slate-600 mt-0.5">${ev.memo || '詳細メモなし'}（お客様非公開・自動予約不可）</p>
                             </div>
-                            <button onclick="deleteOwnerEvent('${ev.id}')" class="p-1.5 text-slate-500 hover:text-red-600">
+                            <button type="button" onclick="deleteOwnerEvent('${ev.id}')" class="p-1.5 text-slate-500 hover:text-red-600">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -1636,7 +1636,7 @@
                 html += `
                     <div class="text-center py-4 bg-noa-ivory/40 rounded-2xl border border-dashed border-noa-border space-y-2">
                         <p class="text-xs text-noa-muted">この日の予約はまだありません</p>
-                        <button onclick="switchOwnerTab('booking')" class="text-xs font-medium px-4 py-2 rounded-xl bg-noa-gold text-white shadow-xs">
+                        <button type="button" onclick="switchOwnerTab('booking')" class="text-xs font-medium px-4 py-2 rounded-xl bg-noa-gold text-white shadow-xs">
                             ＋ この日に予約を登録する
                         </button>
                     </div>
@@ -1644,7 +1644,7 @@
             }
 
             panel.innerHTML = html;
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function openDayConfigModal() {
@@ -1828,6 +1828,8 @@
                 const menuContainer = document.getElementById(mode === 'owner' ? 'menu-options-container' : 'cust-menu-list');
                 const addonContainer = document.getElementById(mode === 'owner' ? 'addon-options-container' : 'cust-addon-list');
 
+                if (!menuContainer || !addonContainer) return;
+
                 menuContainer.innerHTML = MENUS.map(m => {
                     const isSelected = formState.menuId === m.id;
                     const displayPrice = m.priceLabel;
@@ -1847,7 +1849,7 @@
                                         <div class="text-[10px] text-noa-muted">${m.durationLabel}</div>
                                     </div>
                                 </div>
-                                <div class="text-[11px] text-noa-muted mt-1 leading-relaxed whitespace-pre-line">${m.desc}</div>
+                                <div class="text-[11px] text-noa-muted mt-1 leading-relaxed">${m.desc}</div>
                             </div>
                         </div>
                     `;
@@ -2116,20 +2118,20 @@
                         <input type="date" id="edit-booking-date" value="${b.date}" class="w-1/2 px-3 py-2 rounded-xl bg-noa-ivory border border-noa-border">
                         <input type="time" id="edit-booking-time" value="${b.startTime}" class="w-1/2 px-3 py-2 rounded-xl bg-noa-ivory border border-noa-border">
                     </div>
-                    <button onclick="updateBookingDateTime('${b.id}')" class="w-full py-2.5 rounded-xl bg-noa-gold text-white font-medium">
+                    <button type="button" onclick="updateBookingDateTime('${b.id}')" class="w-full py-2.5 rounded-xl bg-noa-gold text-white font-medium">
                         予約日時を変更してLINE案内文を作成
                     </button>
                 </div>
 
-                <button onclick="sendReminderForBooking('${b.id}')" class="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-semibold">
+                <button type="button" onclick="sendReminderForBooking('${b.id}')" class="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-semibold">
                     公式LINE送信用のご案内文を表示・コピー
                 </button>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="resendBookingEmail('${b.id}')" class="py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text font-medium">
+                    <button type="button" onclick="resendBookingEmail('${b.id}')" class="py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text font-medium">
                         予約完了文を表示
                     </button>
-                    <button onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium">
+                    <button type="button" onclick="cancelBooking('${b.id}')" class="py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium">
                         予約キャンセル
                     </button>
                 </div>
