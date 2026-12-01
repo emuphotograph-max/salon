@@ -456,6 +456,7 @@
                     <label class="text-xs font-semibold text-noa-text">STEP 4. ご希望の日時</label>
                     <input type="date" id="cust-book-date" onchange="updateAvailableTimeSlots('customer')" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
                     <div id="cust-date-alert" class="hidden text-xs p-3 rounded-xl bg-noa-rose/15 text-red-700"></div>
+                    <div id="cust-booked-summary" class="hidden text-[11px] p-2.5 rounded-xl bg-noa-ivory border border-noa-border/70 text-noa-muted"></div>
                     <div id="cust-time-slots" class="grid grid-cols-3 gap-2 pt-1"></div>
                 </div>
 
@@ -1980,13 +1981,30 @@
 
             const alertEl = document.getElementById(alertId);
             const slotsContainer = document.getElementById(slotsContainerId);
+            const bookedSummaryEl = document.getElementById('cust-booked-summary');
 
             if (!dateStr) {
                 slotsContainer.innerHTML = '';
+                if (bookedSummaryEl) bookedSummaryEl.classList.add('hidden');
                 return;
             }
 
             const dayInfo = getDayStatus(dateStr);
+
+            if (mode === 'customer' && bookedSummaryEl) {
+                if (dayInfo.bookable && dayInfo.bookings.length > 0) {
+                    const bookedRanges = dayInfo.bookings
+                        .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                        .map(b => `${b.startTime}〜${minutesToTime(timeToMinutes(b.startTime) + b.treatmentMinutes)}（予約済）`)
+                        .join(' / ');
+                    bookedSummaryEl.classList.remove('hidden');
+                    bookedSummaryEl.innerHTML = `<span class="font-medium text-noa-text">この日の予約状況：</span>${bookedRanges}`;
+                } else {
+                    bookedSummaryEl.classList.add('hidden');
+                    bookedSummaryEl.innerHTML = '';
+                }
+            }
+
             if (!dayInfo.bookable) {
                 alertEl.classList.remove('hidden');
                 alertEl.textContent = mode === 'customer' && dayInfo.status === 'owner_event'
@@ -2131,6 +2149,8 @@
 
             state.bookings.push(newBooking);
             state.selectedDateStr = dateStr;
+            const parsedBookDate = parseDateStr(dateStr);
+            state.currentDate = new Date(parsedBookDate.getFullYear(), parsedBookDate.getMonth(), 1);
             document.getElementById('book-date').value = dateStr;
             document.getElementById('cust-book-date').value = dateStr;
             persistAllData();
