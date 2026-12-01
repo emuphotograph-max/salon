@@ -436,11 +436,17 @@
                     <div class="bg-noa-ivory p-3 rounded-2xl space-y-2">
                         <p class="text-xs font-medium text-noa-text">外部メール送信サービス連携 (EmailJS)</p>
                         <p class="text-[10px] text-noa-muted leading-relaxed">
-                            EmailJSのIDを設定するとアプリから直接送信できます。未設定時は端末のメールアプリを起動して送信できます。
+                            GitHub Pagesから自動でメールを送るにはEmailJSのID設定が必要です。EmailJSテンプレートの宛先（To Email）には <span class="font-semibold text-noa-text">{{to_email}}</span>、件名に <span class="font-semibold text-noa-text">{{subject}}</span>、本文に <span class="font-semibold text-noa-text">{{message}}</span> を指定してください。
                         </p>
                         <input type="text" id="emailjs-service-id" placeholder="Service ID (例: service_xxxxx)" onchange="saveSalonSettings()" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
                         <input type="text" id="emailjs-template-id" placeholder="Template ID (例: template_xxxxx)" onchange="saveSalonSettings()" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
                         <input type="text" id="emailjs-public-key" placeholder="Public Key" onchange="saveSalonSettings()" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
+                        <div class="flex items-center justify-between pt-1">
+                            <span id="emailjs-status-badge" class="text-[10px] text-noa-muted">状態：未設定（メールアプリ起動モード）</span>
+                            <button type="button" onclick="sendTestEmailViaEmailJS()" class="text-[10px] px-2.5 py-1 rounded-lg bg-noa-gold text-white font-medium active:scale-95">
+                                テスト送信
+                            </button>
+                        </div>
                     </div>
 
                     <!-- メール送信履歴 -->
@@ -830,7 +836,7 @@
                 name: '若見えハリ艶肌フェイシャル',
                 desc: '温感ラジオ波とLEDのWアプローチ。肌を温めながらケアし、ハリと艶のある肌を目指します。目元、フェイスラインのたるみ、ご一緒に引き締めていくケアです。顔、首、肩、デコルテのリンパをやさしく流していきます。（頭皮マッサージ・美容液パック付）',
                 durationLabel: '60分',
-                priceLabel: '¥12,800',
+                priceLabel: '12,800円（税込）',
                 photoText: 'PHOTO ① 若見えハリ艶肌',
                 duration: 60,
                 price: 12800
@@ -840,7 +846,7 @@
                 name: 'リフトUP×うる艶肌フェイシャル',
                 desc: '手のぬくもりで丁寧に行う、贅沢な極みのフェイシャル。顔・首・肩・デコルテのリンパをしっかりとほぐし、リフトアップと潤いのある艶肌へ。（頭皮マッサージ・美容液パック付）',
                 durationLabel: '60分',
-                priceLabel: '¥9,800円',
+                priceLabel: '9,800円（税込）',
                 photoText: 'PHOTO ② リフトUP×うる艶肌',
                 duration: 60,
                 price: 9800
@@ -850,7 +856,7 @@
                 name: 'ステラボーテ光フェイシャル',
                 desc: '透明美肌×ムダ毛ケア。話題の「IPL×グリーンLED」同時照射で、くすみ印象をケアして透明感あふれるツヤ肌へ。まずはサロンで、お試し。気に入ったら、その場で予約購入いただけます！（頭皮マッサージ・美容液パック付）',
                 durationLabel: '30分',
-                priceLabel: '¥5,800',
+                priceLabel: '5,800円',
                 photoText: 'PHOTO ③ ステラボーテ光',
                 duration: 30,
                 price: 5800
@@ -1219,6 +1225,7 @@
            ========================================================================== */
         window.onload = function () {
             lucide.createIcons();
+            loadPersistedSettings();
 
             // 初期日付セット
             document.getElementById('book-date').value = state.selectedDateStr;
@@ -2434,9 +2441,11 @@ Private Salon noa
             try {
                 if (emailjsServiceId && emailjsTemplateId && emailjsPublicKey && window.emailjs) {
                     // EmailJS 外部メールAPIによる実送信
-                    emailjs.init(emailjsPublicKey);
+                    emailjs.init({ publicKey: emailjsPublicKey });
                     await emailjs.send(emailjsServiceId, emailjsTemplateId, {
                         to_email: toEmail,
+                        email: toEmail,
+                        recipient: toEmail,
                         to_name: state.pendingEmailData.customerName,
                         subject: subject,
                         message: body,
@@ -2453,13 +2462,19 @@ Private Salon noa
                     });
 
                     statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-                    statusBox.textContent = '✓ お客様へメールを正常に送信しました。送信履歴に記録されました。';
+                    statusBox.textContent = `✓ EmailJS経由で ${toEmail} へ送信リクエストを完了しました。届かない場合はEmailJSのDashboard送信履歴とテンプレートの宛先変数({{to_email}})をご確認ください。`;
                     statusBox.classList.remove('hidden');
-                    showToast('メールの送信に成功しました');
+                    showToast('EmailJSからメールを送信しました');
                 } else {
-                    // 外部APIキー未設定時は標準メーラー（mailto:）を起動して実送信＆履歴記録
+                    // 外部APIキー未設定時は標準メーラー（mailto:）を起動
                     const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-                    window.location.href = mailtoUrl;
+                    const mailLink = document.createElement('a');
+                    mailLink.href = mailtoUrl;
+                    mailLink.target = '_blank';
+                    mailLink.rel = 'noopener noreferrer';
+                    document.body.appendChild(mailLink);
+                    mailLink.click();
+                    mailLink.remove();
 
                     state.emailLogs.unshift({
                         id: 'el_' + Date.now(),
@@ -2470,12 +2485,13 @@ Private Salon noa
                         status: 'success'
                     });
 
-                    statusBox.className = 'text-xs p-3 rounded-xl bg-noa-goldLight text-noa-goldDark border border-noa-gold/40';
-                    statusBox.textContent = '✓ メールアプリを起動しました。送信履歴に記録しました。（アプリ内直接送信を行う場合は「売上・設定」タブでEmailJSのIDを設定してください）';
+                    statusBox.className = 'text-xs p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 leading-relaxed';
+                    statusBox.textContent = '⚠ EmailJSが未設定のため自動メール送信は行われていません（メールアプリ起動を試行しました）。GitHub Pagesから自動で届かせるには「売上・設定」タブでEmailJSのService ID・Template ID・Public Keyを設定してください。';
                     statusBox.classList.remove('hidden');
-                    showToast('メール送信画面を開きました');
+                    showToast('EmailJS未設定のためメールアプリ起動を実行しました');
                 }
             } catch (err) {
+                const errDetail = err?.text || err?.message || '不明なエラー';
                 state.emailLogs.unshift({
                     id: 'el_' + Date.now(),
                     timestamp: nowStr,
@@ -2484,8 +2500,8 @@ Private Salon noa
                     type: state.pendingEmailData.type,
                     status: 'failed'
                 });
-                statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 text-red-800 border border-red-200';
-                statusBox.textContent = '✕ メール送信に失敗しました。設定内容またはネットワークをご確認ください。';
+                statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 text-red-800 border border-red-200 leading-relaxed';
+                statusBox.textContent = `✕ メール送信に失敗しました（${errDetail}）。Service ID・Template ID・Public KeyおよびEmailJS側の許可ドメイン（GitHub PagesのURL）をご確認ください。`;
                 statusBox.classList.remove('hidden');
                 showToast('メール送信に失敗しました', 'error');
             } finally {
@@ -2711,8 +2727,73 @@ Private Salon noa
             state.settings.emailjsServiceId = document.getElementById('emailjs-service-id').value.trim();
             state.settings.emailjsTemplateId = document.getElementById('emailjs-template-id').value.trim();
             state.settings.emailjsPublicKey = document.getElementById('emailjs-public-key').value.trim();
+            try {
+                localStorage.setItem('noa_salon_settings_v1', JSON.stringify(state.settings));
+            } catch (e) {
+                // ストレージ制限時は無視
+            }
+            updateEmailJsStatusBadge();
             updateAvailableTimeSlots('owner');
             showToast('サロン運用・メール設定を保存しました');
+        }
+
+        function loadPersistedSettings() {
+            try {
+                const raw = localStorage.getItem('noa_salon_settings_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.settings = { ...state.settings, ...parsed };
+                }
+            } catch (e) {
+                // 読み込みエラー時は初期値を使用
+            }
+            document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
+            document.getElementById('setting-lunch-start').value = state.settings.lunchStart || '12:00';
+            document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
+            document.getElementById('emailjs-service-id').value = state.settings.emailjsServiceId || '';
+            document.getElementById('emailjs-template-id').value = state.settings.emailjsTemplateId || '';
+            document.getElementById('emailjs-public-key').value = state.settings.emailjsPublicKey || '';
+            updateEmailJsStatusBadge();
+        }
+
+        function updateEmailJsStatusBadge() {
+            const badge = document.getElementById('emailjs-status-badge');
+            if (!badge) return;
+            const configured = !!(state.settings.emailjsServiceId && state.settings.emailjsTemplateId && state.settings.emailjsPublicKey);
+            if (configured) {
+                badge.textContent = '状態：EmailJS連携済み（直接送信可能）';
+                badge.className = 'text-[10px] text-emerald-700 font-medium';
+            } else {
+                badge.textContent = '状態：未設定（自動送信されません）';
+                badge.className = 'text-[10px] text-amber-800 font-medium';
+            }
+        }
+
+        async function sendTestEmailViaEmailJS() {
+            const { emailjsServiceId, emailjsTemplateId, emailjsPublicKey } = state.settings;
+            if (!emailjsServiceId || !emailjsTemplateId || !emailjsPublicKey) {
+                showToast('先にService ID・Template ID・Public Keyを入力してください', 'error');
+                return;
+            }
+            const testTo = prompt('テスト送信先のメールアドレスを入力してください（例：ご自身のアドレス）');
+            if (!testTo || !testTo.trim()) return;
+
+            try {
+                emailjs.init({ publicKey: emailjsPublicKey });
+                await emailjs.send(emailjsServiceId, emailjsTemplateId, {
+                    to_email: testTo.trim(),
+                    email: testTo.trim(),
+                    recipient: testTo.trim(),
+                    to_name: 'テストお客様',
+                    subject: '【Private Salon noa】メール送信テスト',
+                    message: 'GitHub PagesからのEmailJSテスト送信が正常に完了しました。',
+                    salon_name: SALON_INFO.name
+                });
+                showToast(`${testTo.trim()} へテストメールを送信しました`);
+            } catch (err) {
+                const detail = err?.text || err?.message || '送信エラー';
+                showToast(`テスト送信失敗: ${detail}`, 'error');
+            }
         }
     </script>
 </body>
