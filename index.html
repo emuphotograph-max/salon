@@ -1166,6 +1166,19 @@
             return `${nextMonthDate.getMonth() + 1}月${SALON_INFO.releaseDayOfMonth}日`;
         }
 
+        function isCustomerBeforeBookingOpen(dateStr) {
+            const target = parseDateStr(dateStr);
+            target.setHours(0, 0, 0, 0);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const limitDate = new Date(today);
+            limitDate.setDate(limitDate.getDate() + 45);
+
+            return target >= limitDate;
+        }
+
         function getDayStatus(dateStr) {
             const dateObj = parseDateStr(dateStr);
             const dow = dateObj.getDay();
@@ -2303,13 +2316,18 @@
                 return;
             }
 
-            const dayInfo = getDayStatus(dateStr);
+            if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
+                alertEl.classList.remove('hidden');
+                alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前のため受付停止となっております。';
+                slotsContainer.innerHTML = '';
+                formState.selectedTime = '';
+                return;
+            }
 
+            const dayInfo = getDayStatus(dateStr);
             if (!dayInfo.bookable) {
                 alertEl.classList.remove('hidden');
-                alertEl.textContent = mode === 'customer' && dayInfo.status === 'owner_event'
-                    ? '申し訳ございません。この日は予約済みとなっております。別のお日にちをお選びください。'
-                    : `この日は予約不可日です（理由：${dayInfo.reason}）`;
+                alertEl.textContent = `この日は${dayInfo.reason}のため予約受付を行っておりません。`;
                 slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
@@ -2317,49 +2335,71 @@
 
             if (dayInfo.bookings.length >= SALON_INFO.maxDailyBookings) {
                 alertEl.classList.remove('hidden');
-                alertEl.textContent = mode === 'customer'
-                    ? '申し訳ございません。この日はご予約枠が満席となっております。別のお日にちをお選びください。'
-                    : `この日は1日最大${SALON_INFO.maxDailyBookings}名様のご予約枠が満席となっております。`;
+                alertEl.textContent = `この日は1日のご予約上限（${SALON_INFO.maxDailyBookings}名様）に達しているため受付を終了しました。`;
                 slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
             }
 
             alertEl.classList.add('hidden');
-            const slots = getAvailableSlotsForDate(dateStr, treatmentMinutes);
 
-            if (slots.length === 0) {
-                slotsContainer.innerHTML = `<div class="col-span-3 text-xs text-center text-noa-muted py-3 bg-noa-ivory rounded-xl">ご希望の施術時間（${treatmentMinutes}分＋施術後30分準備）を確保できる空き枠がありません</div>`;
+            if (mode === 'customer' && dayInfo.bookings.length > 0) {
+                const sortedBookings = [...dayInfo.bookings].sort((a, b) => a.startTime.localeCompare(b.startTime));
+                const bookedTimesText = sortedBookings.map(b => {
+                    const bEnd = minutesToTime(timeToMinutes(b.startTime) + b.treatmentMinutes + (b.prepMinutes ?? SALON_INFO.prepMinutes));
+                    return `${b.startTime}〜${bEnd}`;
+                }).join(' / ');
+                if (bookedSummaryEl) {
+                    bookedSummaryEl.classList.remove('hidden');
+                    bookedSummaryEl.textContent = `※この日は既に「${bookedTimesText}」に予約が入っているため、それ以外の時間帯をご案内しています。`;
+                }
+            }
+
+            const availableSlots = getAvailableSlotsForDate(dateStr, treatmentMinutes);
+            if (availableSlots.length === 0) {
+                alertEl.classList.remove('hidden');
+                alertEl.textContent = `選択されたメニュー（${treatmentMinutes}分＋施術後準備30分）を営業時間（〜${SALON_INFO.closeHour}:00・最終スタート14:00）内に収められる空き枠がありません。`;
+                slotsContainer.innerHTML = '';
                 formState.selectedTime = '';
                 return;
             }
 
-            if (!slots.some(s => s.startTime === formState.selectedTime)) {
-                formState.selectedTime = slots[0].startTime;
+            if (!availableSlots.some(s => s.startTime === formState.selectedTime)) {
+                formState.selectedTime = availableSlots[0].startTime;
             }
 
-            slotsContainer.innerHTML = slots.map(s => {
-                const isSelected = formState.selectedTime === s.startTime;
+            slotsContainer.innerHTML = availableSlots.map(slot => {
+                const isSelected = slot.startTime === formState.selectedTime;
                 return `
-                    <button type="button" onclick="selectTimeSlot('${mode}', '${s.startTime}')" class="py-2.5 px-2 rounded-xl border text-xs font-medium transition-all flex items-center justify-center ${isSelected ? 'border-noa-gold bg-noa-gold text-white shadow-xs' : 'border-noa-border bg-white text-noa-text hover:border-noa-gold'}">
-                        <span>${s.startTime}〜</span>
+                    <button type="button" onclick="selectTimeSlot('${mode}', '${slot.startTime}')" class="py-2.5 px-2 rounded-xl border text-center transition-all ${isSelected ? 'border-2 border-noa-gold bg-noa-gold text-white shadow-xs' : 'border-noa-border bg-white text-noa-text hover:border-noa-gold'}">
+                        <div class="text-xs font-semibold">${slot.startTime}</div>
+                        <div class="text-[10px] ${isSelected ? 'text-white/90' : 'text-noa-muted'}">〜${slot.endTime}</div>
                     </button>
                 `;
             }).join('');
         }
 
         function selectTimeSlot(mode, timeStr) {
-            const formState = mode === 'owner' ? state.ownerForm : state.custForm;
-            formState.selectedTime = timeStr;
+            if (mode === 'owner') {
+                state.ownerForm.selectedTime = timeStr;
+            } else {
+                state.custForm.selectedTime = timeStr;
+            }
             updateAvailableTimeSlots(mode);
         }
 
         function submitBooking(mode) {
             const formState = mode === 'owner' ? state.ownerForm : state.custForm;
-            const dateStr = document.getElementById(mode === 'owner' ? 'book-date' : 'cust-book-date').value;
+            const dateInputId = mode === 'owner' ? 'book-date' : 'cust-book-date';
+            const dateStr = document.getElementById(dateInputId).value;
 
             if (!dateStr || !formState.selectedTime) {
                 showToast('予約日と開始時間を選択してください', 'error');
+                return;
+            }
+
+            if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
+                showToast('このお日にちはご予約開始前のため受付停止中です', 'error');
                 return;
             }
 
