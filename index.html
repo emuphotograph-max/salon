@@ -788,6 +788,15 @@
             { id: 'a3', name: '数秘＆カラー®️', duration: 15, price: 2000 }
         ];
 
+        const STORAGE_KEYS = {
+            settings: 'noa_salon_settings_v1',
+            bookings: 'noa_salon_bookings_v1',
+            customers: 'noa_salon_customers_v1',
+            dayOverrides: 'noa_salon_day_overrides_v1',
+            ownerEvents: 'noa_salon_owner_events_v1',
+            pin: 'noa_salon_pin_v1'
+        };
+
         let state = {
             appMode: 'customer',
             ownerTab: 'calendar',
@@ -909,6 +918,65 @@
 
         let pinBuffer = '';
         const AUTO_LOCK_MS = 5 * 60 * 1000;
+
+        /* ==========================================================================
+           データの保存・復元
+           ========================================================================== */
+        function persistAllData() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+                localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(state.bookings));
+                localStorage.setItem(STORAGE_KEYS.customers, JSON.stringify(state.customers));
+                localStorage.setItem(STORAGE_KEYS.dayOverrides, JSON.stringify(state.dayOverrides));
+                localStorage.setItem(STORAGE_KEYS.ownerEvents, JSON.stringify(state.ownerEvents));
+                localStorage.setItem(STORAGE_KEYS.pin, state.security.ownerPin);
+            } catch (e) {}
+        }
+
+        function loadPersistedSettings() {
+            try {
+                const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
+                if (rawSettings) {
+                    state.settings = { ...state.settings, ...JSON.parse(rawSettings) };
+                }
+
+                const rawBookings = localStorage.getItem(STORAGE_KEYS.bookings);
+                if (rawBookings) {
+                    const parsedBookings = JSON.parse(rawBookings);
+                    if (Array.isArray(parsedBookings)) state.bookings = parsedBookings;
+                }
+
+                const rawCustomers = localStorage.getItem(STORAGE_KEYS.customers);
+                if (rawCustomers) {
+                    const parsedCustomers = JSON.parse(rawCustomers);
+                    if (Array.isArray(parsedCustomers)) state.customers = parsedCustomers;
+                }
+
+                const rawOverrides = localStorage.getItem(STORAGE_KEYS.dayOverrides);
+                if (rawOverrides) {
+                    const parsedOverrides = JSON.parse(rawOverrides);
+                    if (parsedOverrides && typeof parsedOverrides === 'object') {
+                        state.dayOverrides = parsedOverrides;
+                    }
+                }
+
+                const rawEvents = localStorage.getItem(STORAGE_KEYS.ownerEvents);
+                if (rawEvents) {
+                    const parsedEvents = JSON.parse(rawEvents);
+                    if (Array.isArray(parsedEvents)) state.ownerEvents = parsedEvents;
+                }
+
+                const rawPin = localStorage.getItem(STORAGE_KEYS.pin);
+                if (rawPin && /^\d{4}$/.test(rawPin)) {
+                    state.security.ownerPin = rawPin;
+                }
+            } catch (e) {}
+
+            document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
+            document.getElementById('setting-lunch-start').value = state.settings.lunchStart || '12:00';
+            document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
+            document.getElementById('current-pin-display').textContent = state.security.ownerPin;
+        }
 
         /* ==========================================================================
            日本の祝日自動判定
@@ -1244,6 +1312,7 @@
             state.security.ownerPin = val;
             document.getElementById('current-pin-display').textContent = val;
             input.value = '';
+            persistAllData();
             showToast('オーナー暗証番号を更新しました');
         }
 
@@ -1279,6 +1348,8 @@
                     hideOwnerAuthOverlay();
                     renderCalendar();
                     renderSelectedDayPanel();
+                    renderCustomerList();
+                    renderSalesDashboard();
                 }
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1668,6 +1739,7 @@
             } else {
                 state.dayOverrides[state.selectedDateStr] = status;
             }
+            persistAllData();
             openDayConfigModal();
             renderCalendar();
             renderSelectedDayPanel();
@@ -1699,6 +1771,7 @@
                 end,
                 memo
             });
+            persistAllData();
             document.getElementById('owner-event-memo').value = '';
             closeModal('modal-day-config');
             renderCalendar();
@@ -1709,6 +1782,7 @@
 
         function deleteOwnerEvent(id) {
             state.ownerEvents = state.ownerEvents.filter(e => e.id !== id);
+            persistAllData();
             renderCalendar();
             renderSelectedDayPanel();
             updateAvailableTimeSlots('owner');
@@ -1746,6 +1820,7 @@
                 count++;
             }
 
+            persistAllData();
             closeModal('modal-bulk-schedule');
             renderCalendar();
             renderSelectedDayPanel();
@@ -2056,6 +2131,9 @@
 
             state.bookings.push(newBooking);
             state.selectedDateStr = dateStr;
+            document.getElementById('book-date').value = dateStr;
+            document.getElementById('cust-book-date').value = dateStr;
+            persistAllData();
 
             if (mode === 'owner') {
                 document.getElementById('book-new-name').value = '';
@@ -2067,13 +2145,15 @@
                 document.getElementById('cust-email').value = '';
             }
 
-            updateAvailableTimeSlots(mode);
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
             renderCalendar();
             renderSelectedDayPanel();
             renderCustomerList();
+            renderRepeatCustomerSelect();
             renderSalesDashboard();
 
-            showToast('予約を確定し、公式LINE用の案内文をコピーしました');
+            showToast('予約システムに反映し、公式LINE用の案内文をコピーしました');
             openEmailModal(newBooking, '予約完了');
         }
 
@@ -2155,6 +2235,8 @@
 
             b.date = newDate;
             b.startTime = newTime;
+            state.selectedDateStr = newDate;
+            persistAllData();
             closeModal('modal-booking-detail');
             renderCalendar();
             renderSelectedDayPanel();
@@ -2174,6 +2256,7 @@
             const b = state.bookings.find(x => x.id === bookingId);
             if (!b) return;
             b.status = 'cancelled';
+            persistAllData();
             closeModal('modal-booking-detail');
             renderCalendar();
             renderSelectedDayPanel();
@@ -2421,6 +2504,7 @@ Private Salon noa
                 state.customers.unshift({ id: 'c_' + Date.now(), ...data });
             }
 
+            persistAllData();
             closeModal('modal-customer-karte');
             renderCustomerList();
             renderRepeatCustomerSelect();
@@ -2489,24 +2573,9 @@ Private Salon noa
             state.settings.lunchEnabled = document.getElementById('setting-lunch-enabled').checked;
             state.settings.lunchStart = document.getElementById('setting-lunch-start').value;
             state.settings.lunchEnd = document.getElementById('setting-lunch-end').value;
-            try {
-                localStorage.setItem('noa_salon_settings_v1', JSON.stringify(state.settings));
-            } catch (e) {}
+            persistAllData();
             updateAvailableTimeSlots('owner');
             showToast('サロン運用設定を保存しました');
-        }
-
-        function loadPersistedSettings() {
-            try {
-                const raw = localStorage.getItem('noa_salon_settings_v1');
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state.settings = { ...state.settings, ...parsed };
-                }
-            } catch (e) {}
-            document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
-            document.getElementById('setting-lunch-start').value = state.settings.lunchStart || '12:00';
-            document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
         }
     </script>
 </body>
