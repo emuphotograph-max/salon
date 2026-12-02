@@ -466,36 +466,13 @@
                     </div>
 
                     <div class="bg-noa-ivory p-3 rounded-2xl space-y-2">
-                    <p class="text-xs font-medium text-noa-text">公式LINE案内文コピー機能</p>
-                    <p class="text-[10px] text-noa-muted leading-relaxed">
-                        予約確定時やカレンダーの「LINE案内文をコピー」ボタンから、アクセス・駐車場・来店ルール・キャンセル規定を含む案内文が自動コピーされ、公式LINEへすぐ貼り付けられます。
-                    </p>
-                </div>
-
-                <!-- 予約受付確認メッセージ（お客様案内・LINE案内文）編集 -->
-                <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
-                            <i data-lucide="message-square-edit" class="w-3.5 h-3.5 text-noa-goldDark"></i>
-                            予約受付確認メッセージの編集
+                        <p class="text-xs font-medium text-noa-text">公式LINE案内文コピー機能</p>
+                        <p class="text-[10px] text-noa-muted leading-relaxed">
+                            予約確定時やカレンダーの「LINE案内文をコピー」ボタンから、アクセス・駐車場・来店ルール・キャンセル規定を含む案内文が自動コピーされ、公式LINEへすぐ貼り付けられます。
                         </p>
-                        <button type="button" onclick="resetBookingConfirmationTemplate()" class="text-[10px] px-2 py-0.5 rounded-lg bg-white border border-noa-border text-noa-muted hover:text-noa-text active:scale-95">
-                            初期文面に戻す
-                        </button>
                     </div>
-                    <p class="text-[10px] text-noa-muted leading-relaxed">
-                        ※変数（<code class="text-noa-goldDark">{お名前}</code> <code class="text-noa-goldDark">{予約日}</code> <code class="text-noa-goldDark">{開始時間}</code> <code class="text-noa-goldDark">{終了時間}</code> <code class="text-noa-goldDark">{メニュー}</code> <code class="text-noa-goldDark">{所在地}</code> <code class="text-noa-goldDark">{地図URL}</code>）が使えます。予約完了・案内文コピー時に反映されます。
-                    </p>
-                    <div>
-                        <label class="block text-[10px] text-noa-muted mb-1">予約受付確認メッセージ本文</label>
-                        <textarea id="setting-booking-confirm-template" rows="9" class="w-full text-[11px] leading-relaxed bg-white border border-noa-border rounded-xl px-3 py-2 focus:outline-none focus:border-noa-gold"></textarea>
-                    </div>
-                    <button type="button" onclick="saveBookingConfirmationTemplate()" class="w-full py-2.5 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
-                        ✓ 予約受付確認メッセージを保存する
-                    </button>
-                </div>
 
-                <!-- メニュー追加項目（オーナー管理画面） -->
+                    <!-- メニュー追加項目（オーナー管理画面） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -607,69 +584,6 @@
                         <div id="owner-information-list" class="space-y-2 pt-1"></div>
                     </div>
 
-                    <!-- トップ画像・サロン情報画像 差し替え・編集（オーナー管理画面） -->
-                    <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-3">
-                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
-                            <i data-lucide="image" class="w-3.5 h-3.5 text-noa-goldDark"></i>
-                            トップ画像・サロン情報画像の差し替え・編集
-                        </p>
-                        <p class="text-[10px] text-noa-muted leading-relaxed">
-                            ※スマホやPCから画像を選択して差し替えるか、画像URLを直接編集できます。変更はお客様画面にすぐ反映されます。
-                        </p>
-
-                        <!-- トップ画像 差し替え・編集 -->
-                        <div class="bg-white p-3 rounded-xl border border-noa-border/80 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold text-noa-text">1. トップ画像</span>
-                                <button type="button" onclick="resetSalonVisualImage('top')" class="text-[10px] px-2 py-0.5 rounded-lg bg-noa-ivory border border-noa-border text-noa-muted hover:text-noa-text active:scale-95">
-                                    初期画像に戻す
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <img id="owner-preview-top-img" src="" alt="トップ画像プレビュー" onerror="this.onerror=null;this.src='https://placehold.co/800x1200/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-16 h-20 rounded-lg object-cover border border-noa-border/70 shrink-0 bg-noa-ivory">
-                                <div class="flex-1 min-w-0 space-y-1.5">
-                                    <label class="block text-[10px] text-noa-muted">ファイルから添付・差し替え</label>
-                                    <input type="file" id="owner-top-image-file" accept="image/*" onchange="handleSalonVisualImageUpload(event, 'top')" class="w-full text-[10px] file:mr-1.5 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-noa-goldLight file:text-noa-goldDark file:font-medium">
-                                </div>
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block text-[10px] text-noa-muted">画像URL・データ編集</label>
-                                <div class="flex gap-1.5">
-                                    <input type="text" id="owner-top-image-url" placeholder="https://... または画像URLを入力" class="flex-1 text-[11px] bg-noa-ivory/60 border border-noa-border rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-noa-gold">
-                                    <button type="button" onclick="applySalonVisualImageUrl('top')" class="px-2.5 py-1.5 rounded-lg bg-noa-gold hover:bg-noa-goldDark text-white text-[10px] font-medium shrink-0 active:scale-95">
-                                        反映
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- サロン情報画像 差し替え・編集 -->
-                        <div class="bg-white p-3 rounded-xl border border-noa-border/80 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold text-noa-text">2. サロン情報画像</span>
-                                <button type="button" onclick="resetSalonVisualImage('info')" class="text-[10px] px-2 py-0.5 rounded-lg bg-noa-ivory border border-noa-border text-noa-muted hover:text-noa-text active:scale-95">
-                                    初期画像に戻す
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <img id="owner-preview-info-img" src="" alt="サロン情報画像プレビュー" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-16 h-20 rounded-lg object-cover border border-noa-border/70 shrink-0 bg-noa-ivory">
-                                <div class="flex-1 min-w-0 space-y-1.5">
-                                    <label class="block text-[10px] text-noa-muted">ファイルから添付・差し替え</label>
-                                    <input type="file" id="owner-info-image-file" accept="image/*" onchange="handleSalonVisualImageUpload(event, 'info')" class="w-full text-[10px] file:mr-1.5 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-noa-goldLight file:text-noa-goldDark file:font-medium">
-                                </div>
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block text-[10px] text-noa-muted">画像URL・データ編集</label>
-                                <div class="flex gap-1.5">
-                                    <input type="text" id="owner-info-image-url" placeholder="https://... または画像URLを入力" class="flex-1 text-[11px] bg-noa-ivory/60 border border-noa-border rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-noa-gold">
-                                    <button type="button" onclick="applySalonVisualImageUrl('info')" class="px-2.5 py-1.5 rounded-lg bg-noa-gold hover:bg-noa-goldDark text-white text-[10px] font-medium shrink-0 active:scale-95">
-                                        反映
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="bg-noa-ivory p-3 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="shield" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -715,7 +629,7 @@
             <!-- サロン情報＆ご案内画像（予約フォーム直前に配置） -->
             <div class="bg-white rounded-3xl p-4 shadow-soft border border-noa-border/70 space-y-3.5">
                 <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-noa-ivory border border-noa-border/60">
-                    <img id="salon-info-img" src="https://i.ibb.co/YFMJ5jz1/IMG-2891.jpg" alt="Private Salon noa サロンご案内" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-full h-full object-cover object-center">
+                    <img src="https://i.ibb.co/YFMJ5jz1/IMG-2891.jpg" alt="Private Salon noa サロンご案内" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-full h-full object-cover object-center">
                 </div>
 
                 <div class="space-y-2.5 text-xs">
@@ -808,20 +722,6 @@
                     <button type="button" onclick="submitBooking('customer')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all active:scale-[0.98]">
                         この内容で予約を申し込む
                     </button>
-                </div>
-
-                <!-- 最新の予約受付確認メッセージ（お客様画面表示カード） -->
-                <div id="customer-latest-confirmation-card" class="hidden bg-noa-ivory/80 rounded-2xl p-4 border border-noa-gold/50 space-y-2.5 fade-in">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700"></i>
-                            最新の予約受付確認メッセージ
-                        </span>
-                        <button type="button" onclick="copyCustomerLatestConfirmation()" class="px-2.5 py-1 rounded-xl bg-white hover:bg-noa-goldLight border border-noa-border text-[11px] font-medium text-noa-goldDark active:scale-95">
-                            コピー
-                        </button>
-                    </div>
-                    <pre id="customer-latest-confirmation-text" class="text-[11px] text-noa-text/95 whitespace-pre-wrap leading-relaxed bg-white p-3 rounded-xl border border-noa-border/70 font-sans"></pre>
                 </div>
             </div>
 
@@ -1289,30 +1189,10 @@
         ];
 
         const ADDONS = [
-            { id: 'a1', name: '肩から手先までリンパケア', duration: 15, price: 2000 },
-            { id: 'a2', name: 'ホットストーン（デコルテ）', duration: 10, price: 2000 },
-            { id: 'a3', name: '数秘＆カラー®️', duration: 15, price: 2000, priceSuffix: '〜' }
+            { id: 'a1', name: 'ホットストーン（デコルテ）', duration: 10, price: 2000 },
+            { id: 'a2', name: '肩先から手先リンパ', duration: 15, price: 2000 },
+            { id: 'a3', name: '数秘＆カラー®️', duration: 15, price: 2000 }
         ];
-
-        const DEFAULT_SALON_IMAGES = {
-            top: 'https://i.ibb.co/7NKKZ6v1/IMG-2893.jpg',
-            info: 'https://i.ibb.co/YFMJ5jz1/IMG-2891.jpg'
-        };
-
-        const DEFAULT_BOOKING_CONFIRM_TEMPLATE = `{お名前}
-
-{挨拶文}
-
-■ お名前：{お名前}
-■ ご予約日：{予約日}
-■ ご予約時間：{開始時間} 〜 {終了時間}
-■ メニュー：{メニュー}
-{特典行}■ 所在地：{所在地}
-■ 地図・アクセス：{地図URL}
-
-※キャンセル・変更は前日18時までに公式LINEからメッセージください。
-
-Private Salon noa`;
 
         const STORAGE_KEYS = {
             settings: 'noa_salon_settings_v1',
@@ -1324,8 +1204,7 @@ Private Salon noa`;
             menus: 'noa_salon_menus_v1',
             addons: 'noa_salon_addons_v1',
             reviews: 'noa_salon_reviews_v1',
-            informations: 'noa_salon_informations_v1',
-            salonImages: 'noa_salon_images_v1'
+            informations: 'noa_salon_informations_v1'
         };
 
         let state = {
@@ -1334,11 +1213,6 @@ Private Salon noa`;
             calendarView: 'month',
             currentDate: new Date(2026, 11, 1),
             selectedDateStr: '2026-12-03',
-
-            salonImages: {
-                top: DEFAULT_SALON_IMAGES.top,
-                info: DEFAULT_SALON_IMAGES.info
-            },
 
             ownerForm: {
                 type: 'new',
@@ -1361,8 +1235,7 @@ Private Salon noa`;
             settings: {
                 lunchEnabled: false,
                 lunchStart: '12:00',
-                lunchEnd: '13:00',
-                bookingConfirmTemplate: DEFAULT_BOOKING_CONFIRM_TEMPLATE
+                lunchEnd: '13:00'
             },
 
             dayOverrides: {
@@ -1615,7 +1488,6 @@ Private Salon noa`;
                 localStorage.setItem(STORAGE_KEYS.addons, JSON.stringify(ADDONS));
                 localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(state.reviews));
                 localStorage.setItem(STORAGE_KEYS.informations, JSON.stringify(state.informations));
-                localStorage.setItem(STORAGE_KEYS.salonImages, JSON.stringify(state.salonImages));
             } catch (e) {}
         }
 
@@ -1633,14 +1505,9 @@ Private Salon noa`;
                 const rawAddons = localStorage.getItem(STORAGE_KEYS.addons);
                 if (rawAddons) {
                     const parsedAddons = JSON.parse(rawAddons);
-                    if (Array.isArray(parsedAddons) && parsedAddons.length > 0) {
-                        const hasNewAddons = parsedAddons.some(a => a && a.name === '肩から手先までリンパケア');
-                        if (hasNewAddons) {
-                            ADDONS.length = 0;
-                            parsedAddons.forEach(a => ADDONS.push(a));
-                        } else {
-                            localStorage.removeItem(STORAGE_KEYS.addons);
-                        }
+                    if (Array.isArray(parsedAddons)) {
+                        ADDONS.length = 0;
+                        parsedAddons.forEach(a => ADDONS.push(a));
                     }
                 }
 
@@ -1695,134 +1562,16 @@ Private Salon noa`;
                         state.informations = parsedInformations;
                     }
                 }
-
-                const rawSalonImages = localStorage.getItem(STORAGE_KEYS.salonImages);
-                if (rawSalonImages) {
-                    const parsedImages = JSON.parse(rawSalonImages);
-                    if (parsedImages && typeof parsedImages === 'object') {
-                        state.salonImages = {
-                            top: parsedImages.top || DEFAULT_SALON_IMAGES.top,
-                            info: parsedImages.info || DEFAULT_SALON_IMAGES.info
-                        };
-                    }
-                }
             } catch (e) {}
 
             document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
             document.getElementById('setting-lunch-start').value = state.settings.lunchStart || '12:00';
             document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
-            const confirmTplEl = document.getElementById('setting-booking-confirm-template');
-            if (confirmTplEl) {
-                confirmTplEl.value = state.settings.bookingConfirmTemplate || DEFAULT_BOOKING_CONFIRM_TEMPLATE;
-            }
             document.getElementById('current-pin-display').textContent = state.security.ownerPin;
             renderCustomMenuManager();
             renderCustomAddonManager();
             renderOwnerInformationManager();
             renderCustomerInformationSection();
-            renderSalonVisualImages();
-        }
-
-        function renderSalonVisualImages() {
-            const topSrc = state.salonImages?.top || DEFAULT_SALON_IMAGES.top;
-            const infoSrc = state.salonImages?.info || DEFAULT_SALON_IMAGES.info;
-
-            const customerTopImg = document.getElementById('salon-top-img');
-            const customerInfoImg = document.getElementById('salon-info-img');
-            const ownerPreviewTop = document.getElementById('owner-preview-top-img');
-            const ownerPreviewInfo = document.getElementById('owner-preview-info-img');
-            const ownerTopUrlInput = document.getElementById('owner-top-image-url');
-            const ownerInfoUrlInput = document.getElementById('owner-info-image-url');
-
-            if (customerTopImg) customerTopImg.src = topSrc;
-            if (customerInfoImg) customerInfoImg.src = infoSrc;
-            if (ownerPreviewTop) ownerPreviewTop.src = topSrc;
-            if (ownerPreviewInfo) ownerPreviewInfo.src = infoSrc;
-
-            if (ownerTopUrlInput && document.activeElement !== ownerTopUrlInput) {
-                ownerTopUrlInput.value = topSrc.startsWith('data:') ? '（添付画像データ設定中）' : topSrc;
-            }
-            if (ownerInfoUrlInput && document.activeElement !== ownerInfoUrlInput) {
-                ownerInfoUrlInput.value = infoSrc.startsWith('data:') ? '（添付画像データ設定中）' : infoSrc;
-            }
-        }
-
-        function handleSalonVisualImageUpload(event, targetKey) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            if (!file.type.startsWith('image/')) {
-                showToast('画像ファイルを選択してください', 'error');
-                event.target.value = '';
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const maxDim = 900;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > maxDim || height > maxDim) {
-                        if (width > height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
-                        } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
-                        }
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                    state.salonImages[targetKey] = compressedDataUrl;
-                    persistAllData();
-                    renderSalonVisualImages();
-                    event.target.value = '';
-                    showToast(targetKey === 'top' ? 'トップ画像を差し替えました' : 'サロン情報画像を差し替えました');
-                };
-                img.onerror = function () {
-                    showToast('画像の読み込みに失敗しました', 'error');
-                };
-                img.src = e.target.result;
-            };
-            reader.onerror = function () {
-                showToast('ファイルの読み込みに失敗しました', 'error');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function applySalonVisualImageUrl(targetKey) {
-            const inputEl = document.getElementById(targetKey === 'top' ? 'owner-top-image-url' : 'owner-info-image-url');
-            if (!inputEl) return;
-            const rawVal = inputEl.value.trim();
-
-            if (!rawVal || rawVal.startsWith('（添付画像データ設定中')) {
-                showToast('有効な画像URLを入力してください', 'error');
-                return;
-            }
-            if (!rawVal.startsWith('https://') && !rawVal.startsWith('http://') && !rawVal.startsWith('data:image/')) {
-                showToast('URLは http:// または https:// から始まるものを入力してください', 'error');
-                return;
-            }
-
-            state.salonImages[targetKey] = rawVal;
-            persistAllData();
-            renderSalonVisualImages();
-            showToast(targetKey === 'top' ? 'トップ画像を更新しました' : 'サロン情報画像を更新しました');
-        }
-
-        function resetSalonVisualImage(targetKey) {
-            state.salonImages[targetKey] = DEFAULT_SALON_IMAGES[targetKey];
-            persistAllData();
-            renderSalonVisualImages();
-            showToast(targetKey === 'top' ? 'トップ画像を初期画像に戻しました' : 'サロン情報画像を初期画像に戻しました');
         }
 
         /* ==========================================================================
@@ -3341,14 +3090,13 @@ Private Salon noa`;
 
                 addonContainer.innerHTML = ADDONS.map(a => {
                     const isChecked = formState.addonIds.includes(a.id);
-                    const suffix = a.priceSuffix || '';
                     return `
                         <div onclick="toggleAddon('${mode}', '${a.id}')" class="cursor-pointer px-3.5 py-2.5 rounded-xl border ${isChecked ? 'border-noa-gold bg-noa-goldLight/40' : 'border-noa-border bg-noa-ivory/40'} flex items-center justify-between transition-all">
                             <div class="flex items-center gap-2">
                                 <input type="checkbox" ${isChecked ? 'checked' : ''} class="accent-[#C5A880] pointer-events-none">
                                 <span class="text-xs font-medium text-noa-text">${a.name}</span>
                             </div>
-                            <span class="text-xs text-noa-goldDark font-medium">+¥${a.price.toLocaleString()}${suffix} / +${a.duration}分</span>
+                            <span class="text-xs text-noa-goldDark font-medium">+¥${a.price.toLocaleString()} / +${a.duration}分</span>
                         </div>
                     `;
                 }).join('');
@@ -3724,7 +3472,6 @@ Private Salon noa`;
             renderCustomerList();
             renderRepeatCustomerSelect();
             renderSalesDashboard();
-            updateCustomerLatestConfirmationCard(newBooking);
 
             showToast('予約システムに反映し、公式LINE用の案内文をコピーしました');
             openEmailModal(newBooking, '予約完了');
@@ -3918,29 +3665,29 @@ Private Salon noa`;
             closeModal('modal-booking-detail');
             openEmailModal(b, '予約完了');
         }
-        function saveBookingConfirmationTemplate() {
-            const tplEl = document.getElementById('setting-booking-confirm-template');
-            if (!tplEl) return;
-            const trimmed = tplEl.value.trim();
-            if (!trimmed) {
-                showToast('予約受付確認メッセージを入力してください', 'error');
-                return;
-            }
-            state.settings.bookingConfirmTemplate = tplEl.value;
+
+        function cancelBooking(bookingId) {
+            const b = state.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            b.status = 'cancelled';
             persistAllData();
-            showToast('予約受付確認メッセージを保存しました');
+            closeModal('modal-booking-detail');
+            renderCalendar();
+            renderSelectedDayPanel();
+            renderSalesDashboard();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('予約をキャンセルし、予約枠を空けました');
+            openEmailModal(b, 'キャンセル確認');
         }
 
-        function resetBookingConfirmationTemplate() {
-            const tplEl = document.getElementById('setting-booking-confirm-template');
-            if (!tplEl) return;
-            tplEl.value = DEFAULT_BOOKING_CONFIRM_TEMPLATE;
-            state.settings.bookingConfirmTemplate = DEFAULT_BOOKING_CONFIRM_TEMPLATE;
-            persistAllData();
-            showToast('予約受付確認メッセージを初期文面にリセットしました');
+        function nameWithHonor(name) {
+            const trimmed = String(name || '').trim();
+            if (!trimmed) return 'お客様';
+            return `${trimmed} 様`;
         }
 
-        function buildBookingConfirmationBody(booking, emailType) {
+        function openEmailModal(booking, emailType) {
             const menuName = getBookingMenuName(booking);
             const addons = ADDONS.filter(a => booking.addonIds.includes(a.id));
             const endMins = timeToMinutes(booking.startTime) + booking.treatmentMinutes;
@@ -3952,80 +3699,37 @@ Private Salon noa`;
             const salonAddressShort = '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）';
             const salonMapUrl = SALON_INFO.mapUrl || 'https://share.google/qblAC8ZQUhbUkIKtB';
 
-            let greeting = '';
-            if (emailType === '予約完了') {
-                greeting = 'ご予約ありがとうございます。以下の内容にて承りました。';
-            } else if (emailType === '予約変更') {
-                greeting = 'ご予約内容を以下の通り変更いたしました。';
-            } else if (emailType === '来店リマインダー') {
-                greeting = 'ご予約日が近づいてまいりました。当日のご案内です。';
-            } else {
-                greeting = '以下のご予約につきまして、キャンセルを承りました。';
-            }
-
-            const rawTemplate = state.settings.bookingConfirmTemplate || DEFAULT_BOOKING_CONFIRM_TEMPLATE;
-            const benefitLine = benefitSuffix ? benefitSuffix.replace(/\n$/, '') + '\n' : '';
-            return rawTemplate
-                .replace(/\{お名前\}/g, customerHonor)
-                .replace(/\{挨拶文\}/g, greeting)
-                .replace(/\{予約日\}/g, booking.date)
-                .replace(/\{開始時間\}/g, booking.startTime)
-                .replace(/\{終了時間\}/g, minutesToTime(endMins))
-                .replace(/\{メニュー\}/g, menuText)
-                .replace(/\{特典行\}/g, benefitLine)
-                .replace(/\{所在地\}/g, salonAddressShort)
-                .replace(/\{地図URL\}/g, salonMapUrl);
-        }
-
-        function updateCustomerLatestConfirmationCard(booking) {
-            const cardEl = document.getElementById('customer-latest-confirmation-card');
-            const textEl = document.getElementById('customer-latest-confirmation-text');
-            if (!cardEl || !textEl || !booking) return;
-            textEl.textContent = buildBookingConfirmationBody(booking, '予約完了');
-            cardEl.classList.remove('hidden');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function copyCustomerLatestConfirmation() {
-            const textEl = document.getElementById('customer-latest-confirmation-text');
-            if (!textEl || !textEl.textContent) return;
-            const msg = textEl.textContent;
-            const done = () => showToast('予約受付確認メッセージをコピーしました');
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(msg).then(done).catch(() => {
-                    const tmp = document.createElement('textarea');
-                    tmp.value = msg;
-                    document.body.appendChild(tmp);
-                    tmp.select();
-                    document.execCommand('copy');
-                    tmp.remove();
-                    done();
-                });
-            } else {
-                const tmp = document.createElement('textarea');
-                tmp.value = msg;
-                document.body.appendChild(tmp);
-                tmp.select();
-                document.execCommand('copy');
-                tmp.remove();
-                done();
-            }
-        }
-
-        function openEmailModal(booking, emailType) {
-            const customerHonor = nameWithHonor(booking.customerName);
             let subject = '';
+            let greeting = '';
+
             if (emailType === '予約完了') {
                 subject = `【Private Salon noa】ご予約完了のお知らせ（${booking.date}）`;
+                greeting = `ご予約ありがとうございます。以下の内容にて承りました。`;
             } else if (emailType === '予約変更') {
                 subject = `【Private Salon noa】ご予約日時変更のお知らせ（${booking.date}）`;
+                greeting = `ご予約内容を以下の通り変更いたしました。`;
             } else if (emailType === '来店リマインダー') {
                 subject = `【Private Salon noa】ご来店前のご案内（${booking.date} ${booking.startTime}〜）`;
+                greeting = `ご予約日が近づいてまいりました。当日のご案内です。`;
             } else {
                 subject = `【Private Salon noa】ご予約キャンセル承りのお知らせ`;
+                greeting = `以下のご予約につきまして、キャンセルを承りました。`;
             }
 
-            const body = buildBookingConfirmationBody(booking, emailType);
+            const body = `${customerHonor}
+
+${greeting}
+
+■ お名前：${customerHonor}
+■ ご予約日：${booking.date}
+■ ご予約時間：${booking.startTime} 〜 ${minutesToTime(endMins)}
+■ メニュー：${menuText}
+${benefitSuffix}■ 所在地：${salonAddressShort}
+■ 地図・アクセス：${salonMapUrl}
+
+※キャンセル・変更は前日18時までに公式LINEからメッセージください。
+
+Private Salon noa`;
 
             state.pendingEmailData = {
                 to: booking.customerEmail,
@@ -4921,8 +4625,7 @@ Private Salon noa`;
                 id: 'a_' + Date.now(),
                 name,
                 duration,
-                price,
-                priceSuffix: ''
+                price
             };
 
             ADDONS.push(newAddon);
@@ -4985,14 +4688,13 @@ Private Salon noa`;
             listEl.innerHTML = ADDONS.map((a, idx) => {
                 const isFirst = idx === 0;
                 const isLast = idx === ADDONS.length - 1;
-                const suffix = a.priceSuffix || '';
                 return `
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-noa-border/70 text-xs gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="text-[10px] font-serif font-semibold text-noa-muted w-4 text-center shrink-0">${idx + 1}</span>
                             <div class="min-w-0">
                                 <div class="font-medium text-noa-text truncate">${a.name}</div>
-                                <div class="text-[10px] text-noa-muted">+¥${a.price.toLocaleString()}${suffix} / +${a.duration}分</div>
+                                <div class="text-[10px] text-noa-muted">+¥${a.price.toLocaleString()} / +${a.duration}分</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
