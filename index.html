@@ -672,7 +672,10 @@
 
                 <div class="space-y-2">
                     <label class="text-xs font-semibold text-noa-text">STEP 4. ご希望の日時</label>
-                    <p class="text-[11px] text-noa-muted">※毎月15日に翌月分スケジュールをご案内しています</p>
+                    <p class="text-[11px] text-noa-muted leading-relaxed">
+                        ※毎月15日に翌月分スケジュールをご案内しています<br>
+                        ※翌日のご予約は前日18:00がWEB受付締め切りとなります
+                    </p>
                     <input type="date" id="cust-book-date" onchange="updateAvailableTimeSlots('customer')" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
                     <div id="cust-date-alert" class="hidden text-xs p-3 rounded-xl bg-noa-rose/15 text-red-700"></div>
                     <div id="cust-booked-summary" class="hidden text-[11px] p-2.5 rounded-xl bg-noa-ivory border border-noa-border/70 text-noa-muted"></div>
@@ -1145,7 +1148,8 @@
             prepMinutes: 30,
             newCustomerExtraMinutes: 30,
             maxDailyBookings: 3,
-            releaseDayOfMonth: 15
+            releaseDayOfMonth: 15,
+            prevDayCutoffHour: 18
         };
 
         const MENUS = [
@@ -1208,7 +1212,7 @@
             ownerTab: 'calendar',
             calendarView: 'month',
             currentDate: new Date(2026, 11, 1),
-            selectedDateStr: '2026-12-02',
+            selectedDateStr: '2026-12-03',
 
             ownerForm: {
                 type: 'new',
@@ -1301,7 +1305,7 @@
                     customerPhone: '090-3344-5566',
                     customerEmail: 'miho.takahashi@example.com',
                     isNew: false,
-                    date: '2026-12-02',
+                    date: '2026-12-03',
                     startTime: '10:00',
                     menuId: 'm1',
                     addonIds: ['a2'],
@@ -1318,7 +1322,7 @@
                     customerPhone: '080-7788-9900',
                     customerEmail: 'ayano.n@example.com',
                     isNew: false,
-                    date: '2026-12-02',
+                    date: '2026-12-03',
                     startTime: '13:30',
                     menuId: 'm3',
                     addonIds: ['a1'],
@@ -1374,12 +1378,12 @@
             ],
             informations: [
                 {
-                    id: 'info_12月限定',
+                    id: 'info_12月限定_suiko',
                     tag: '12月限定キャンペーン',
-                    title: '12月限定☆冬のご褒美ハリ艶キャンペーン',
-                    body: 'ラジオ波×LEDフェイシャルをご体験のお客様に、乾燥対策の集中保湿ケアをサービスいたします。今年一年の肌疲れをリセットしませんか？',
+                    title: '12月限定☆水光肌フェイシャル',
+                    body: '水光肌フェイシャル 30分\n¥7,800→¥5,800（税込）\nうるおいに満ちた、ぷるんと輝く肌へ\n【美肌ケア・キメ整う・潤いアップ】\n美肌ケアのIPL（光）照射で肌のキメを整え、\n仕上げの濃密保湿により、\nぷるんと輝く水光肌へ導きます。\n※通常メニューからご予約ください。\n※ご来店時に、通常価格から2,000円割引いたします。',
                     published: true,
-                    updatedAt: '2026-12-01'
+                    updatedAt: '2026-12-02'
                 },
                 {
                     id: 'info_intern',
@@ -1571,7 +1575,7 @@
         }
 
         /* ==========================================================================
-           日本の祝日自動判定
+           日本の祝日自動判定 & 前日18:00締め切り判定
            ========================================================================== */
         function getJapaneseHolidayName(dateObj) {
             const y = dateObj.getFullYear();
@@ -1643,6 +1647,63 @@
             limitDate.setDate(limitDate.getDate() + 45);
 
             return target >= limitDate;
+        }
+
+        /**
+         * 予約受付ルール（前日18:00締め切り）判定
+         * - 翌日の予約受付は、前日の18:00を締め切りとする
+         * - 現在時刻が18:00を過ぎている場合、翌日（および当日・過去日）の予約は受け付けない
+         */
+        function getCustomerBookingDeadlineStatus(dateStr, nowDate = new Date()) {
+            const target = parseDateStr(dateStr);
+            const cutoff = new Date(
+                target.getFullYear(),
+                target.getMonth(),
+                target.getDate() - 1,
+                SALON_INFO.prevDayCutoffHour,
+                0,
+                0,
+                0
+            );
+
+            if (nowDate >= cutoff) {
+                const todayStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+                const tomorrowStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + 1);
+                const targetStart = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+
+                if (targetStart.getTime() === tomorrowStart.getTime()) {
+                    return {
+                        closed: true,
+                        message: '翌日のWEB予約受付は前日18:00をもって締め切りました。翌々日以降のお日にちをお選びください。'
+                    };
+                }
+                if (targetStart.getTime() <= todayStart.getTime()) {
+                    return {
+                        closed: true,
+                        message: '当日および過去日のWEB予約は受け付けておりません。'
+                    };
+                }
+                return {
+                    closed: true,
+                    message: '予約受付は前日18:00をもって締め切りました。'
+                };
+            }
+
+            return { closed: false, message: '' };
+        }
+
+        function getInitialCustomerBookableDate(nowDate = new Date()) {
+            const offsetDays = nowDate.getHours() >= SALON_INFO.prevDayCutoffHour ? 2 : 1;
+            const candidate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + offsetDays);
+            for (let i = 0; i < 40; i++) {
+                const dStr = formatDateStr(candidate);
+                const deadline = getCustomerBookingDeadlineStatus(dStr, nowDate);
+                if (!deadline.closed && getDayStatus(dStr).bookable) {
+                    return dStr;
+                }
+                candidate.setDate(candidate.getDate() + 1);
+            }
+            return formatDateStr(new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + offsetDays));
         }
 
         function getDayStatus(dateStr) {
@@ -1835,9 +1896,17 @@
             }
             loadPersistedSettings();
 
-            document.getElementById('book-date').value = state.selectedDateStr;
-            document.getElementById('cust-book-date').value = state.selectedDateStr;
-            document.getElementById('sales-month-picker').value = '2026-12';
+            const now = new Date();
+            const initialOwnerDate = formatDateStr(now);
+            const initialCustDate = getInitialCustomerBookableDate(now);
+            state.selectedDateStr = initialOwnerDate;
+            state.currentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            document.getElementById('book-date').value = initialOwnerDate;
+            const custDateEl = document.getElementById('cust-book-date');
+            custDateEl.value = initialCustDate;
+            custDateEl.min = initialCustDate;
+            document.getElementById('sales-month-picker').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
             renderMenuSelectors();
             renderCustomerInformationSection();
@@ -1873,11 +1942,6 @@
             });
         }
 
-        function renderStarsText(rating) {
-            const safeRating = Math.max(1, Math.min(5, Number(rating) || 5));
-            return '★'.repeat(safeRating) + '☆'.repeat(5 - safeRating);
-        }
-
         function escapeHtmlText(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -1887,65 +1951,144 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function buildReviewCardHtml(review, isFeatured = false) {
-            const stars = renderStarsText(review.rating);
-            const ageLabel = escapeHtmlText(review.ageGroup || '年代未選択');
-            const dateLabel = escapeHtmlText(review.createdAt || '');
-            const commentHtml = escapeHtmlText(review.comment || '').replace(/\n/g, '<br>');
-
-            return `
-                <div class="p-3.5 rounded-2xl ${isFeatured ? 'bg-noa-ivory/80 border border-noa-gold/40' : 'bg-noa-ivory/50 border border-noa-border/70'} space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-semibold text-noa-text">${ageLabel}</span>
-                            <span class="text-sm tracking-tight text-noa-gold" aria-label="星${review.rating}つ">${stars}</span>
-                        </div>
-                        <span class="text-[10px] text-noa-muted">${dateLabel}</span>
-                    </div>
-                    <p class="text-xs text-noa-text leading-relaxed">${commentHtml}</p>
-                </div>
-            `;
-        }
-
         function renderReviewSection() {
-            setReviewRating(state.reviewForm.rating);
-
             const countEl = document.getElementById('review-total-count');
             const featuredEl = document.getElementById('review-featured-card');
-            const accordionWrapper = document.getElementById('review-accordion-wrapper');
-            const accordionLabel = document.getElementById('review-accordion-label');
-            const accordionPanel = document.getElementById('review-accordion-panel');
-            const accordionIcon = document.getElementById('review-accordion-icon');
+            const wrapperEl = document.getElementById('review-accordion-wrapper');
+            const labelEl = document.getElementById('review-accordion-label');
+            const iconEl = document.getElementById('review-accordion-icon');
+            const panelEl = document.getElementById('review-accordion-panel');
 
-            if (!featuredEl || !countEl) return;
+            if (!featuredEl) return;
 
-            const list = Array.isArray(state.reviews) ? state.reviews : [];
-            countEl.textContent = `${list.length}件`;
+            const reviews = Array.isArray(state.reviews) ? state.reviews : [];
+            if (countEl) countEl.textContent = `${reviews.length}件`;
 
-            if (list.length === 0) {
-                featuredEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-noa-ivory/60 border border-noa-border/70 text-xs text-noa-muted text-center">まだ口コミはありません。最初の口コミをお寄せください。</div>`;
-                if (accordionWrapper) accordionWrapper.classList.add('hidden');
+            if (reviews.length === 0) {
+                featuredEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 text-xs text-noa-muted text-center">まだ口コミはありません。</div>`;
+                if (wrapperEl) wrapperEl.classList.add('hidden');
                 return;
             }
 
-            featuredEl.innerHTML = buildReviewCardHtml(list[0], true);
+            const renderReviewCard = (rev) => {
+                const stars = '★'.repeat(Math.max(1, Math.min(5, Number(rev.rating) || 5))) +
+                              '☆'.repeat(Math.max(0, 5 - Math.max(1, Math.min(5, Number(rev.rating) || 5))));
+                const commentHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
+                return `
+                    <div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || 'お客様')}</span>
+                            <span class="text-noa-gold tracking-wider">${stars}</span>
+                        </div>
+                        <p class="text-xs text-noa-text/90 leading-relaxed">${commentHtml}</p>
+                        <div class="text-[10px] text-noa-muted text-right">${escapeHtmlText(rev.createdAt || '')}</div>
+                    </div>
+                `;
+            };
 
-            const restReviews = list.slice(1);
-            if (restReviews.length > 0 && accordionWrapper && accordionPanel && accordionLabel) {
-                accordionWrapper.classList.remove('hidden');
-                accordionLabel.textContent = state.reviewAccordionOpen
-                    ? `続きの口コミを閉じる（他${restReviews.length}件）`
-                    : `続きの口コミを見る（他${restReviews.length}件）`;
+            featuredEl.innerHTML = renderReviewCard(reviews[0]);
 
-                accordionPanel.innerHTML = restReviews.map(r => buildReviewCardHtml(r, false)).join('');
-                accordionPanel.classList.toggle('hidden', !state.reviewAccordionOpen);
-                if (accordionIcon) {
-                    accordionIcon.classList.toggle('rotate-180', state.reviewAccordionOpen);
-                }
-            } else if (accordionWrapper) {
-                accordionWrapper.classList.add('hidden');
+            const restReviews = reviews.slice(1);
+            if (!wrapperEl || !panelEl) return;
+
+            if (restReviews.length === 0) {
+                wrapperEl.classList.add('hidden');
+                panelEl.classList.add('hidden');
+                panelEl.innerHTML = '';
+                return;
             }
 
+            wrapperEl.classList.remove('hidden');
+            panelEl.innerHTML = restReviews.map(renderReviewCard).join('');
+
+            if (state.reviewAccordionOpen) {
+                panelEl.classList.remove('hidden');
+                if (labelEl) labelEl.textContent = '口コミを閉じる';
+                if (iconEl) iconEl.classList.add('rotate-180');
+            } else {
+                panelEl.classList.add('hidden');
+                if (labelEl) labelEl.textContent = `続きの口コミを見る（他${restReviews.length}件）`;
+                if (iconEl) iconEl.classList.remove('rotate-180');
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function setKarteValue(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.value = value ?? '';
+        }
+
+        function setKarteText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text ?? '';
+        }
+
+        function openNewCustomerModal() {
+            setKarteValue('karte-id', '');
+            setKarteText('karte-title', '新規お客様カルテ作成');
+            setKarteValue('karte-last-name', '');
+            setKarteValue('karte-first-name', '');
+            setKarteValue('karte-last-kana', '');
+            setKarteValue('karte-first-kana', '');
+            setKarteValue('karte-first-visit', formatDateStr(new Date()));
+            setKarteValue('karte-phone', '');
+            setKarteValue('karte-visit-count', 1);
+            setKarteValue('karte-email', '');
+            resetBeforeAfterForm();
+            renderBeforeAfterRecordsList([]);
+            const historyEl = document.getElementById('karte-booking-history');
+            if (historyEl) historyEl.innerHTML = '<p class="text-[11px] text-noa-muted">履歴はまだありません</p>';
+            const deleteBtn = document.getElementById('karte-delete-btn');
+            if (deleteBtn) deleteBtn.classList.add('hidden');
+            const modal = document.getElementById('modal-customer-karte');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function openCustomerKarte(customerId) {
+            const c = state.customers.find(x => x.id === customerId);
+            if (!c) return;
+
+            const nameParts = splitNameParts(c.name);
+            const kanaParts = splitNameParts(c.kana);
+            if (!Array.isArray(c.beforeAfterRecords)) {
+                c.beforeAfterRecords = [];
+            }
+
+            setKarteValue('karte-id', c.id);
+            setKarteText('karte-title', `${c.name} 様 カルテ`);
+            setKarteValue('karte-last-name', c.lastName || nameParts.firstPart);
+            setKarteValue('karte-first-name', c.firstName || nameParts.secondPart);
+            setKarteValue('karte-last-kana', c.lastKana || kanaParts.firstPart);
+            setKarteValue('karte-first-kana', c.firstKana || kanaParts.secondPart);
+            setKarteValue('karte-first-visit', c.firstVisit || '');
+            setKarteValue('karte-phone', c.phone || '');
+            setKarteValue('karte-visit-count', c.visitCount || 0);
+            setKarteValue('karte-email', c.email || '');
+
+            const deleteBtn = document.getElementById('karte-delete-btn');
+            if (deleteBtn) deleteBtn.classList.remove('hidden');
+            resetBeforeAfterForm();
+            renderBeforeAfterRecordsList(c.beforeAfterRecords);
+
+            const history = state.bookings.filter(b => b.customerId === c.id && b.status !== 'cancelled');
+            const historyEl = document.getElementById('karte-booking-history');
+            if (historyEl) {
+                if (history.length === 0) {
+                    historyEl.innerHTML = '<p class="text-[11px] text-noa-muted">予約・施術履歴はありません</p>';
+                } else {
+                    historyEl.innerHTML = history.map(b => {
+                        const menuName = getBookingMenuName(b);
+                        return `<div class="p-2 rounded-xl bg-noa-ivory text-[11px] flex justify-between">
+                            <span>${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)} / ${escapeHtmlText(menuName)}</span>
+                            <span class="font-semibold">¥${Number(b.totalPrice || 0).toLocaleString()}</span>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            const modal = document.getElementById('modal-customer-karte');
+            if (modal) modal.classList.remove('hidden');
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -3018,12 +3161,23 @@
                 return;
             }
 
-            if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
-                alertEl.classList.remove('hidden');
-                alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前です。';
-                slotsContainer.innerHTML = '';
-                formState.selectedTime = '';
-                return;
+            if (mode === 'customer') {
+                const deadlineStatus = getCustomerBookingDeadlineStatus(dateStr);
+                if (deadlineStatus.closed) {
+                    alertEl.classList.remove('hidden');
+                    alertEl.textContent = deadlineStatus.message;
+                    slotsContainer.innerHTML = '';
+                    formState.selectedTime = '';
+                    return;
+                }
+
+                if (isCustomerBeforeBookingOpen(dateStr)) {
+                    alertEl.classList.remove('hidden');
+                    alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前です。';
+                    slotsContainer.innerHTML = '';
+                    formState.selectedTime = '';
+                    return;
+                }
             }
 
             const dayInfo = getDayStatus(dateStr);
@@ -3093,9 +3247,18 @@
                 return;
             }
 
-            if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
-                showToast('このお日にちはご予約開始前のため受付停止中です', 'error');
-                return;
+            if (mode === 'customer') {
+                const deadlineStatus = getCustomerBookingDeadlineStatus(dateStr);
+                if (deadlineStatus.closed) {
+                    showToast(deadlineStatus.message, 'error');
+                    updateAvailableTimeSlots('customer');
+                    return;
+                }
+
+                if (isCustomerBeforeBookingOpen(dateStr)) {
+                    showToast('このお日にちはご予約開始前のため受付停止中です', 'error');
+                    return;
+                }
             }
 
             const dayInfo = getDayStatus(dateStr);
@@ -3682,12 +3845,6 @@ Private Salon noa`;
             document.getElementById('karte-phone').value = '';
             document.getElementById('karte-visit-count').value = 1;
             document.getElementById('karte-email').value = '';
-            document.getElementById('karte-concerns').value = '';
-            document.getElementById('karte-equipment').value = '';
-            document.getElementById('karte-after-skin').value = '';
-            document.getElementById('karte-next-menu').value = '';
-            document.getElementById('karte-next-date').value = '';
-            document.getElementById('karte-notes').value = '';
             resetBeforeAfterForm();
             renderBeforeAfterRecordsList([]);
             document.getElementById('karte-booking-history').innerHTML = '<p class="text-[11px] text-noa-muted">履歴はまだありません</p>';
@@ -3715,12 +3872,6 @@ Private Salon noa`;
             document.getElementById('karte-phone').value = c.phone || '';
             document.getElementById('karte-visit-count').value = c.visitCount || 0;
             document.getElementById('karte-email').value = c.email || '';
-            document.getElementById('karte-concerns').value = c.concerns || '';
-            document.getElementById('karte-equipment').value = c.equipment || '';
-            document.getElementById('karte-after-skin').value = c.afterSkin || '';
-            document.getElementById('karte-next-menu').value = c.nextMenu || '';
-            document.getElementById('karte-next-date').value = c.nextDate || '';
-            document.getElementById('karte-notes').value = c.notes || '';
             document.getElementById('karte-delete-btn').classList.remove('hidden');
             resetBeforeAfterForm();
             renderBeforeAfterRecordsList(c.beforeAfterRecords);
@@ -3777,12 +3928,6 @@ Private Salon noa`;
                 phone: document.getElementById('karte-phone').value.trim(),
                 visitCount: Number(document.getElementById('karte-visit-count').value) || 0,
                 email: document.getElementById('karte-email').value.trim(),
-                concerns: document.getElementById('karte-concerns').value.trim(),
-                equipment: document.getElementById('karte-equipment').value.trim(),
-                afterSkin: document.getElementById('karte-after-skin').value.trim(),
-                nextMenu: document.getElementById('karte-next-menu').value.trim(),
-                nextDate: document.getElementById('karte-next-date').value,
-                notes: document.getElementById('karte-notes').value.trim(),
                 beforeAfterRecords
             };
 
@@ -3921,12 +4066,6 @@ Private Salon noa`;
                 phone: document.getElementById('karte-phone').value.trim(),
                 visitCount: Number(document.getElementById('karte-visit-count').value) || 1,
                 email: document.getElementById('karte-email').value.trim(),
-                concerns: document.getElementById('karte-concerns').value.trim(),
-                equipment: document.getElementById('karte-equipment').value.trim(),
-                afterSkin: document.getElementById('karte-after-skin').value.trim(),
-                nextMenu: document.getElementById('karte-next-menu').value.trim(),
-                nextDate: document.getElementById('karte-next-date').value,
-                notes: document.getElementById('karte-notes').value.trim(),
                 beforeAfterRecords: []
             };
             state.customers.unshift(newCust);
