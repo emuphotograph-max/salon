@@ -486,7 +486,35 @@
                         <button type="button" onclick="addCustomMenu()" class="w-full py-2.5 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
                             ＋ 新しいメニューを追加する
                         </button>
+                        <p class="text-[10px] text-noa-muted">※「↑」「↓」ボタンでオーナー登録画面・お客様予約画面の表示順を変更できます。</p>
                         <div id="custom-menu-list" class="space-y-1.5 pt-1"></div>
+                    </div>
+
+                    <!-- オプションの追加・順番変更（オーナー管理画面） -->
+                    <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
+                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                            オプションの追加・順番変更（予約画面に自動反映）
+                        </p>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">オプション名 <span class="text-noa-rose">*</span></label>
+                            <input type="text" id="new-addon-name" placeholder="例：炭酸ミスト仕上げ" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-noa-muted mb-1">追加時間（分） <span class="text-noa-rose">*</span></label>
+                                <input type="number" id="new-addon-duration" min="5" max="180" step="5" value="10" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-noa-muted mb-1">追加料金（円・税込） <span class="text-noa-rose">*</span></label>
+                                <input type="number" id="new-addon-price" min="0" step="100" placeholder="例：1500" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold">
+                            </div>
+                        </div>
+                        <button type="button" onclick="addCustomAddon()" class="w-full py-2.5 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
+                            ＋ 新しいオプションを追加する
+                        </button>
+                        <p class="text-[10px] text-noa-muted">※「↑」「↓」ボタンでオーナー登録画面・お客様予約画面の表示順を変更できます。</p>
+                        <div id="custom-addon-list" class="space-y-1.5 pt-1"></div>
                     </div>
 
                     <div class="bg-noa-ivory p-3 rounded-2xl border border-noa-border/70 space-y-2.5">
@@ -513,21 +541,32 @@
         <!-- ==================== お客様用 WEB予約画面 ==================== -->
         <main id="customer-view" class="flex-1 px-4 pt-5 pb-10 space-y-5 fade-in">
             <!-- サロンウェルカムバナー -->
-            <div class="bg-gradient-to-br from-noa-ivory to-noa-goldLight/60 rounded-3xl p-5 border border-noa-gold/30 text-center space-y-2 shadow-soft">
-                <div class="mx-auto w-28 h-32 rounded-2xl bg-white/95 border border-noa-gold/40 shadow-sm overflow-hidden flex items-center justify-center p-1">
-                    <img id="salon-logo-img" src="https://i.ibb.co/mrpmTf89/IMG-2870.jpg" alt="Private Salon noa ロゴ" class="w-full h-full object-contain">
+            <div class="bg-gradient-to-br from-noa-ivory to-noa-goldLight/60 rounded-3xl overflow-hidden border border-noa-gold/30 text-center shadow-soft">
+                <div class="w-full aspect-[4/6] bg-white overflow-hidden">
+                    <img id="salon-top-img" src="https://i.ibb.co/7NKKZ6v1/IMG-2893.jpg" alt="Private Salon noa トップ画像" onerror="this.onerror=null;this.src='https://placehold.co/800x1200/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-full h-full object-cover object-center">
                 </div>
-                <p class="font-serif text-xs tracking-[0.25em] text-noa-goldDark uppercase">Private Salon noa</p>
-                <h2 class="text-lg font-medium text-noa-text">オンライン予約フォーム</h2>
-                <p class="text-xs text-noa-muted leading-relaxed">
-                    営業時間 10:00〜16:00<br>
-                    定休日：日曜・月曜・祝日 ／ 女性専用・完全予約制・駐車場有<br>
-                    広島市東区戸坂（詳細はご予約後にご案内します。）
-                </p>
+            </div>
+
+            <!-- サロン情報＆ご案内画像（予約フォーム直前に配置） -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-noa-border/70 space-y-3.5">
+                <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-noa-ivory border border-noa-border/60">
+                    <img src="https://i.ibb.co/YFMJ5jz1/IMG-2891.jpg" alt="Private Salon noa サロンご案内" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-full h-full object-cover object-center">
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between border-b border-noa-border/60 pb-2">
+                        <span class="font-serif text-xs tracking-[0.18em] text-noa-gold uppercase">Salon Information</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">女性専用・完全予約制</span>
+                    </div>
+
+                    <button type="button" onclick="scrollToCustomerBookingForm()" class="w-full py-2.5 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight border border-noa-gold/50 text-noa-goldDark font-semibold text-xs transition-all active:scale-[0.98]">
+                        ↓ ご予約フォームへ進む
+                    </button>
+                </div>
             </div>
 
             <!-- お客様予約フォーム -->
-            <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
+            <div id="customer-booking-form-card" class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
                 <div class="space-y-2">
                     <label class="text-xs font-semibold text-noa-text">STEP 1. ご来店回数</label>
                     <div class="grid grid-cols-2 gap-2.5">
@@ -544,7 +583,6 @@
 
                 <div class="space-y-2">
                     <label class="text-xs font-semibold text-noa-text">STEP 2. メニューをお選びください</label>
-                    <p class="text-[11px] text-noa-goldDark">※全メニューに頭皮マッサージ・美容液たっぷりパックが付きます</p>
                     <div id="cust-menu-list" class="space-y-2"></div>
                 </div>
 
@@ -586,6 +624,86 @@
                     <button type="button" onclick="submitBooking('customer')" class="w-full py-3.5 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-sm shadow-md transition-all active:scale-[0.98]">
                         この内容で予約を申し込む
                     </button>
+                </div>
+            </div>
+
+            <!-- 口コミ投稿＆口コミ一覧（最新1件表示＋続きはアコーディオン） -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
+                <div class="space-y-3">
+                    <div class="border-b border-noa-border/60 pb-2.5">
+                        <p class="font-serif text-xs tracking-[0.2em] text-noa-gold uppercase">Voice & Review</p>
+                        <h2 class="text-sm font-semibold text-noa-text mt-0.5">お客様の口コミを投稿する</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs text-noa-muted mb-1">年代 <span class="text-noa-rose">*</span></label>
+                            <select id="review-age-group" class="w-full px-3 py-2.5 rounded-xl bg-noa-ivory/60 border border-noa-border text-xs text-noa-text focus:outline-none focus:border-noa-gold">
+                                <option value="">選択してください</option>
+                                <option value="20代">20代</option>
+                                <option value="30代" selected>30代</option>
+                                <option value="40代">40代</option>
+                                <option value="50代">50代</option>
+                                <option value="60代以上">60代以上</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-noa-muted mb-1">満足度（5段階） <span class="text-noa-rose">*</span></label>
+                            <div id="review-star-selector" class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-noa-ivory/60 border border-noa-border">
+                                <button type="button" onclick="setReviewRating(1)" data-star="1" aria-label="星1" class="review-star-btn p-0.5 text-noa-gold transition-transform active:scale-90">★</button>
+                                <button type="button" onclick="setReviewRating(2)" data-star="2" aria-label="星2" class="review-star-btn p-0.5 text-noa-gold transition-transform active:scale-90">★</button>
+                                <button type="button" onclick="setReviewRating(3)" data-star="3" aria-label="星3" class="review-star-btn p-0.5 text-noa-gold transition-transform active:scale-90">★</button>
+                                <button type="button" onclick="setReviewRating(4)" data-star="4" aria-label="星4" class="review-star-btn p-0.5 text-noa-gold transition-transform active:scale-90">★</button>
+                                <button type="button" onclick="setReviewRating(5)" data-star="5" aria-label="星5" class="review-star-btn p-0.5 text-noa-gold transition-transform active:scale-90">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-noa-muted mb-1">口コミ内容 <span class="text-noa-rose">*</span></label>
+                        <textarea id="review-comment" rows="3" placeholder="施術のご感想やお肌の変化などをお聞かせください" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory/60 border border-noa-border text-xs text-noa-text focus:outline-none focus:border-noa-gold"></textarea>
+                    </div>
+
+                    <button type="button" onclick="submitReview()" class="w-full py-3 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-medium text-xs shadow-sm transition-all active:scale-[0.98]">
+                        口コミを投稿する
+                    </button>
+                </div>
+
+                <div class="pt-4 border-t border-noa-border/60 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold text-noa-text">新着の口コミ</h3>
+                        <span id="review-total-count" class="text-[11px] text-noa-muted">0件</span>
+                    </div>
+
+                    <div id="review-featured-card"></div>
+
+                    <div id="review-accordion-wrapper" class="hidden space-y-2 pt-1">
+                        <button type="button" onclick="toggleReviewAccordion()" id="review-accordion-toggle" class="w-full py-2.5 px-3.5 rounded-2xl bg-noa-ivory hover:bg-noa-goldLight/60 border border-noa-border text-xs font-medium text-noa-text flex items-center justify-between transition-all">
+                            <span id="review-accordion-label">続きの口コミを見る</span>
+                            <i data-lucide="chevron-down" id="review-accordion-icon" class="w-4 h-4 text-noa-goldDark transition-transform duration-200"></i>
+                        </button>
+                        <div id="review-accordion-panel" class="hidden space-y-2.5 pt-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- よくあるご質問（Q&A アコーディオン）＆ ブランドメッセージ -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-4">
+                <div class="border-b border-noa-border/60 pb-2.5">
+                    <p class="font-serif text-xs tracking-[0.2em] text-noa-gold uppercase">Q &amp; A</p>
+                    <h2 class="text-sm font-semibold text-noa-text mt-0.5">よくあるご質問</h2>
+                </div>
+
+                <div id="faq-accordion-list" class="divide-y divide-noa-border/60 border-y border-noa-border/60"></div>
+
+                <div class="pt-3 text-center space-y-2">
+                    <p class="font-serif text-base font-semibold tracking-wider text-noa-text">Private Salon noa</p>
+                    <div class="text-xs text-noa-text leading-relaxed space-y-1">
+                        <p>肌が変わると、気持ちも変わる。</p>
+                        <p>年齢を重ねた肌に、もう一度輝きを。</p>
+                        <p class="text-noa-muted pt-0.5">お肌も心も、ほっと整う時間をお過ごしください。</p>
+                    </div>
                 </div>
             </div>
         </main>
@@ -754,6 +872,10 @@
                         <i data-lucide="copy" class="w-4 h-4"></i>
                         公式LINE用に全文をコピーする
                     </button>
+                    <a href="https://lin.ee/WHiWzVF" target="_blank" rel="noopener noreferrer" onclick="copyEmailText(true)" class="w-full py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-[#06C755]/40 text-emerald-900 font-semibold text-xs flex items-center justify-center gap-2 active:scale-95">
+                        <i data-lucide="external-link" class="w-4 h-4 text-[#06C755]"></i>
+                        公式LINEを開く（https://lin.ee/WHiWzVF）
+                    </a>
                     <button type="button" onclick="closeModal('modal-email-preview')" class="w-full py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-muted text-xs font-medium active:scale-95">
                         閉じる
                     </button>
@@ -903,7 +1025,7 @@
             {
                 id: 'm3',
                 name: '水光肌フェイシャル',
-                desc: '「最近ツヤが足りない…」「話題のステラボーテPROを試してみたい！」そんな方へ\n美肌ケアのIPL（光）照射でキメを整え、仕上げの濃密保湿でぷるんと輝く水光肌へ導きます。',
+                desc: '「最近ツヤが足りない…」「話題のステラボーテPROを試してみたい！」そんな方へ✨\n美肌ケアのIPL（光）照射でキメを整え、仕上げの濃密保湿でぷるんと輝く水光肌へ導きます。',
                 durationLabel: '30分',
                 priceLabel: '¥7,800（税込）',
                 photoUrl: 'https://i.ibb.co/N6HbRXz6/IMG-2873.jpg',
@@ -926,7 +1048,9 @@
             dayOverrides: 'noa_salon_day_overrides_v1',
             ownerEvents: 'noa_salon_owner_events_v1',
             pin: 'noa_salon_pin_v1',
-            menus: 'noa_salon_menus_v1'
+            menus: 'noa_salon_menus_v1',
+            addons: 'noa_salon_addons_v1',
+            reviews: 'noa_salon_reviews_v1'
         };
 
         let state = {
@@ -1054,8 +1178,113 @@
                 failedAttempts: 0,
                 lockoutUntil: 0,
                 lastActivityAt: Date.now()
-            }
+            },
+
+            reviews: [
+                {
+                    id: 'rev_50s_radio_led',
+                    ageGroup: '50代',
+                    rating: 5,
+                    comment: 'ラジオ波×LEDの施術後はフェイスラインがスッキリして、デコルテまで丁寧にケアしていただけるので肩まで軽くなりました。これからも続けて通って、年齢を重ねても若々しい肌と気分を保ちたいと思えるサロンです！',
+                    createdAt: '2026-12-01'
+                },
+                {
+                    id: 'rev_1',
+                    ageGroup: '30代',
+                    rating: 5,
+                    comment: 'プライベート空間でとても落ち着いて過ごせました。施術後はフェイスラインがすっきりして、翌朝のお化粧のりも全然違いました！',
+                    createdAt: '2026-11-28'
+                },
+                {
+                    id: 'rev_2',
+                    ageGroup: '40代',
+                    rating: 5,
+                    comment: '肩やデコルテまで丁寧にほぐしていただけて、終わる頃には頭までスッキリ軽くなりました。美容液パックで肌もしっとりです。',
+                    createdAt: '2026-11-20'
+                },
+                {
+                    id: 'rev_3',
+                    ageGroup: '30代',
+                    rating: 5,
+                    comment: 'カウンセリングが丁寧で、今の肌状態に合ったケアを提案してもらえました。次回もぜひお願いしたいです。',
+                    createdAt: '2026-11-10'
+                }
+            ],
+            reviewForm: {
+                rating: 5
+            },
+            reviewAccordionOpen: false,
+            openFaqIndex: null
         };
+
+        const FAQ_ITEMS = [
+            {
+                num: '01',
+                question: 'メイク用品は必要ですか？',
+                paragraphs: [
+                    '施術後にご予定がない方は、メイクをせずにお帰りになる方も多くいらっしゃいます。',
+                    'メイクが必要な方は、普段お使いのメイク用品をご持参ください。'
+                ]
+            },
+            {
+                num: '02',
+                question: 'キャンセルはいつまで可能ですか？',
+                paragraphs: [
+                    '前日18時までのキャンセルは無料です。',
+                    'キャンセル・変更の際は、公式LINEよりご連絡ください。',
+                    '前日18時以降のキャンセルは、施術料金の100％を頂戴しております。',
+                    'なお、体調不良など、やむを得ない事情については柔軟に対応いたしますので、ご相談ください。'
+                ]
+            },
+            {
+                num: '03',
+                question: '初めてでも大丈夫ですか？',
+                paragraphs: [
+                    'もちろんです。',
+                    '初めてのお客様にも安心してお過ごしいただけるよう、カウンセリングでお肌のお悩みやご希望を丁寧にお伺いします。'
+                ]
+            },
+            {
+                num: '04',
+                question: '支払い方法は何がありますか？',
+                paragraphs: [
+                    '現金またはクレジットカードをご利用いただけます。'
+                ]
+            },
+            {
+                num: '05',
+                question: 'どのくらいの頻度で通うのがおすすめですか？',
+                paragraphs: [
+                    'お肌の土台を整えていくためには、最初の3ヶ月は2週間に1回、その後は4週間に1回のお手入れをおすすめしています。',
+                    'お肌の状態やお悩み、ライフスタイルに合わせて無理のないペースをご提案いたします。'
+                ]
+            },
+            {
+                num: '06',
+                question: '敏感肌でも施術を受けられますか？',
+                paragraphs: [
+                    'お肌の状態を確認しながら、施術内容をご相談させていただきます。',
+                    '肌荒れや炎症などがある場合は、施術をお控えいただくこともございます。気になることがあれば、事前にご相談ください。'
+                ]
+            },
+            {
+                num: '07',
+                question: '何分前から入室できますか？',
+                paragraphs: [
+                    'ご予約時間ちょうど、または5分前から入室いただけます。',
+                    'サロンに到着されましたら、インターホンを押してください。',
+                    '早めに到着された場合は、恐れ入りますがご予約時間までお待ちください。'
+                ]
+            },
+            {
+                num: '08',
+                question: '遅刻した場合はどうなりますか？',
+                paragraphs: [
+                    '遅刻された場合、次のお客様のご予約状況などにより、施術時間を短縮させていただく場合がございます。',
+                    '遅れる場合は、事前に公式LINEよりご連絡をお願いいたします。'
+                ]
+            }
+        ];
 
         let pinBuffer = '';
         const AUTO_LOCK_MS = 5 * 60 * 1000;
@@ -1072,6 +1301,8 @@
                 localStorage.setItem(STORAGE_KEYS.ownerEvents, JSON.stringify(state.ownerEvents));
                 localStorage.setItem(STORAGE_KEYS.pin, state.security.ownerPin);
                 localStorage.setItem(STORAGE_KEYS.menus, JSON.stringify(MENUS));
+                localStorage.setItem(STORAGE_KEYS.addons, JSON.stringify(ADDONS));
+                localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(state.reviews));
             } catch (e) {}
         }
 
@@ -1083,6 +1314,15 @@
                     if (Array.isArray(parsedMenus)) {
                         MENUS.length = 0;
                         parsedMenus.forEach(m => MENUS.push(m));
+                    }
+                }
+
+                const rawAddons = localStorage.getItem(STORAGE_KEYS.addons);
+                if (rawAddons) {
+                    const parsedAddons = JSON.parse(rawAddons);
+                    if (Array.isArray(parsedAddons)) {
+                        ADDONS.length = 0;
+                        parsedAddons.forEach(a => ADDONS.push(a));
                     }
                 }
 
@@ -1121,6 +1361,14 @@
                 if (rawPin && /^\d{4}$/.test(rawPin)) {
                     state.security.ownerPin = rawPin;
                 }
+
+                const rawReviews = localStorage.getItem(STORAGE_KEYS.reviews);
+                if (rawReviews) {
+                    const parsedReviews = JSON.parse(rawReviews);
+                    if (Array.isArray(parsedReviews) && parsedReviews.length > 0) {
+                        state.reviews = parsedReviews;
+                    }
+                }
             } catch (e) {}
 
             document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
@@ -1128,6 +1376,7 @@
             document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
             document.getElementById('current-pin-display').textContent = state.security.ownerPin;
             renderCustomMenuManager();
+            renderCustomAddonManager();
         }
 
         /* ==========================================================================
@@ -1403,6 +1652,8 @@
             renderRepeatCustomerSelect();
             updateAvailableTimeSlots('owner');
             updateAvailableTimeSlots('customer');
+            renderReviewSection();
+            renderFaqAccordion();
             renderCalendar();
             renderSelectedDayPanel();
             renderCustomerList();
@@ -1411,6 +1662,182 @@
             applyAppModeUI();
             setupSecurityListeners();
         };
+
+        /* ==========================================================================
+           口コミ投稿＆一覧（最新1件表示＋続きはアコーディオン）
+           ========================================================================== */
+        function setReviewRating(rating) {
+            state.reviewForm.rating = Math.max(1, Math.min(5, Number(rating) || 5));
+            const buttons = document.querySelectorAll('#review-star-selector .review-star-btn');
+            buttons.forEach(btn => {
+                const starVal = Number(btn.getAttribute('data-star'));
+                if (starVal <= state.reviewForm.rating) {
+                    btn.classList.remove('text-stone-300');
+                    btn.classList.add('text-noa-gold');
+                } else {
+                    btn.classList.remove('text-noa-gold');
+                    btn.classList.add('text-stone-300');
+                }
+            });
+        }
+
+        function renderStarsText(rating) {
+            const safeRating = Math.max(1, Math.min(5, Number(rating) || 5));
+            return '★'.repeat(safeRating) + '☆'.repeat(5 - safeRating);
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function buildReviewCardHtml(review, isFeatured = false) {
+            const stars = renderStarsText(review.rating);
+            const ageLabel = escapeHtmlText(review.ageGroup || '年代未選択');
+            const dateLabel = escapeHtmlText(review.createdAt || '');
+            const commentHtml = escapeHtmlText(review.comment || '').replace(/\n/g, '<br>');
+
+            return `
+                <div class="p-3.5 rounded-2xl ${isFeatured ? 'bg-noa-ivory/80 border border-noa-gold/40' : 'bg-noa-ivory/50 border border-noa-border/70'} space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-noa-text">${ageLabel}</span>
+                            <span class="text-sm tracking-tight text-noa-gold" aria-label="星${review.rating}つ">${stars}</span>
+                        </div>
+                        <span class="text-[10px] text-noa-muted">${dateLabel}</span>
+                    </div>
+                    <p class="text-xs text-noa-text leading-relaxed">${commentHtml}</p>
+                </div>
+            `;
+        }
+
+        function renderReviewSection() {
+            setReviewRating(state.reviewForm.rating);
+
+            const countEl = document.getElementById('review-total-count');
+            const featuredEl = document.getElementById('review-featured-card');
+            const accordionWrapper = document.getElementById('review-accordion-wrapper');
+            const accordionLabel = document.getElementById('review-accordion-label');
+            const accordionPanel = document.getElementById('review-accordion-panel');
+            const accordionIcon = document.getElementById('review-accordion-icon');
+
+            if (!featuredEl || !countEl) return;
+
+            const list = Array.isArray(state.reviews) ? state.reviews : [];
+            countEl.textContent = `${list.length}件`;
+
+            if (list.length === 0) {
+                featuredEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-noa-ivory/60 border border-noa-border/70 text-xs text-noa-muted text-center">まだ口コミはありません。最初の口コミをお寄せください。</div>`;
+                if (accordionWrapper) accordionWrapper.classList.add('hidden');
+                return;
+            }
+
+            featuredEl.innerHTML = buildReviewCardHtml(list[0], true);
+
+            const restReviews = list.slice(1);
+            if (restReviews.length > 0 && accordionWrapper && accordionPanel && accordionLabel) {
+                accordionWrapper.classList.remove('hidden');
+                accordionLabel.textContent = state.reviewAccordionOpen
+                    ? `続きの口コミを閉じる（他${restReviews.length}件）`
+                    : `続きの口コミを見る（他${restReviews.length}件）`;
+
+                accordionPanel.innerHTML = restReviews.map(r => buildReviewCardHtml(r, false)).join('');
+                accordionPanel.classList.toggle('hidden', !state.reviewAccordionOpen);
+                if (accordionIcon) {
+                    accordionIcon.classList.toggle('rotate-180', state.reviewAccordionOpen);
+                }
+            } else if (accordionWrapper) {
+                accordionWrapper.classList.add('hidden');
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleReviewAccordion() {
+            state.reviewAccordionOpen = !state.reviewAccordionOpen;
+            renderReviewSection();
+        }
+
+        function renderFaqAccordion() {
+            const container = document.getElementById('faq-accordion-list');
+            if (!container) return;
+
+            container.innerHTML = FAQ_ITEMS.map((item, idx) => {
+                const isOpen = state.openFaqIndex === idx;
+                const bodyHtml = item.paragraphs
+                    .map(p => `<p class="text-xs text-noa-muted leading-relaxed">${escapeHtmlText(p)}</p>`)
+                    .join('');
+
+                return `
+                    <div class="py-2.5">
+                        <button type="button" onclick="toggleFaqItem(${idx})" aria-expanded="${isOpen}" class="w-full text-left flex items-center justify-between gap-2.5 py-1 text-xs font-semibold text-noa-text hover:text-noa-goldDark transition-colors">
+                            <span class="flex items-start gap-2 leading-snug">
+                                <span class="font-serif text-noa-goldDark shrink-0">${escapeHtmlText(item.num)}｜</span>
+                                <span>${escapeHtmlText(item.question)}</span>
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-noa-goldDark shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+                        </button>
+                        <div class="${isOpen ? 'block' : 'hidden'} pt-2 pl-7 pr-1 space-y-2 fade-in">
+                            ${bodyHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleFaqItem(idx) {
+            state.openFaqIndex = state.openFaqIndex === idx ? null : idx;
+            renderFaqAccordion();
+        }
+
+        function scrollToCustomerBookingForm() {
+            const target = document.getElementById('customer-booking-form-card');
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function submitReview() {
+            const ageSelect = document.getElementById('review-age-group');
+            const commentTextarea = document.getElementById('review-comment');
+
+            const ageGroup = ageSelect ? ageSelect.value.trim() : '';
+            const comment = commentTextarea ? commentTextarea.value.trim() : '';
+            const rating = state.reviewForm.rating || 5;
+
+            if (!ageGroup) {
+                showToast('年代を選択してください', 'error');
+                return;
+            }
+            if (!comment) {
+                showToast('口コミ内容を入力してください', 'error');
+                return;
+            }
+
+            const newReview = {
+                id: 'rev_' + Date.now(),
+                ageGroup,
+                rating,
+                comment,
+                createdAt: formatDateStr(new Date())
+            };
+
+            state.reviews.unshift(newReview);
+            persistAllData();
+
+            if (ageSelect) ageSelect.value = '30代';
+            if (commentTextarea) commentTextarea.value = '';
+            setReviewRating(5);
+
+            renderReviewSection();
+            showToast('口コミを投稿ありがとうございました');
+        }
 
         /* ==========================================================================
            セキュリティ制御（PIN認証・自動ロック）
@@ -2335,6 +2762,9 @@
                         </div>
                     `;
                 }).join('');
+                if (ADDONS.length === 0) {
+                    addonContainer.innerHTML = `<div class="p-3 rounded-xl border border-noa-border bg-noa-ivory/50 text-xs text-noa-muted text-center">現在登録されているオプションはありません。</div>`;
+                }
             });
         }
 
@@ -2843,9 +3273,12 @@
             openEmailModal(b, 'キャンセル確認');
         }
 
-        /* ==========================================================================
-           公式LINE貼り付け用メッセージ生成＆ワンタップコピー
-           ========================================================================== */
+        function nameWithHonor(name) {
+            const trimmed = String(name || '').trim();
+            if (!trimmed) return 'お客様';
+            return `${trimmed} 様`;
+        }
+
         function openEmailModal(booking, emailType) {
             const menuName = getBookingMenuName(booking);
             const addons = ADDONS.filter(a => booking.addonIds.includes(a.id));
@@ -2854,72 +3287,39 @@
                 ? '・次回ご予約特典：1,000円割引適用\n'
                 : (booking.benefitType === 'free_addon' ? '・次回ご予約特典：オプション0円適用\n' : '');
             const menuText = menuName + (addons.length > 0 ? `（オプション：${addons.map(a => a.name).join('・')}）` : '');
-            const nextReleaseLabel = getNextReleaseDateLabel(booking.date);
+            const customerHonor = nameWithHonor(booking.customerName);
+            const salonAddressShort = '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）';
 
             let subject = '';
             let greeting = '';
 
             if (emailType === '予約完了') {
                 subject = `【Private Salon noa】ご予約完了のお知らせ（${booking.date}）`;
-                greeting = `この度は「Private Salon noa」へご予約いただき、誠にありがとうございます。\n以下の内容にてご予約を承りましたので、ご確認をお願いいたします。`;
+                greeting = `ご予約ありがとうございます。以下の内容にて承りました。`;
             } else if (emailType === '予約変更') {
                 subject = `【Private Salon noa】ご予約日時変更のお知らせ（${booking.date}）`;
-                greeting = `いつも「Private Salon noa」をご利用いただき誠にありがとうございます。\nご依頼いただきました通り、以下の内容へご予約を変更いたしました。`;
+                greeting = `ご予約内容を以下の通り変更いたしました。`;
             } else if (emailType === '来店リマインダー') {
                 subject = `【Private Salon noa】ご来店前のご案内（${booking.date} ${booking.startTime}〜）`;
-                greeting = `いつも「Private Salon noa」をご利用いただき誠にありがとうございます。\nご予約日が近づいてまいりましたので、当日のご案内をお送りいたします。`;
+                greeting = `ご予約日が近づいてまいりました。当日のご案内です。`;
             } else {
                 subject = `【Private Salon noa】ご予約キャンセル承りのお知らせ`;
-                greeting = `いつも「Private Salon noa」をご利用いただき誠にありがとうございます。\n以下のご予約につきまして、キャンセルを承りましたのでお知らせいたします。`;
+                greeting = `以下のご予約につきまして、キャンセルを承りました。`;
             }
 
-            const salonGuideSection = emailType === 'キャンセル確認' ? '' : `
-【アクセス】
-広島市東区戸坂南2－5－8です。広島市東区の広島第一病院から、車で２分
-ブラウン×ホワイトの
-2トーンの一軒家の2階です。
-🅿️駐車場あり
-
-【ご来店について】
-入室は、ご予約時間ぴったりまたは、５分前からです。
-
-早く到着された場合は、お車でお待ちください。インターホンを押してください。
-
-【スケジュール案内について】
-次回以降のスケジュールは毎月15日に翌月分をご案内しております（次回案内日：${nextReleaseLabel}）。
-
-【お支払い】
-現金・クレジットカードをご利用いただけます。
-
-【キャンセル】
-前日18:00まで：無料
-前日18:00以降〜当日：施術料金の50％
-無断キャンセル：施術料金の100％
-※体調不良など、やむを得ない場合はご相談ください。
-
-道に迷われた場合は
-090-9502-9504（寺田）までお電話ください。
-`;
-
-            const body = `${booking.customerName} 様
+            const body = `${customerHonor}
 
 ${greeting}
 
-──────────────────────
-■ ご予約内容（${emailType}）
-・お名前：${booking.customerName} 様
-・ご予約日：${booking.date}
-・ご予約時間：${booking.startTime} 〜 ${minutesToTime(endMins)}
-・ご希望メニュー：${menuText}
-${benefitSuffix}・お会計予定：¥${booking.totalPrice.toLocaleString()}（税込）
-──────────────────────
-${salonGuideSection}
-${booking.customerName} 様にお会いできますことを、心より楽しみにお待ちしております。
+■ お名前：${customerHonor}
+■ ご予約日：${booking.date}
+■ ご予約時間：${booking.startTime} 〜 ${minutesToTime(endMins)}
+■ メニュー：${menuText}
+${benefitSuffix}■ 所在地：${salonAddressShort}
 
-──────────────────────
-Private Salon noa
-所在地：${SALON_INFO.address}
-──────────────────────`;
+※キャンセル・変更は前日18時までに公式LINEからメッセージください。
+
+Private Salon noa`;
 
             state.pendingEmailData = {
                 to: booking.customerEmail,
@@ -2930,7 +3330,7 @@ Private Salon noa
             };
 
             document.getElementById('email-type-badge').textContent = `公式LINE送信用（${emailType}）`;
-            document.getElementById('preview-email-to').textContent = `${booking.customerName} 様`;
+            document.getElementById('preview-email-to').textContent = customerHonor;
             document.getElementById('preview-email-subject').value = subject;
             document.getElementById('preview-email-body').value = body;
 
@@ -3319,6 +3719,22 @@ Private Salon noa
             showToast(`「${deletedName}」を削除しました`);
         }
 
+        function moveMenuOrder(menuId, direction) {
+            const idx = MENUS.findIndex(m => m.id === menuId);
+            if (idx === -1) return;
+
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= MENUS.length) return;
+
+            const [moved] = MENUS.splice(idx, 1);
+            MENUS.splice(targetIdx, 0, moved);
+
+            persistAllData();
+            renderCustomMenuManager();
+            renderMenuSelectors();
+            showToast(`「${moved.name}」の順番を変更しました`);
+        }
+
         function renderCustomMenuManager() {
             const listEl = document.getElementById('custom-menu-list');
             if (!listEl) return;
@@ -3328,20 +3744,145 @@ Private Salon noa
                 return;
             }
 
-            listEl.innerHTML = MENUS.map(m => {
+            listEl.innerHTML = MENUS.map((m, idx) => {
                 const thumbSrc = m.photoUrl || `https://placehold.co/96x96/F8F6F2/A88B63?text=${encodeURIComponent(m.photoText || m.name)}`;
+                const isFirst = idx === 0;
+                const isLast = idx === MENUS.length - 1;
                 return `
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-noa-border/70 text-xs gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-[10px] font-serif font-semibold text-noa-muted w-4 text-center shrink-0">${idx + 1}</span>
                             <img src="${thumbSrc}" alt="${m.name}" onerror="this.style.display='none';" class="w-10 h-10 rounded-lg object-cover border border-noa-border/60 shrink-0">
                             <div class="min-w-0">
                                 <div class="font-medium text-noa-text truncate">${m.name}</div>
                                 <div class="text-[10px] text-noa-muted">${m.durationLabel} / ${m.priceLabel}</div>
                             </div>
                         </div>
-                        <button type="button" onclick="deleteCustomMenu('${m.id}')" class="text-[10px] px-2.5 py-1 rounded-lg bg-noa-rose/15 text-red-700 font-medium shrink-0 hover:bg-noa-rose/25 active:scale-95">
-                            削除
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="moveMenuOrder('${m.id}', -1)" ${isFirst ? 'disabled' : ''} aria-label="上へ移動" class="w-7 h-7 rounded-lg border border-noa-border bg-noa-ivory text-noa-text font-semibold flex items-center justify-center hover:border-noa-gold active:scale-95 ${isFirst ? 'opacity-30 pointer-events-none' : ''}">
+                                ↑
+                            </button>
+                            <button type="button" onclick="moveMenuOrder('${m.id}', 1)" ${isLast ? 'disabled' : ''} aria-label="下へ移動" class="w-7 h-7 rounded-lg border border-noa-border bg-noa-ivory text-noa-text font-semibold flex items-center justify-center hover:border-noa-gold active:scale-95 ${isLast ? 'opacity-30 pointer-events-none' : ''}">
+                                ↓
+                            </button>
+                            <button type="button" onclick="deleteCustomMenu('${m.id}')" class="text-[10px] px-2.5 py-1 rounded-lg bg-noa-rose/15 text-red-700 font-medium hover:bg-noa-rose/25 active:scale-95">
+                                削除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addCustomAddon() {
+            const nameInput = document.getElementById('new-addon-name');
+            const durationInput = document.getElementById('new-addon-duration');
+            const priceInput = document.getElementById('new-addon-price');
+
+            const name = nameInput.value.trim();
+            const duration = Number(durationInput.value);
+            const price = Number(priceInput.value);
+
+            if (!name) {
+                showToast('オプション名を入力してください', 'error');
+                return;
+            }
+            if (!duration || duration <= 0) {
+                showToast('追加時間（分）を正しく入力してください', 'error');
+                return;
+            }
+            if (isNaN(price) || price < 0) {
+                showToast('追加料金を正しく入力してください', 'error');
+                return;
+            }
+
+            const newAddon = {
+                id: 'a_' + Date.now(),
+                name,
+                duration,
+                price
+            };
+
+            ADDONS.push(newAddon);
+            persistAllData();
+
+            nameInput.value = '';
+            durationInput.value = '10';
+            priceInput.value = '';
+
+            renderCustomAddonManager();
+            renderMenuSelectors();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast(`オプション「${name}」を追加しました`);
+        }
+
+        function deleteCustomAddon(addonId) {
+            const idx = ADDONS.findIndex(a => a.id === addonId);
+            if (idx === -1) return;
+
+            const deletedName = ADDONS[idx].name;
+            ADDONS.splice(idx, 1);
+
+            state.ownerForm.addonIds = state.ownerForm.addonIds.filter(id => id !== addonId);
+            state.custForm.addonIds = state.custForm.addonIds.filter(id => id !== addonId);
+
+            persistAllData();
+            renderCustomAddonManager();
+            renderMenuSelectors();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast(`オプション「${deletedName}」を削除しました`);
+        }
+
+        function moveAddonOrder(addonId, direction) {
+            const idx = ADDONS.findIndex(a => a.id === addonId);
+            if (idx === -1) return;
+
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= ADDONS.length) return;
+
+            const [moved] = ADDONS.splice(idx, 1);
+            ADDONS.splice(targetIdx, 0, moved);
+
+            persistAllData();
+            renderCustomAddonManager();
+            renderMenuSelectors();
+            showToast(`オプション「${moved.name}」の順番を変更しました`);
+        }
+
+        function renderCustomAddonManager() {
+            const listEl = document.getElementById('custom-addon-list');
+            if (!listEl) return;
+
+            if (ADDONS.length === 0) {
+                listEl.innerHTML = `<p class="text-[10px] text-noa-muted">登録されているオプションはありません</p>`;
+                return;
+            }
+
+            listEl.innerHTML = ADDONS.map((a, idx) => {
+                const isFirst = idx === 0;
+                const isLast = idx === ADDONS.length - 1;
+                return `
+                    <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-noa-border/70 text-xs gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-[10px] font-serif font-semibold text-noa-muted w-4 text-center shrink-0">${idx + 1}</span>
+                            <div class="min-w-0">
+                                <div class="font-medium text-noa-text truncate">${a.name}</div>
+                                <div class="text-[10px] text-noa-muted">+¥${a.price.toLocaleString()} / +${a.duration}分</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="moveAddonOrder('${a.id}', -1)" ${isFirst ? 'disabled' : ''} aria-label="上へ移動" class="w-7 h-7 rounded-lg border border-noa-border bg-noa-ivory text-noa-text font-semibold flex items-center justify-center hover:border-noa-gold active:scale-95 ${isFirst ? 'opacity-30 pointer-events-none' : ''}">
+                                ↑
+                            </button>
+                            <button type="button" onclick="moveAddonOrder('${a.id}', 1)" ${isLast ? 'disabled' : ''} aria-label="下へ移動" class="w-7 h-7 rounded-lg border border-noa-border bg-noa-ivory text-noa-text font-semibold flex items-center justify-center hover:border-noa-gold active:scale-95 ${isLast ? 'opacity-30 pointer-events-none' : ''}">
+                                ↓
+                            </button>
+                            <button type="button" onclick="deleteCustomAddon('${a.id}')" class="text-[10px] px-2.5 py-1 rounded-lg bg-noa-rose/15 text-red-700 font-medium hover:bg-noa-rose/25 active:scale-95">
+                                削除
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
