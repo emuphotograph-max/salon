@@ -3289,6 +3289,7 @@
             const menuText = menuName + (addons.length > 0 ? `（オプション：${addons.map(a => a.name).join('・')}）` : '');
             const customerHonor = nameWithHonor(booking.customerName);
             const salonAddressShort = '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）';
+            const salonMapUrl = 'https://share.google/qblAC8ZQUhbUkIKtB';
 
             let subject = '';
             let greeting = '';
@@ -3316,6 +3317,7 @@ ${greeting}
 ■ ご予約時間：${booking.startTime} 〜 ${minutesToTime(endMins)}
 ■ メニュー：${menuText}
 ${benefitSuffix}■ 所在地：${salonAddressShort}
+■ 地図・アクセス：${salonMapUrl}
 
 ※キャンセル・変更は前日18時までに公式LINEからメッセージください。
 
