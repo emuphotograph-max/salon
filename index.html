@@ -583,7 +583,18 @@
                         </div>
                         <div id="owner-information-list" class="space-y-2 pt-1"></div>
                     </div>
-
+HTML
+<!-- 口コミ管理（編集・削除） -->
+<div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
+    <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+            <i data-lucide="message-square-heart" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+            お客様の口コミ管理（編集・削除）
+        </p>
+        <span id="owner-review-count" class="text-[10px] px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">0件</span>
+    </div>
+    <div id="owner-review-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+</div>
                     <div class="bg-noa-ivory p-3 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="shield" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -1914,6 +1925,98 @@
             updateAvailableTimeSlots('owner');
             updateAvailableTimeSlots('customer');
             renderReviewSection();
+            JavaScript
+        /* ==========================================================================
+           オーナー用 口コミ管理（編集・削除）
+           ========================================================================== */
+        function renderOwnerReviewManager() {
+            const listEl = document.getElementById('owner-review-list');
+            const countEl = document.getElementById('owner-review-count');
+            if (!listEl) return;
+
+            const list = Array.isArray(state.reviews) ? state.reviews : [];
+            if (countEl) countEl.textContent = `${list.length}件`;
+
+            if (list.length === 0) {
+                listEl.innerHTML = `<p class="text-[10px] text-noa-muted text-center py-2">投稿されている口コミはありません</p>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map(rev => {
+                const stars = renderStarsText(rev.rating);
+                const commentHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
+                return `
+                    <div class="p-3 rounded-xl bg-white border border-noa-border/80 space-y-2 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || '')}</span>
+                                <span class="text-noa-gold text-xs">${stars}</span>
+                            </div>
+                            <span class="text-[10px] text-noa-muted">${escapeHtmlText(rev.createdAt || '')}</span>
+                        </div>
+                        <p id="owner-rev-text-${rev.id}" class="text-[11px] text-noa-muted leading-relaxed">${commentHtml}</p>
+                        <div id="owner-rev-editor-${rev.id}" class="hidden space-y-2 pt-1.5 border-t border-noa-border/60">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <select id="owner-rev-age-${rev.id}" class="px-2 py-1.5 rounded-lg bg-noa-ivory border border-noa-border text-[11px]">
+                                    ${['20代', '30代', '40代', '50代', '60代以上'].map(age => `<option value="${age}" ${rev.ageGroup === age ? 'selected' : ''}>${age}</option>`).join('')}
+                                </select>
+                                <select id="owner-rev-star-${rev.id}" class="px-2 py-1.5 rounded-lg bg-noa-ivory border border-noa-border text-[11px]">
+                                    ${[5, 4, 3, 2, 1].map(num => `<option value="${num}" ${Number(rev.rating) === num ? 'selected' : ''}>${'★'.repeat(num)} (${num})</option>`).join('')}
+                                </select>
+                            </div>
+                            <textarea id="owner-rev-comment-${rev.id}" rows="3" class="w-full px-2.5 py-1.5 rounded-lg bg-noa-ivory border border-noa-border text-[11px]">${escapeHtmlText(rev.comment || '')}</textarea>
+                            <div class="flex justify-end gap-1.5">
+                                <button type="button" onclick="toggleOwnerReviewEditor('${rev.id}', false)" class="px-2.5 py-1 rounded-lg bg-white border border-noa-border text-[10px] text-noa-muted">取消</button>
+                                <button type="button" onclick="saveEditedReview('${rev.id}')" class="px-3 py-1 rounded-lg bg-noa-gold text-white text-[10px] font-semibold">保存</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-1.5 pt-1 border-t border-noa-border/50">
+                            <button type="button" onclick="toggleOwnerReviewEditor('${rev.id}', true)" class="px-2.5 py-1 rounded-lg border border-noa-gold/50 bg-noa-goldLight/40 text-[10px] font-medium text-noa-goldDark active:scale-95">編集</button>
+                            <button type="button" onclick="deleteReviewItem('${rev.id}')" class="px-2.5 py-1 rounded-lg bg-noa-rose/15 text-red-700 text-[10px] font-medium hover:bg-noa-rose/25 active:scale-95">削除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleOwnerReviewEditor(reviewId, isOpen) {
+            const editorEl = document.getElementById(`owner-rev-editor-${reviewId}`);
+            if (editorEl) editorEl.classList.toggle('hidden', !isOpen);
+        }
+
+        function saveEditedReview(reviewId) {
+            const rev = state.reviews.find(r => r.id === reviewId);
+            if (!rev) return;
+
+            const ageVal = document.getElementById(`owner-rev-age-${reviewId}`)?.value || rev.ageGroup;
+            const starVal = Number(document.getElementById(`owner-rev-star-${reviewId}`)?.value) || 5;
+            const commentVal = (document.getElementById(`owner-rev-comment-${reviewId}`)?.value || '').trim();
+
+            if (!commentVal) {
+                showToast('口コミ内容を入力してください', 'error');
+                return;
+            }
+
+            rev.ageGroup = ageVal;
+            rev.rating = starVal;
+            rev.comment = commentVal;
+
+            persistAllData();
+            renderOwnerReviewManager();
+            renderReviewSection();
+            showToast('口コミを更新しました');
+        }
+
+        function deleteReviewItem(reviewId) {
+            const idx = state.reviews.findIndex(r => r.id === reviewId);
+            if (idx === -1) return;
+
+            state.reviews.splice(idx, 1);
+            persistAllData();
+            renderOwnerReviewManager();
+            renderReviewSection();
+            showToast('口コミを削除しました');
+        }
             renderFaqAccordion();
             renderCalendar();
             renderSelectedDayPanel();
