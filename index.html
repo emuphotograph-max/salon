@@ -280,7 +280,6 @@
                         <label class="text-xs font-medium text-noa-text">2. 希望メニュー（全て頭皮マッサージ・美容液パック付）</label>
                         <div id="menu-options-container" class="space-y-2"></div>
 
-                        <!-- モニター・臨時メニュー／料金 自由入力枠 -->
                         <div id="owner-custom-menu-box" class="mt-2.5 p-3.5 rounded-2xl border border-noa-border bg-noa-ivory/60 space-y-2.5 transition-all">
                             <label class="flex items-center justify-between cursor-pointer">
                                 <span class="flex items-center gap-2 text-xs font-semibold text-noa-text">
@@ -383,6 +382,20 @@
                     </button>
                 </div>
 
+                <!-- お誕生日月フィルター＆お知らせバー -->
+                <div id="birthday-month-banner" class="bg-gradient-to-r from-noa-goldLight/70 to-noa-ivory p-3.5 rounded-2xl border border-noa-gold/40 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-noa-goldDark">
+                            <i data-lucide="cake" class="w-4 h-4 shrink-0"></i>
+                            <span id="birthday-month-label">今月のお誕生日月のお客様</span>
+                        </div>
+                        <p id="birthday-month-summary" class="text-[11px] text-noa-text/85 mt-0.5 truncate">該当するお客様を確認できます</p>
+                    </div>
+                    <button type="button" id="btn-filter-birthday-month" onclick="toggleBirthdayMonthFilter()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-noa-gold/50 text-[11px] font-semibold text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all active:scale-95">
+                        誕生月のみ表示
+                    </button>
+                </div>
+
                 <div id="customer-list-container" class="space-y-3"></div>
             </section>
 
@@ -462,6 +475,66 @@
                             <span>〜</span>
                             <input type="time" id="setting-lunch-end" value="13:00" onchange="saveSalonSettings()" class="bg-white border border-noa-border rounded-lg px-2 py-1">
                             <span class="text-[10px] text-noa-muted">(昼休憩なし運用時はOFF)</span>
+                        </div>
+                    </div>
+
+                    <!-- 営業時間・最終スタート編集（オーナー管理画面） -->
+                    <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
+                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                            営業時間・最終スタート時刻の設定
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div>
+                                <label class="block text-[10px] text-noa-muted mb-1">営業開始</label>
+                                <input type="time" id="setting-open-time" value="10:00" class="w-full bg-white border border-noa-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-noa-gold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-noa-muted mb-1">営業終了</label>
+                                <input type="time" id="setting-close-time" value="16:00" class="w-full bg-white border border-noa-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-noa-gold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-noa-muted mb-1">最終スタート</label>
+                                <input type="time" id="setting-last-start-time" value="14:00" class="w-full bg-white border border-noa-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-noa-gold">
+                            </div>
+                        </div>
+                        <button type="button" onclick="saveBusinessHoursSettings()" class="w-full py-2 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
+                            営業時間を保存して予約枠に反映
+                        </button>
+                    </div>
+
+                    <!-- 公式LINE案内文の定型内容編集（移転・変更対応） -->
+                    <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
+                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                            <i data-lucide="message-square-text" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                            公式LINE案内文の編集（移転・変更対応）
+                        </p>
+                        <p class="text-[10px] text-noa-muted leading-relaxed">
+                            ※お名前・電話番号・メール・ご予約日・ご予約時間・メニューは予約データから自動挿入されます。所在地や地図URL、注意書きなどをいつでも編集できます。
+                        </p>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">所在地（移転時もこちらを変更）</label>
+                            <input type="text" id="line-template-address" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">地図・アクセスURL</label>
+                            <input type="text" id="line-template-map-url" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">キャンセル・変更などの注意書き</label>
+                            <textarea id="line-template-notice" rows="2" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">末尾の署名・サロン名</label>
+                            <input type="text" id="line-template-footer" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="saveLineTemplateSettings()" class="flex-1 py-2 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
+                                LINE案内文の内容を保存
+                            </button>
+                            <button type="button" onclick="resetLineTemplateSettings()" class="px-3 py-2 rounded-xl bg-white border border-noa-border text-noa-muted text-xs font-medium active:scale-95">
+                                初期文面に戻す
+                            </button>
                         </div>
                     </div>
 
@@ -583,18 +656,19 @@
                         </div>
                         <div id="owner-information-list" class="space-y-2 pt-1"></div>
                     </div>
-HTML
-<!-- 口コミ管理（編集・削除） -->
-<div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
-    <div class="flex items-center justify-between">
-        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
-            <i data-lucide="message-square-heart" class="w-3.5 h-3.5 text-noa-goldDark"></i>
-            お客様の口コミ管理（編集・削除）
-        </p>
-        <span id="owner-review-count" class="text-[10px] px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">0件</span>
-    </div>
-    <div id="owner-review-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
-</div>
+
+                    <!-- 口コミ管理（編集・削除） -->
+                    <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                                <i data-lucide="message-square-heart" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                                お客様の口コミ管理（編集・削除）
+                            </p>
+                            <span id="owner-review-count" class="text-[10px] px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">0件</span>
+                        </div>
+                        <div id="owner-review-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                    </div>
+
                     <div class="bg-noa-ivory p-3 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="shield" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -683,10 +757,7 @@ HTML
 
                 <div class="space-y-2">
                     <label class="text-xs font-semibold text-noa-text">STEP 4. ご希望の日時</label>
-                    <p class="text-[11px] text-noa-muted leading-relaxed">
-                        ※毎月15日に翌月分スケジュールをご案内しています<br>
-                        ※翌日のご予約は前日18:00がWEB受付締め切りとなります
-                    </p>
+                    <p class="text-[11px] text-noa-muted">※毎月15日に翌月分スケジュールをご案内しています</p>
                     <input type="date" id="cust-book-date" onchange="updateAvailableTimeSlots('customer')" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
                     <div id="cust-date-alert" class="hidden text-xs p-3 rounded-xl bg-noa-rose/15 text-red-700"></div>
                     <div id="cust-booked-summary" class="hidden text-[11px] p-2.5 rounded-xl bg-noa-ivory border border-noa-border/70 text-noa-muted"></div>
@@ -1041,6 +1112,19 @@ HTML
                         </div>
                     </div>
 
+                    <!-- 西暦の誕生日（生年月日）入力欄 -->
+                    <div class="bg-noa-ivory/70 p-3 rounded-2xl border border-noa-border/70 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-noa-text font-medium flex items-center gap-1.5">
+                                <i data-lucide="cake" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                                誕生日（西暦）
+                            </label>
+                            <span id="karte-birthday-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-noa-rose/20 text-red-800 font-semibold"></span>
+                        </div>
+                        <input type="date" id="karte-birthday" min="1920-01-01" max="2099-12-31" oninput="updateKarteBirthdayPreview()" class="w-full px-3 py-2 rounded-xl bg-white border border-noa-border text-xs focus:outline-none focus:border-noa-gold">
+                        <p id="karte-birthday-hint" class="text-[10px] text-noa-muted">例：1988-04-15（西暦で入力するとお誕生日月に目印が表示されます）</p>
+                    </div>
+
                     <div class="grid grid-cols-1 gap-2.5">
                         <div>
                             <label class="block text-noa-muted mb-1">連絡先</label>
@@ -1058,7 +1142,6 @@ HTML
                             <span id="karte-ba-editing-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-noa-gold text-white font-medium">記録編集中</span>
                         </div>
 
-                        <!-- Before / After 記録 追加・編集フォーム -->
                         <div class="bg-noa-ivory/70 p-3 rounded-2xl border border-noa-border/80 space-y-2.5">
                             <input type="hidden" id="karte-ba-edit-id" value="">
 
@@ -1070,7 +1153,6 @@ HTML
                             </div>
 
                             <div class="grid grid-cols-2 gap-2.5">
-                                <!-- Before 画像（1枚） -->
                                 <div class="bg-white p-2.5 rounded-xl border border-noa-border/70 space-y-1.5">
                                     <label class="block text-[11px] font-semibold text-noa-text">Before 写真（1枚）</label>
                                     <input type="file" id="karte-before-file" accept="image/*" onchange="handleKartePhotoUpload(event, 'before')" class="w-full text-[10px] file:mr-1.5 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-noa-goldLight file:text-noa-goldDark file:font-medium">
@@ -1081,7 +1163,6 @@ HTML
                                     </div>
                                 </div>
 
-                                <!-- After 画像（1枚） -->
                                 <div class="bg-white p-2.5 rounded-xl border border-noa-border/70 space-y-1.5">
                                     <label class="block text-[11px] font-semibold text-noa-text">After 写真（1枚）</label>
                                     <input type="file" id="karte-after-file" accept="image/*" onchange="handleKartePhotoUpload(event, 'after')" class="w-full text-[10px] file:mr-1.5 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-noa-goldLight file:text-noa-goldDark file:font-medium">
@@ -1108,7 +1189,6 @@ HTML
                             </div>
                         </div>
 
-                        <!-- 登録済み Before / After 記録一覧 -->
                         <div id="karte-ba-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
                     </div>
 
@@ -1159,8 +1239,7 @@ HTML
             prepMinutes: 30,
             newCustomerExtraMinutes: 30,
             maxDailyBookings: 3,
-            releaseDayOfMonth: 15,
-            prevDayCutoffHour: 18
+            releaseDayOfMonth: 15
         };
 
         const MENUS = [
@@ -1196,6 +1275,17 @@ HTML
                 photoText: 'PHOTO ③ 水光肌フェイシャル',
                 duration: 30,
                 price: 7800
+            },
+            {
+                id: 'm4',
+                name: 'ドライヘッドスパ',
+                desc: '頭を休める。心がゆるむ。私に戻る30分。\n頭皮をじっくりほぐし、アロマオイルを使って首・肩・デコルテまで丁寧にリンパケア。\nスマホやパソコンによる目の疲れ、頭の重さ、首や肩のこわばりが気になる方におすすめです。\n忙しい毎日から少し離れて、自分を大切にする30分を。',
+                durationLabel: '30分',
+                priceLabel: '¥7,800（税込）',
+                photoUrl: 'https://placehold.co/160x160/F8F6F2/A88B63?text=%E3%83%89%E3%83%A9%E3%82%A4%E3%83%98%E3%83%83%E3%83%89%E3%82%B9%E3%83%91',
+                photoText: 'PHOTO ④ ドライヘッドスパ',
+                duration: 30,
+                price: 7800
             }
         ];
 
@@ -1204,213 +1294,6 @@ HTML
             { id: 'a2', name: '肩先から手先リンパ', duration: 15, price: 2000 },
             { id: 'a3', name: '数秘＆カラー®️', duration: 15, price: 2000 }
         ];
-
-        const STORAGE_KEYS = {
-            settings: 'noa_salon_settings_v1',
-            bookings: 'noa_salon_bookings_v1',
-            customers: 'noa_salon_customers_v1',
-            dayOverrides: 'noa_salon_day_overrides_v1',
-            ownerEvents: 'noa_salon_owner_events_v1',
-            pin: 'noa_salon_pin_v1',
-            menus: 'noa_salon_menus_v1',
-            addons: 'noa_salon_addons_v1',
-            reviews: 'noa_salon_reviews_v1',
-            informations: 'noa_salon_informations_v1'
-        };
-
-        let state = {
-            appMode: 'customer',
-            ownerTab: 'calendar',
-            calendarView: 'month',
-            currentDate: new Date(2026, 11, 1),
-            selectedDateStr: '2026-12-03',
-
-            ownerForm: {
-                type: 'new',
-                menuId: 'm1',
-                useCustomMenu: false,
-                customMenuName: '',
-                customDuration: 60,
-                customPrice: 5000,
-                addonIds: [],
-                benefitType: 'none',
-                selectedTime: ''
-            },
-            custForm: {
-                type: 'new',
-                menuId: 'm1',
-                addonIds: [],
-                selectedTime: ''
-            },
-
-            settings: {
-                lunchEnabled: false,
-                lunchStart: '12:00',
-                lunchEnd: '13:00'
-            },
-
-            dayOverrides: {
-                '2026-12-10': 'closed'
-            },
-
-            ownerEvents: [
-                {
-                    id: 'oe1',
-                    date: '2026-12-05',
-                    category: '撮影',
-                    allDay: true,
-                    start: '10:00',
-                    end: '16:00',
-                    memo: 'サロン宣材写真・モデル撮影'
-                }
-            ],
-
-            customers: [
-                {
-                    id: 'c1',
-                    lastName: '高橋',
-                    firstName: '美穂',
-                    lastKana: 'タカハシ',
-                    firstKana: 'ミホ',
-                    name: '高橋 美穂',
-                    kana: 'タカハシ ミホ',
-                    phone: '090-3344-5566',
-                    email: 'miho.takahashi@example.com',
-                    firstVisit: '2026-09-12',
-                    visitCount: 4,
-                    concerns: 'フェイスラインのたるみ、目元の乾燥小じわ',
-                    equipment: 'ラジオ波×LED（出力Lv.3）、デコルテ集中ケア',
-                    afterSkin: '頬の位置が高くなり、翌朝までしっとり感が持続',
-                    nextMenu: '若見えハリ艶肌フェイシャル＋肩先から手先リンパ',
-                    nextDate: '2026-12-18',
-                    notes: '肩こりが強いため、デコルテ〜肩先のリンパ流しを喜ばれます。',
-                    beforeAfterRecords: []
-                },
-                {
-                    id: 'c2',
-                    lastName: '中村',
-                    firstName: '彩乃',
-                    lastKana: 'ナカムラ',
-                    firstKana: 'アヤノ',
-                    name: '中村 彩乃',
-                    kana: 'ナカムラ アヤノ',
-                    phone: '080-7788-9900',
-                    email: 'ayano.n@example.com',
-                    firstVisit: '2026-11-04',
-                    visitCount: 2,
-                    concerns: 'くすみ、毛穴の開き、冷え性',
-                    equipment: 'ステラボーテ光フェイシャル、ホットストーン',
-                    afterSkin: '透明感がアップし、お顔全体がポカポカに',
-                    nextMenu: 'リフトUP×うる艶肌フェイシャル',
-                    nextDate: '2026-12-15',
-                    notes: '数秘＆カラー®️にもご興味あり。静かにリラックスしたい派。',
-                    beforeAfterRecords: []
-                }
-            ],
-
-            bookings: [
-                {
-                    id: 'b1',
-                    customerId: 'c1',
-                    customerName: '高橋 美穂',
-                    customerPhone: '090-3344-5566',
-                    customerEmail: 'miho.takahashi@example.com',
-                    isNew: false,
-                    date: '2026-12-03',
-                    startTime: '10:00',
-                    menuId: 'm1',
-                    addonIds: ['a2'],
-                    benefitType: 'none',
-                    treatmentMinutes: 75,
-                    prepMinutes: 30,
-                    totalPrice: 12800,
-                    status: 'confirmed'
-                },
-                {
-                    id: 'b2',
-                    customerId: 'c2',
-                    customerName: '中村 彩乃',
-                    customerPhone: '080-7788-9900',
-                    customerEmail: 'ayano.n@example.com',
-                    isNew: false,
-                    date: '2026-12-03',
-                    startTime: '13:30',
-                    menuId: 'm3',
-                    addonIds: ['a1'],
-                    benefitType: 'none',
-                    treatmentMinutes: 45,
-                    prepMinutes: 30,
-                    totalPrice: 9800,
-                    status: 'confirmed'
-                }
-            ],
-
-            selectedOwnerCategory: '撮影',
-            selectedOwnerEventMode: 'range',
-            pendingEmailData: null,
-
-            security: {
-                ownerPin: '0807',
-                isUnlocked: false,
-                failedAttempts: 0,
-                lockoutUntil: 0,
-                lastActivityAt: Date.now()
-            },
-
-            reviews: [
-                {
-                    id: 'rev_50s_radio_led',
-                    ageGroup: '50代',
-                    rating: 5,
-                    comment: 'ラジオ波×LEDの施術後はフェイスラインがスッキリして、デコルテまで丁寧にケアしていただけるので肩まで軽くなりました。これからも続けて通って、年齢を重ねても若々しい肌と気分を保ちたいと思えるサロンです！',
-                    createdAt: '2026-12-01'
-                },
-                {
-                    id: 'rev_1',
-                    ageGroup: '30代',
-                    rating: 5,
-                    comment: 'プライベート空間でとても落ち着いて過ごせました。施術後はフェイスラインがすっきりして、翌朝のお化粧のりも全然違いました！',
-                    createdAt: '2026-11-28'
-                },
-                {
-                    id: 'rev_2',
-                    ageGroup: '40代',
-                    rating: 5,
-                    comment: '肩やデコルテまで丁寧にほぐしていただけて、終わる頃には頭までスッキリ軽くなりました。美容液パックで肌もしっとりです。',
-                    createdAt: '2026-11-20'
-                },
-                {
-                    id: 'rev_3',
-                    ageGroup: '30代',
-                    rating: 5,
-                    comment: 'カウンセリングが丁寧で、今の肌状態に合ったケアを提案してもらえました。次回もぜひお願いしたいです。',
-                    createdAt: '2026-11-10'
-                }
-            ],
-            informations: [
-                {
-                    id: 'info_12月限定_suiko',
-                    tag: '12月限定キャンペーン',
-                    title: '12月限定☆水光肌フェイシャル',
-                    body: '水光肌フェイシャル 30分\n¥7,800→¥5,800（税込）\nうるおいに満ちた、ぷるんと輝く肌へ\n【美肌ケア・キメ整う・潤いアップ】\n美肌ケアのIPL（光）照射で肌のキメを整え、\n仕上げの濃密保湿により、\nぷるんと輝く水光肌へ導きます。\n※通常メニューからご予約ください。\n※ご来店時に、通常価格から2,000円割引いたします。',
-                    published: true,
-                    updatedAt: '2026-12-02'
-                },
-                {
-                    id: 'info_intern',
-                    tag: 'サロン見学・インターン',
-                    title: '学生インターン・サロン見学のご案内',
-                    body: '美容・エステを学ぶ学生様のインターンシップやサロン見学のご相談を受け付けております。ご希望の日程は公式LINEよりお気軽にお問い合わせください。',
-                    published: true,
-                    updatedAt: '2026-11-25'
-                }
-            ],
-            reviewForm: {
-                rating: 5
-            },
-            reviewAccordionOpen: false,
-            openFaqIndex: null
-        };
 
         const FAQ_ITEMS = [
             {
@@ -1481,6 +1364,219 @@ HTML
             }
         ];
 
+        const STORAGE_KEYS = {
+            settings: 'noa_salon_settings_v1',
+            lineTemplate: 'noa_salon_line_template_v1',
+            bookings: 'noa_salon_bookings_v1',
+            customers: 'noa_salon_customers_v1',
+            dayOverrides: 'noa_salon_day_overrides_v1',
+            ownerEvents: 'noa_salon_owner_events_v1',
+            pin: 'noa_salon_pin_v1',
+            menus: 'noa_salon_menus_v1',
+            addons: 'noa_salon_addons_v1',
+            reviews: 'noa_salon_reviews_v1',
+            informations: 'noa_salon_informations_v1'
+        };
+
+        let state = {
+            appMode: 'customer',
+            ownerTab: 'calendar',
+            calendarView: 'month',
+            customerBirthdayFilterOnly: false,
+            currentDate: new Date(2026, 11, 1),
+            selectedDateStr: '2026-12-02',
+
+            ownerForm: {
+                type: 'new',
+                menuId: 'm1',
+                useCustomMenu: false,
+                customMenuName: '',
+                customDuration: 60,
+                customPrice: 5000,
+                addonIds: [],
+                benefitType: 'none',
+                selectedTime: ''
+            },
+            custForm: {
+                type: 'new',
+                menuId: 'm1',
+                addonIds: [],
+                selectedTime: ''
+            },
+
+            settings: {
+                lunchEnabled: false,
+                lunchStart: '12:00',
+                lunchEnd: '13:00',
+                openHour: 10,
+                closeHour: 16,
+                lastStartMinutes: 14 * 60
+            },
+
+            lineTemplate: {
+                address: '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）',
+                mapUrl: 'https://share.google/qblAC8ZQUhbUkIKtB',
+                notice: '※キャンセル・変更は前日18時までに公式LINEからメッセージください。',
+                footer: 'Private Salon noa'
+            },
+
+            dayOverrides: {
+                '2026-12-10': 'closed'
+            },
+
+            ownerEvents: [
+                {
+                    id: 'oe1',
+                    date: '2026-12-05',
+                    category: '撮影',
+                    allDay: true,
+                    start: '10:00',
+                    end: '16:00',
+                    memo: 'サロン宣材写真・モデル撮影'
+                }
+            ],
+
+            customers: [
+                {
+                    id: 'c1',
+                    lastName: '高橋',
+                    firstName: '美穂',
+                    lastKana: 'タカハシ',
+                    firstKana: 'ミホ',
+                    name: '高橋 美穂',
+                    kana: 'タカハシ ミホ',
+                    birthday: '1988-12-14',
+                    phone: '090-3344-5566',
+                    email: 'miho.takahashi@example.com',
+                    firstVisit: '2026-09-12',
+                    visitCount: 4,
+                    concerns: 'フェイスラインのたるみ、目元の乾燥小じわ',
+                    equipment: 'ラジオ波×LED（出力Lv.3）、デコルテ集中ケア',
+                    afterSkin: '頬の位置が高くなり、翌朝までしっとり感が持続',
+                    nextMenu: '若見えハリ艶肌フェイシャル＋肩先から手先リンパ',
+                    nextDate: '2026-12-18',
+                    notes: '肩こりが強いため、デコルテ〜肩先のリンパ流しを喜ばれます。',
+                    beforeAfterRecords: []
+                },
+                {
+                    id: 'c2',
+                    lastName: '中村',
+                    firstName: '彩乃',
+                    lastKana: 'ナカムラ',
+                    firstKana: 'アヤノ',
+                    name: '中村 彩乃',
+                    kana: 'ナカムラ アヤノ',
+                    birthday: '1992-05-21',
+                    phone: '080-7788-9900',
+                    email: 'ayano.n@example.com',
+                    firstVisit: '2026-11-04',
+                    visitCount: 2,
+                    concerns: 'くすみ、毛穴の開き、冷え性',
+                    equipment: 'ステラボーテ光フェイシャル、ホットストーン',
+                    afterSkin: '透明感がアップし、お顔全体がポカポカに',
+                    nextMenu: 'リフトUP×うる艶肌フェイシャル',
+                    nextDate: '2026-12-15',
+                    notes: '数秘＆カラー®️にもご興味あり。静かにリラックスしたい派。',
+                    beforeAfterRecords: []
+                }
+            ],
+
+            bookings: [
+                {
+                    id: 'b1',
+                    customerId: 'c1',
+                    customerName: '高橋 美穂',
+                    customerPhone: '090-3344-5566',
+                    customerEmail: 'miho.takahashi@example.com',
+                    isNew: false,
+                    date: '2026-12-02',
+                    startTime: '10:00',
+                    menuId: 'm1',
+                    addonIds: ['a2'],
+                    benefitType: 'none',
+                    treatmentMinutes: 75,
+                    prepMinutes: 30,
+                    totalPrice: 12800,
+                    status: 'confirmed'
+                },
+                {
+                    id: 'b2',
+                    customerId: 'c2',
+                    customerName: '中村 彩乃',
+                    customerPhone: '080-7788-9900',
+                    customerEmail: 'ayano.n@example.com',
+                    isNew: false,
+                    date: '2026-12-02',
+                    startTime: '13:30',
+                    menuId: 'm3',
+                    addonIds: ['a1'],
+                    benefitType: 'none',
+                    treatmentMinutes: 45,
+                    prepMinutes: 30,
+                    totalPrice: 9800,
+                    status: 'confirmed'
+                }
+            ],
+
+            selectedOwnerCategory: '撮影',
+            selectedOwnerEventMode: 'range',
+            pendingEmailData: null,
+
+            security: {
+                ownerPin: '0807',
+                isUnlocked: false,
+                failedAttempts: 0,
+                lockoutUntil: 0,
+                lastActivityAt: Date.now()
+            },
+
+            reviews: [
+                {
+                    id: 'rev_50s_radio_led',
+                    ageGroup: '50代',
+                    rating: 5,
+                    comment: 'ラジオ波×LEDの施術後はフェイスラインがスッキリして、デコルテまで丁寧にケアしていただけるので肩まで軽くなりました。これからも続けて通って、年齢を重ねても若々しい肌と気分を保ちたいと思えるサロンです！',
+                    createdAt: '2026-12-01'
+                },
+                {
+                    id: 'rev_1',
+                    ageGroup: '30代',
+                    rating: 5,
+                    comment: 'プライベート空間でとても落ち着いて過ごせました。施術後はフェイスラインがすっきりして、翌朝のお化粧のりも全然違いました！',
+                    createdAt: '2026-11-28'
+                },
+                {
+                    id: 'rev_2',
+                    ageGroup: '40代',
+                    rating: 5,
+                    comment: '肩やデコルテまで丁寧にほぐしていただけて、終わる頃には頭までスッキリ軽くなりました。美容液パックで肌もしっとりです。',
+                    createdAt: '2026-11-20'
+                },
+                {
+                    id: 'rev_3',
+                    ageGroup: '30代',
+                    rating: 5,
+                    comment: 'カウンセリングが丁寧で、今の肌状態に合ったケアを提案してもらえました。次回もぜひお願いしたいです。',
+                    createdAt: '2026-11-10'
+                }
+            ],
+            informations: [
+                {
+                    id: 'info_12月限定_suiko',
+                    tag: '12月限定',
+                    title: '12月限定☆水光肌フェイシャル',
+                    body: '水光肌フェイシャル 30分\n¥7,800→¥5,800（税込）\nうるおいに満ちた、ぷるんと輝く肌へ\n\n【美肌ケア・キメ整う・潤いアップ】\n美肌ケアのIPL（光）照射で肌のキメを整え、\n仕上げの濃密保湿により、\nぷるんと輝く水光肌へ導きます。\n\n※通常メニューからご予約ください。\n※ご来店時に、通常価格から2,000円割引いたします。',
+                    published: true,
+                    updatedAt: '2026-12-04'
+                }
+            ],
+            reviewForm: {
+                rating: 5
+            },
+            reviewAccordionOpen: false,
+            openFaqIndex: null
+        };
+
         let pinBuffer = '';
         const AUTO_LOCK_MS = 5 * 60 * 1000;
 
@@ -1490,6 +1586,7 @@ HTML
         function persistAllData() {
             try {
                 localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+                localStorage.setItem(STORAGE_KEYS.lineTemplate, JSON.stringify(state.lineTemplate));
                 localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(state.bookings));
                 localStorage.setItem(STORAGE_KEYS.customers, JSON.stringify(state.customers));
                 localStorage.setItem(STORAGE_KEYS.dayOverrides, JSON.stringify(state.dayOverrides));
@@ -1525,6 +1622,11 @@ HTML
                 const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
                 if (rawSettings) {
                     state.settings = { ...state.settings, ...JSON.parse(rawSettings) };
+                }
+
+                const rawLineTemplate = localStorage.getItem(STORAGE_KEYS.lineTemplate);
+                if (rawLineTemplate) {
+                    state.lineTemplate = { ...state.lineTemplate, ...JSON.parse(rawLineTemplate) };
                 }
 
                 const rawBookings = localStorage.getItem(STORAGE_KEYS.bookings);
@@ -1578,15 +1680,17 @@ HTML
             document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
             document.getElementById('setting-lunch-start').value = state.settings.lunchStart || '12:00';
             document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
+            syncHoursAndLineInputs();
             document.getElementById('current-pin-display').textContent = state.security.ownerPin;
             renderCustomMenuManager();
             renderCustomAddonManager();
             renderOwnerInformationManager();
+            renderOwnerReviewManager();
             renderCustomerInformationSection();
         }
 
         /* ==========================================================================
-           日本の祝日自動判定 & 前日18:00締め切り判定
+           日本の祝日自動判定
            ========================================================================== */
         function getJapaneseHolidayName(dateObj) {
             const y = dateObj.getFullYear();
@@ -1660,63 +1764,6 @@ HTML
             return target >= limitDate;
         }
 
-        /**
-         * 予約受付ルール（前日18:00締め切り）判定
-         * - 翌日の予約受付は、前日の18:00を締め切りとする
-         * - 現在時刻が18:00を過ぎている場合、翌日（および当日・過去日）の予約は受け付けない
-         */
-        function getCustomerBookingDeadlineStatus(dateStr, nowDate = new Date()) {
-            const target = parseDateStr(dateStr);
-            const cutoff = new Date(
-                target.getFullYear(),
-                target.getMonth(),
-                target.getDate() - 1,
-                SALON_INFO.prevDayCutoffHour,
-                0,
-                0,
-                0
-            );
-
-            if (nowDate >= cutoff) {
-                const todayStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
-                const tomorrowStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + 1);
-                const targetStart = new Date(target.getFullYear(), target.getMonth(), target.getDate());
-
-                if (targetStart.getTime() === tomorrowStart.getTime()) {
-                    return {
-                        closed: true,
-                        message: '翌日のWEB予約受付は前日18:00をもって締め切りました。翌々日以降のお日にちをお選びください。'
-                    };
-                }
-                if (targetStart.getTime() <= todayStart.getTime()) {
-                    return {
-                        closed: true,
-                        message: '当日および過去日のWEB予約は受け付けておりません。'
-                    };
-                }
-                return {
-                    closed: true,
-                    message: '予約受付は前日18:00をもって締め切りました。'
-                };
-            }
-
-            return { closed: false, message: '' };
-        }
-
-        function getInitialCustomerBookableDate(nowDate = new Date()) {
-            const offsetDays = nowDate.getHours() >= SALON_INFO.prevDayCutoffHour ? 2 : 1;
-            const candidate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + offsetDays);
-            for (let i = 0; i < 40; i++) {
-                const dStr = formatDateStr(candidate);
-                const deadline = getCustomerBookingDeadlineStatus(dStr, nowDate);
-                if (!deadline.closed && getDayStatus(dStr).bookable) {
-                    return dStr;
-                }
-                candidate.setDate(candidate.getDate() + 1);
-            }
-            return formatDateStr(new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + offsetDays));
-        }
-
         function getDayStatus(dateStr) {
             const dateObj = parseDateStr(dateStr);
             const dow = dateObj.getDay();
@@ -1778,6 +1825,112 @@ HTML
                 ownerEvents,
                 bookings: dayBookings
             };
+        }
+
+        function getActiveOpenMinutes() {
+            if (typeof state.settings.openMinutes === 'number' && !Number.isNaN(state.settings.openMinutes)) {
+                return state.settings.openMinutes;
+            }
+            return (Number(state.settings.openHour) || SALON_INFO.openHour) * 60;
+        }
+
+        function getActiveCloseMinutes() {
+            if (typeof state.settings.closeMinutes === 'number' && !Number.isNaN(state.settings.closeMinutes)) {
+                return state.settings.closeMinutes;
+            }
+            return (Number(state.settings.closeHour) || SALON_INFO.closeHour) * 60;
+        }
+
+        function getActiveLastStartMinutes() {
+            if (typeof state.settings.lastStartMinutes === 'number' && !Number.isNaN(state.settings.lastStartMinutes)) {
+                return state.settings.lastStartMinutes;
+            }
+            return SALON_INFO.lastStartMinutes;
+        }
+
+        function syncHoursAndLineInputs() {
+            const openEl = document.getElementById('setting-open-time');
+            const closeEl = document.getElementById('setting-close-time');
+            const lastStartEl = document.getElementById('setting-last-start-time');
+
+            if (openEl) openEl.value = minutesToTime(getActiveOpenMinutes());
+            if (closeEl) closeEl.value = minutesToTime(getActiveCloseMinutes());
+            if (lastStartEl) lastStartEl.value = minutesToTime(getActiveLastStartMinutes());
+
+            const addrEl = document.getElementById('line-template-address');
+            const mapEl = document.getElementById('line-template-map-url');
+            const noticeEl = document.getElementById('line-template-notice');
+            const footerEl = document.getElementById('line-template-footer');
+
+            if (addrEl) addrEl.value = state.lineTemplate?.address || '';
+            if (mapEl) mapEl.value = state.lineTemplate?.mapUrl || '';
+            if (noticeEl) noticeEl.value = state.lineTemplate?.notice || '';
+            if (footerEl) footerEl.value = state.lineTemplate?.footer || '';
+        }
+
+        function saveBusinessHoursSettings() {
+            const openVal = document.getElementById('setting-open-time')?.value || '';
+            const closeVal = document.getElementById('setting-close-time')?.value || '';
+            const lastStartVal = document.getElementById('setting-last-start-time')?.value || '';
+
+            if (!openVal || !closeVal || !lastStartVal) {
+                showToast('営業開始・営業終了・最終スタートを入力してください', 'error');
+                return;
+            }
+
+            const openMins = timeToMinutes(openVal);
+            const closeMins = timeToMinutes(closeVal);
+            const lastStartMins = timeToMinutes(lastStartVal);
+
+            if (closeMins <= openMins) {
+                showToast('営業終了時刻は営業開始時刻より後に設定してください', 'error');
+                return;
+            }
+            if (lastStartMins < openMins || lastStartMins >= closeMins) {
+                showToast('最終スタート時刻は営業時間内に設定してください', 'error');
+                return;
+            }
+
+            state.settings.openMinutes = openMins;
+            state.settings.closeMinutes = closeMins;
+            state.settings.lastStartMinutes = lastStartMins;
+            state.settings.openHour = openMins / 60;
+            state.settings.closeHour = closeMins / 60;
+
+            persistAllData();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            renderCalendar();
+            showToast(`営業時間を ${openVal}〜${closeVal}（最終スタート ${lastStartVal}）に更新しました`);
+        }
+
+        function saveLineTemplateSettings() {
+            const address = (document.getElementById('line-template-address')?.value || '').trim();
+            const mapUrl = (document.getElementById('line-template-map-url')?.value || '').trim();
+            const notice = (document.getElementById('line-template-notice')?.value || '').trim();
+            const footer = (document.getElementById('line-template-footer')?.value || '').trim() || 'Private Salon noa';
+
+            state.lineTemplate = {
+                address,
+                mapUrl,
+                notice,
+                footer
+            };
+
+            persistAllData();
+            showToast('公式LINE案内文の内容を保存しました');
+        }
+
+        function resetLineTemplateSettings() {
+            state.lineTemplate = {
+                address: '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）',
+                mapUrl: 'https://share.google/qblAC8ZQUhbUkIKtB',
+                notice: '※キャンセル・変更は前日18時までに公式LINEからメッセージください。',
+                footer: 'Private Salon noa'
+            };
+            persistAllData();
+            syncHoursAndLineInputs();
+            showToast('公式LINE案内文を初期文面に戻しました');
         }
 
         /* ==========================================================================
@@ -1850,7 +2003,7 @@ HTML
                 return [];
             }
 
-            const closeMins = SALON_INFO.closeHour * 60;
+            const closeMins = getActiveCloseMinutes();
             const prepMins = SALON_INFO.prepMinutes;
             const blockedIntervals = [];
 
@@ -1878,11 +2031,11 @@ HTML
                 const bEndWithPrep = bStart + b.treatmentMinutes + (b.prepMinutes ?? prepMins);
                 blockedIntervals.push([bStart, bEndWithPrep]);
             });
-
-            const openMins = SALON_INFO.openHour * 60;
+            const openMins = getActiveOpenMinutes();
+            const lastStartMins = Math.min(getActiveLastStartMinutes(), closeMins - requiredTreatmentMins - prepMins);
             const availableSlots = [];
 
-            for (let start = openMins; start <= SALON_INFO.lastStartMinutes; start += SALON_INFO.slotStepMinutes) {
+            for (let start = openMins; start <= lastStartMins; start += SALON_INFO.slotStepMinutes) {
                 const treatmentEnd = start + requiredTreatmentMins;
                 const blockEnd = treatmentEnd + prepMins;
                 if (blockEnd > closeMins) continue;
@@ -1907,17 +2060,9 @@ HTML
             }
             loadPersistedSettings();
 
-            const now = new Date();
-            const initialOwnerDate = formatDateStr(now);
-            const initialCustDate = getInitialCustomerBookableDate(now);
-            state.selectedDateStr = initialOwnerDate;
-            state.currentDate = new Date(now.getFullYear(), now.getMonth(), 1);
-
-            document.getElementById('book-date').value = initialOwnerDate;
-            const custDateEl = document.getElementById('cust-book-date');
-            custDateEl.value = initialCustDate;
-            custDateEl.min = initialCustDate;
-            document.getElementById('sales-month-picker').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('book-date').value = state.selectedDateStr;
+            document.getElementById('cust-book-date').value = state.selectedDateStr;
+            document.getElementById('sales-month-picker').value = '2026-12';
 
             renderMenuSelectors();
             renderCustomerInformationSection();
@@ -1925,7 +2070,177 @@ HTML
             updateAvailableTimeSlots('owner');
             updateAvailableTimeSlots('customer');
             renderReviewSection();
-            JavaScript
+            renderOwnerReviewManager();
+            setupSecurityListeners();
+        };
+
+        /* ==========================================================================
+           口コミ投稿・表示（最新1件＋アコーディオン）＆ よくあるご質問
+           ========================================================================== */
+        function setReviewRating(starNum) {
+            state.reviewForm.rating = Number(starNum) || 5;
+            updateReviewStarUI();
+        }
+
+        function updateReviewStarUI() {
+            const current = Number(state.reviewForm.rating) || 5;
+            document.querySelectorAll('#review-star-selector .review-star-btn').forEach(btn => {
+                const s = Number(btn.getAttribute('data-star'));
+                if (s <= current) {
+                    btn.classList.remove('text-stone-300');
+                    btn.classList.add('text-noa-gold');
+                } else {
+                    btn.classList.remove('text-noa-gold');
+                    btn.classList.add('text-stone-300');
+                }
+            });
+        }
+
+        function renderStarsText(rating) {
+            const n = Math.max(1, Math.min(5, Number(rating) || 5));
+            return '★'.repeat(n) + '☆'.repeat(5 - n);
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function submitReview() {
+            const ageSelect = document.getElementById('review-age-group');
+            const commentInput = document.getElementById('review-comment');
+            const ageGroup = ageSelect ? ageSelect.value.trim() : '';
+            const comment = commentInput ? commentInput.value.trim() : '';
+            const rating = Number(state.reviewForm.rating) || 5;
+
+            if (!ageGroup) {
+                showToast('年代を選択してください', 'error');
+                return;
+            }
+            if (!comment) {
+                showToast('口コミ内容を入力してください', 'error');
+                return;
+            }
+
+            state.reviews.unshift({
+                id: 'rev_' + Date.now(),
+                ageGroup,
+                rating,
+                comment,
+                createdAt: formatDateStr(new Date())
+            });
+
+            if (commentInput) commentInput.value = '';
+            setReviewRating(5);
+            persistAllData();
+            renderReviewSection();
+            renderOwnerReviewManager();
+            showToast('口コミを投稿ありがとうございました');
+        }
+
+        function renderReviewSection() {
+            const totalEl = document.getElementById('review-total-count');
+            const featuredEl = document.getElementById('review-featured-card');
+            const accWrapper = document.getElementById('review-accordion-wrapper');
+            const accPanel = document.getElementById('review-accordion-panel');
+            const accLabel = document.getElementById('review-accordion-label');
+            const accIcon = document.getElementById('review-accordion-icon');
+
+            updateReviewStarUI();
+            if (!featuredEl) return;
+
+            const list = Array.isArray(state.reviews) ? state.reviews : [];
+            if (totalEl) totalEl.textContent = `${list.length}件`;
+
+            if (list.length === 0) {
+                featuredEl.innerHTML = `<div class="p-4 rounded-2xl bg-noa-ivory/60 border border-noa-border/70 text-xs text-noa-muted text-center">まだ口コミはありません。</div>`;
+                if (accWrapper) accWrapper.classList.add('hidden');
+            } else {
+                const renderSingleCard = (rev) => {
+                    const stars = renderStarsText(rev.rating);
+                    const bodyHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-1.5 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || '')}</span>
+                                    <span class="text-noa-gold text-xs tracking-wider">${stars}</span>
+                                </div>
+                                <span class="text-[10px] text-noa-muted">${escapeHtmlText(rev.createdAt || '')}</span>
+                            </div>
+                            <p class="text-xs text-noa-text/90 leading-relaxed">${bodyHtml}</p>
+                        </div>
+                    `;
+                };
+
+                featuredEl.innerHTML = renderSingleCard(list[0]);
+
+                const rest = list.slice(1);
+                if (rest.length === 0) {
+                    if (accWrapper) accWrapper.classList.add('hidden');
+                } else if (accWrapper && accPanel) {
+                    accWrapper.classList.remove('hidden');
+                    accPanel.innerHTML = rest.map(renderSingleCard).join('');
+                    accPanel.classList.toggle('hidden', !state.reviewAccordionOpen);
+                    if (accLabel) {
+                        accLabel.textContent = state.reviewAccordionOpen ? '口コミを閉じる' : `続きの口コミを見る（他${rest.length}件）`;
+                    }
+                    if (accIcon) {
+                        accIcon.style.transform = state.reviewAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+                    }
+                }
+            }
+
+            renderFaqAccordion();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleReviewAccordion() {
+            state.reviewAccordionOpen = !state.reviewAccordionOpen;
+            renderReviewSection();
+        }
+
+        function renderFaqAccordion() {
+            const container = document.getElementById('faq-accordion-list');
+            if (!container) return;
+
+            container.innerHTML = FAQ_ITEMS.map((item, idx) => {
+                const isOpen = state.openFaqIndex === idx;
+                const paragraphsHtml = item.paragraphs
+                    .map(p => `<p class="text-xs text-noa-text/90 leading-relaxed">${escapeHtmlText(p)}</p>`)
+                    .join('');
+                return `
+                    <div class="py-3">
+                        <button type="button" onclick="toggleFaqItem(${idx})" class="w-full flex items-center justify-between gap-3 text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="font-serif text-xs font-semibold text-noa-goldDark shrink-0">Q${item.num}</span>
+                                <span class="text-xs font-semibold text-noa-text leading-snug">${escapeHtmlText(item.question)}</span>
+                            </div>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-noa-muted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+                        </button>
+                        <div class="${isOpen ? 'mt-2.5 pl-6 space-y-1.5' : 'hidden'}">
+                            ${paragraphsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleFaqItem(idx) {
+            state.openFaqIndex = state.openFaqIndex === idx ? null : idx;
+            renderFaqAccordion();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function scrollToCustomerBookingForm() {
+            const el = document.getElementById('customer-booking-form-card');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         /* ==========================================================================
            オーナー用 口コミ管理（編集・削除）
            ========================================================================== */
@@ -2016,265 +2331,6 @@ HTML
             renderOwnerReviewManager();
             renderReviewSection();
             showToast('口コミを削除しました');
-        }
-            renderFaqAccordion();
-            renderCalendar();
-            renderSelectedDayPanel();
-            renderCustomerList();
-            renderSalesDashboard();
-
-            applyAppModeUI();
-            setupSecurityListeners();
-        };
-
-        /* ==========================================================================
-           口コミ投稿＆一覧（最新1件表示＋続きはアコーディオン）
-           ========================================================================== */
-        function setReviewRating(rating) {
-            state.reviewForm.rating = Math.max(1, Math.min(5, Number(rating) || 5));
-            const buttons = document.querySelectorAll('#review-star-selector .review-star-btn');
-            buttons.forEach(btn => {
-                const starVal = Number(btn.getAttribute('data-star'));
-                if (starVal <= state.reviewForm.rating) {
-                    btn.classList.remove('text-stone-300');
-                    btn.classList.add('text-noa-gold');
-                } else {
-                    btn.classList.remove('text-noa-gold');
-                    btn.classList.add('text-stone-300');
-                }
-            });
-        }
-
-        function escapeHtmlText(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function renderReviewSection() {
-            const countEl = document.getElementById('review-total-count');
-            const featuredEl = document.getElementById('review-featured-card');
-            const wrapperEl = document.getElementById('review-accordion-wrapper');
-            const labelEl = document.getElementById('review-accordion-label');
-            const iconEl = document.getElementById('review-accordion-icon');
-            const panelEl = document.getElementById('review-accordion-panel');
-
-            if (!featuredEl) return;
-
-            const reviews = Array.isArray(state.reviews) ? state.reviews : [];
-            if (countEl) countEl.textContent = `${reviews.length}件`;
-
-            if (reviews.length === 0) {
-                featuredEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 text-xs text-noa-muted text-center">まだ口コミはありません。</div>`;
-                if (wrapperEl) wrapperEl.classList.add('hidden');
-                return;
-            }
-
-            const renderReviewCard = (rev) => {
-                const stars = '★'.repeat(Math.max(1, Math.min(5, Number(rev.rating) || 5))) +
-                              '☆'.repeat(Math.max(0, 5 - Math.max(1, Math.min(5, Number(rev.rating) || 5))));
-                const commentHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
-                return `
-                    <div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-1.5">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || 'お客様')}</span>
-                            <span class="text-noa-gold tracking-wider">${stars}</span>
-                        </div>
-                        <p class="text-xs text-noa-text/90 leading-relaxed">${commentHtml}</p>
-                        <div class="text-[10px] text-noa-muted text-right">${escapeHtmlText(rev.createdAt || '')}</div>
-                    </div>
-                `;
-            };
-
-            featuredEl.innerHTML = renderReviewCard(reviews[0]);
-
-            const restReviews = reviews.slice(1);
-            if (!wrapperEl || !panelEl) return;
-
-            if (restReviews.length === 0) {
-                wrapperEl.classList.add('hidden');
-                panelEl.classList.add('hidden');
-                panelEl.innerHTML = '';
-                return;
-            }
-
-            wrapperEl.classList.remove('hidden');
-            panelEl.innerHTML = restReviews.map(renderReviewCard).join('');
-
-            if (state.reviewAccordionOpen) {
-                panelEl.classList.remove('hidden');
-                if (labelEl) labelEl.textContent = '口コミを閉じる';
-                if (iconEl) iconEl.classList.add('rotate-180');
-            } else {
-                panelEl.classList.add('hidden');
-                if (labelEl) labelEl.textContent = `続きの口コミを見る（他${restReviews.length}件）`;
-                if (iconEl) iconEl.classList.remove('rotate-180');
-            }
-
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function setKarteValue(id, value) {
-            const el = document.getElementById(id);
-            if (el) el.value = value ?? '';
-        }
-
-        function setKarteText(id, text) {
-            const el = document.getElementById(id);
-            if (el) el.textContent = text ?? '';
-        }
-
-        function openNewCustomerModal() {
-            setKarteValue('karte-id', '');
-            setKarteText('karte-title', '新規お客様カルテ作成');
-            setKarteValue('karte-last-name', '');
-            setKarteValue('karte-first-name', '');
-            setKarteValue('karte-last-kana', '');
-            setKarteValue('karte-first-kana', '');
-            setKarteValue('karte-first-visit', formatDateStr(new Date()));
-            setKarteValue('karte-phone', '');
-            setKarteValue('karte-visit-count', 1);
-            setKarteValue('karte-email', '');
-            resetBeforeAfterForm();
-            renderBeforeAfterRecordsList([]);
-            const historyEl = document.getElementById('karte-booking-history');
-            if (historyEl) historyEl.innerHTML = '<p class="text-[11px] text-noa-muted">履歴はまだありません</p>';
-            const deleteBtn = document.getElementById('karte-delete-btn');
-            if (deleteBtn) deleteBtn.classList.add('hidden');
-            const modal = document.getElementById('modal-customer-karte');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function openCustomerKarte(customerId) {
-            const c = state.customers.find(x => x.id === customerId);
-            if (!c) return;
-
-            const nameParts = splitNameParts(c.name);
-            const kanaParts = splitNameParts(c.kana);
-            if (!Array.isArray(c.beforeAfterRecords)) {
-                c.beforeAfterRecords = [];
-            }
-
-            setKarteValue('karte-id', c.id);
-            setKarteText('karte-title', `${c.name} 様 カルテ`);
-            setKarteValue('karte-last-name', c.lastName || nameParts.firstPart);
-            setKarteValue('karte-first-name', c.firstName || nameParts.secondPart);
-            setKarteValue('karte-last-kana', c.lastKana || kanaParts.firstPart);
-            setKarteValue('karte-first-kana', c.firstKana || kanaParts.secondPart);
-            setKarteValue('karte-first-visit', c.firstVisit || '');
-            setKarteValue('karte-phone', c.phone || '');
-            setKarteValue('karte-visit-count', c.visitCount || 0);
-            setKarteValue('karte-email', c.email || '');
-
-            const deleteBtn = document.getElementById('karte-delete-btn');
-            if (deleteBtn) deleteBtn.classList.remove('hidden');
-            resetBeforeAfterForm();
-            renderBeforeAfterRecordsList(c.beforeAfterRecords);
-
-            const history = state.bookings.filter(b => b.customerId === c.id && b.status !== 'cancelled');
-            const historyEl = document.getElementById('karte-booking-history');
-            if (historyEl) {
-                if (history.length === 0) {
-                    historyEl.innerHTML = '<p class="text-[11px] text-noa-muted">予約・施術履歴はありません</p>';
-                } else {
-                    historyEl.innerHTML = history.map(b => {
-                        const menuName = getBookingMenuName(b);
-                        return `<div class="p-2 rounded-xl bg-noa-ivory text-[11px] flex justify-between">
-                            <span>${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)} / ${escapeHtmlText(menuName)}</span>
-                            <span class="font-semibold">¥${Number(b.totalPrice || 0).toLocaleString()}</span>
-                        </div>`;
-                    }).join('');
-                }
-            }
-
-            const modal = document.getElementById('modal-customer-karte');
-            if (modal) modal.classList.remove('hidden');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function toggleReviewAccordion() {
-            state.reviewAccordionOpen = !state.reviewAccordionOpen;
-            renderReviewSection();
-        }
-
-        function renderFaqAccordion() {
-            const container = document.getElementById('faq-accordion-list');
-            if (!container) return;
-
-            container.innerHTML = FAQ_ITEMS.map((item, idx) => {
-                const isOpen = state.openFaqIndex === idx;
-                const bodyHtml = item.paragraphs
-                    .map(p => `<p class="text-xs text-noa-muted leading-relaxed">${escapeHtmlText(p)}</p>`)
-                    .join('');
-
-                return `
-                    <div class="py-2.5">
-                        <button type="button" onclick="toggleFaqItem(${idx})" aria-expanded="${isOpen}" class="w-full text-left flex items-center justify-between gap-2.5 py-1 text-xs font-semibold text-noa-text hover:text-noa-goldDark transition-colors">
-                            <span class="flex items-start gap-2 leading-snug">
-                                <span class="font-serif text-noa-goldDark shrink-0">${escapeHtmlText(item.num)}｜</span>
-                                <span>${escapeHtmlText(item.question)}</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-noa-goldDark shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
-                        </button>
-                        <div class="${isOpen ? 'block' : 'hidden'} pt-2 pl-7 pr-1 space-y-2 fade-in">
-                            ${bodyHtml}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function toggleFaqItem(idx) {
-            state.openFaqIndex = state.openFaqIndex === idx ? null : idx;
-            renderFaqAccordion();
-        }
-
-        function scrollToCustomerBookingForm() {
-            const target = document.getElementById('customer-booking-form-card');
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        function submitReview() {
-            const ageSelect = document.getElementById('review-age-group');
-            const commentTextarea = document.getElementById('review-comment');
-
-            const ageGroup = ageSelect ? ageSelect.value.trim() : '';
-            const comment = commentTextarea ? commentTextarea.value.trim() : '';
-            const rating = state.reviewForm.rating || 5;
-
-            if (!ageGroup) {
-                showToast('年代を選択してください', 'error');
-                return;
-            }
-            if (!comment) {
-                showToast('口コミ内容を入力してください', 'error');
-                return;
-            }
-
-            const newReview = {
-                id: 'rev_' + Date.now(),
-                ageGroup,
-                rating,
-                comment,
-                createdAt: formatDateStr(new Date())
-            };
-
-            state.reviews.unshift(newReview);
-            persistAllData();
-
-            if (ageSelect) ageSelect.value = '30代';
-            if (commentTextarea) commentTextarea.value = '';
-            setReviewRating(5);
-
-            renderReviewSection();
-            showToast('口コミを投稿ありがとうございました');
         }
 
         /* ==========================================================================
@@ -3264,23 +3320,12 @@ HTML
                 return;
             }
 
-            if (mode === 'customer') {
-                const deadlineStatus = getCustomerBookingDeadlineStatus(dateStr);
-                if (deadlineStatus.closed) {
-                    alertEl.classList.remove('hidden');
-                    alertEl.textContent = deadlineStatus.message;
-                    slotsContainer.innerHTML = '';
-                    formState.selectedTime = '';
-                    return;
-                }
-
-                if (isCustomerBeforeBookingOpen(dateStr)) {
-                    alertEl.classList.remove('hidden');
-                    alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前です。';
-                    slotsContainer.innerHTML = '';
-                    formState.selectedTime = '';
-                    return;
-                }
+            if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
+                alertEl.classList.remove('hidden');
+                alertEl.textContent = '申し訳ございません。このお日にちはご予約開始前です。';
+                slotsContainer.innerHTML = '';
+                formState.selectedTime = '';
+                return;
             }
 
             const dayInfo = getDayStatus(dateStr);
@@ -3350,18 +3395,9 @@ HTML
                 return;
             }
 
-            if (mode === 'customer') {
-                const deadlineStatus = getCustomerBookingDeadlineStatus(dateStr);
-                if (deadlineStatus.closed) {
-                    showToast(deadlineStatus.message, 'error');
-                    updateAvailableTimeSlots('customer');
-                    return;
-                }
-
-                if (isCustomerBeforeBookingOpen(dateStr)) {
-                    showToast('このお日にちはご予約開始前のため受付停止中です', 'error');
-                    return;
-                }
+            if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
+                showToast('このお日にちはご予約開始前のため受付停止中です', 'error');
+                return;
             }
 
             const dayInfo = getDayStatus(dateStr);
@@ -3799,43 +3835,57 @@ HTML
                 : (booking.benefitType === 'free_addon' ? '・次回ご予約特典：オプション0円適用\n' : '');
             const menuText = menuName + (addons.length > 0 ? `（オプション：${addons.map(a => a.name).join('・')}）` : '');
             const customerHonor = nameWithHonor(booking.customerName);
-            const salonAddressShort = '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）';
-            const salonMapUrl = SALON_INFO.mapUrl || 'https://share.google/qblAC8ZQUhbUkIKtB';
+            const matchedCustomer = state.customers.find(c =>
+                (booking.customerId && c.id === booking.customerId) ||
+                (c.name && booking.customerName && c.name.trim() === booking.customerName.trim())
+            );
+            const rawPhone = (booking.customerPhone || matchedCustomer?.phone || '').trim();
+            const rawEmail = (booking.customerEmail || matchedCustomer?.email || '').trim();
+            const customerPhoneText = rawPhone || '未入力';
+            const customerEmailText = rawEmail || '未入力';
+            const tpl = state.lineTemplate || {};
+            const salonAddressShort = (tpl.address !== undefined ? tpl.address : '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）').trim();
+            const salonMapUrl = (tpl.mapUrl !== undefined ? tpl.mapUrl : (SALON_INFO.mapUrl || 'https://share.google/qblAC8ZQUhbUkIKtB')).trim();
+            const lineNotice = (tpl.notice !== undefined ? tpl.notice : '※キャンセル・変更は前日18時までに公式LINEからメッセージください。').trim();
+            const lineFooter = (tpl.footer !== undefined ? tpl.footer : 'Private Salon noa').trim() || 'Private Salon noa';
 
             let subject = '';
             let greeting = '';
 
             if (emailType === '予約完了') {
-                subject = `【Private Salon noa】ご予約完了のお知らせ（${booking.date}）`;
+                subject = `【${lineFooter}】ご予約完了のお知らせ（${booking.date}）`;
                 greeting = `ご予約ありがとうございます。以下の内容にて承りました。`;
             } else if (emailType === '予約変更') {
-                subject = `【Private Salon noa】ご予約日時変更のお知らせ（${booking.date}）`;
+                subject = `【${lineFooter}】ご予約日時変更のお知らせ（${booking.date}）`;
                 greeting = `ご予約内容を以下の通り変更いたしました。`;
             } else if (emailType === '来店リマインダー') {
-                subject = `【Private Salon noa】ご来店前のご案内（${booking.date} ${booking.startTime}〜）`;
+                subject = `【${lineFooter}】ご来店前のご案内（${booking.date} ${booking.startTime}〜）`;
                 greeting = `ご予約日が近づいてまいりました。当日のご案内です。`;
             } else {
-                subject = `【Private Salon noa】ご予約キャンセル承りのお知らせ`;
+                subject = `【${lineFooter}】ご予約キャンセル承りのお知らせ`;
                 greeting = `以下のご予約につきまして、キャンセルを承りました。`;
             }
+
+            const addressLine = salonAddressShort ? `■ 所在地：${salonAddressShort}\n` : '';
+            const mapLine = salonMapUrl ? `■ 地図・アクセス：${salonMapUrl}\n` : '';
+            const noticeBlock = lineNotice ? `\n${lineNotice}\n` : '\n';
 
             const body = `${customerHonor}
 
 ${greeting}
 
 ■ お名前：${customerHonor}
+■ 電話番号：${customerPhoneText}
+■ メール：${customerEmailText}
 ■ ご予約日：${booking.date}
 ■ ご予約時間：${booking.startTime} 〜 ${minutesToTime(endMins)}
 ■ メニュー：${menuText}
-${benefitSuffix}■ 所在地：${salonAddressShort}
-■ 地図・アクセス：${salonMapUrl}
-
-※キャンセル・変更は前日18時までに公式LINEからメッセージください。
-
-Private Salon noa`;
+${benefitSuffix}${addressLine}${mapLine}${noticeBlock}
+${lineFooter}`;
 
             state.pendingEmailData = {
-                to: booking.customerEmail,
+                to: rawEmail || booking.customerEmail || '',
+                phone: rawPhone || booking.customerPhone || '',
                 customerName: booking.customerName,
                 type: emailType,
                 subject,
@@ -3884,47 +3934,165 @@ Private Salon noa`;
         }
 
         /* ==========================================================================
-           お客様カルテ・顧客管理
+           お客様カルテ・顧客管理（西暦誕生日・お誕生日月ハイライト対応）
            ========================================================================== */
-        function renderCustomerList() {
-            const keyword = document.getElementById('customer-search').value.trim().toLowerCase();
-            const container = document.getElementById('customer-list-container');
+        function getTargetBirthdayMonthNumber() {
+            const monthPickerVal = document.getElementById('sales-month-picker')?.value || '';
+            if (/^\d{4}-\d{2}$/.test(monthPickerVal)) {
+                return Number(monthPickerVal.split('-')[1]);
+            }
+            return new Date().getMonth() + 1;
+        }
 
-            const filtered = state.customers.filter(c =>
-                c.name.toLowerCase().includes(keyword) ||
-                (c.kana && c.kana.toLowerCase().includes(keyword)) ||
-                c.phone.includes(keyword) ||
-                (c.concerns && c.concerns.toLowerCase().includes(keyword))
-            );
+        function formatBirthdayDisplay(birthdayStr) {
+            const match = String(birthdayStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return '';
+            const year = Number(match[1]);
+            const month = Number(match[2]);
+            const day = Number(match[3]);
+            return `${year}年${month}月${day}日`;
+        }
 
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-xs text-noa-muted bg-white rounded-3xl border border-noa-border">該当するお客様が見つかりません</div>`;
+        function isBirthdayInMonth(birthdayStr, targetMonth) {
+            const match = String(birthdayStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return false;
+            return Number(match[2]) === Number(targetMonth);
+        }
+
+        function toggleBirthdayMonthFilter() {
+            state.customerBirthdayFilterOnly = !state.customerBirthdayFilterOnly;
+            renderCustomerList();
+        }
+
+        function updateBirthdayBannerUI(totalInMonth, targetMonth) {
+            const labelEl = document.getElementById('birthday-month-label');
+            const summaryEl = document.getElementById('birthday-month-summary');
+            const filterBtn = document.getElementById('btn-filter-birthday-month');
+
+            if (labelEl) {
+                labelEl.textContent = `${targetMonth}月がお誕生日月のお客様（${totalInMonth}名）`;
+            }
+            if (summaryEl) {
+                if (totalInMonth === 0) {
+                    summaryEl.textContent = `${targetMonth}月生まれのお客様はまだ登録されていません`;
+                } else {
+                    const names = state.customers
+                        .filter(c => isBirthdayInMonth(c.birthday, targetMonth))
+                        .map(c => `${c.name}様`);
+                    summaryEl.textContent = names.join('、');
+                }
+            }
+            if (filterBtn) {
+                if (state.customerBirthdayFilterOnly) {
+                    filterBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-noa-gold text-white border border-noa-gold text-[11px] font-semibold transition-all active:scale-95';
+                    filterBtn.textContent = '全員を表示中（解除）';
+                } else {
+                    filterBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-white border border-noa-gold/50 text-[11px] font-semibold text-noa-goldDark hover:bg-noa-gold hover:text-white transition-all active:scale-95';
+                    filterBtn.textContent = '誕生月のみ表示';
+                }
+            }
+        }
+
+        function updateKarteBirthdayPreview() {
+            const inputEl = document.getElementById('karte-birthday');
+            const badgeEl = document.getElementById('karte-birthday-badge');
+            const hintEl = document.getElementById('karte-birthday-hint');
+            if (!inputEl || !badgeEl || !hintEl) return;
+
+            const val = (inputEl.value || '').trim();
+            const targetMonth = getTargetBirthdayMonthNumber();
+            const formatted = formatBirthdayDisplay(val);
+
+            if (!formatted) {
+                badgeEl.classList.add('hidden');
+                badgeEl.textContent = '';
+                hintEl.textContent = '例：1988-04-15（西暦で入力するとお誕生日月に目印が表示されます）';
                 return;
             }
 
-            container.innerHTML = filtered.map(c => `
-                <div onclick="openCustomerKarte('${c.id}')" class="bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card space-y-2 cursor-pointer hover:border-noa-gold transition-all">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-9 h-9 rounded-full bg-noa-goldLight text-noa-goldDark font-serif font-semibold flex items-center justify-center text-sm shrink-0">
-                                ${escapeHtmlText(c.name.charAt(0))}
+            hintEl.textContent = `西暦生年月日：${formatted}`;
+            if (isBirthdayInMonth(val, targetMonth)) {
+                badgeEl.classList.remove('hidden');
+                badgeEl.textContent = `🎂 ${targetMonth}月がお誕生日月！`;
+            } else {
+                badgeEl.classList.add('hidden');
+                badgeEl.textContent = '';
+            }
+        }
+
+        function renderCustomerList() {
+            const keyword = (document.getElementById('customer-search')?.value || '').trim().toLowerCase();
+            const container = document.getElementById('customer-list-container');
+            if (!container) return;
+
+            const targetMonth = getTargetBirthdayMonthNumber();
+            const birthdayMonthCustomers = state.customers.filter(c => isBirthdayInMonth(c.birthday, targetMonth));
+            updateBirthdayBannerUI(birthdayMonthCustomers.length, targetMonth);
+
+            const filtered = state.customers.filter(c => {
+                if (state.customerBirthdayFilterOnly && !isBirthdayInMonth(c.birthday, targetMonth)) {
+                    return false;
+                }
+                const birthdayLabel = formatBirthdayDisplay(c.birthday).toLowerCase();
+                return (
+                    c.name.toLowerCase().includes(keyword) ||
+                    (c.kana && c.kana.toLowerCase().includes(keyword)) ||
+                    (c.phone && c.phone.includes(keyword)) ||
+                    (c.birthday && c.birthday.includes(keyword)) ||
+                    birthdayLabel.includes(keyword) ||
+                    (c.concerns && c.concerns.toLowerCase().includes(keyword))
+                );
+            });
+
+            if (filtered.length === 0) {
+                const emptyText = state.customerBirthdayFilterOnly
+                    ? `${targetMonth}月がお誕生日月のお客様は見つかりません`
+                    : '該当するお客様が見つかりません';
+                container.innerHTML = `<div class="text-center py-8 text-xs text-noa-muted bg-white rounded-3xl border border-noa-border">${emptyText}</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => {
+                const isBirthdayNow = isBirthdayInMonth(c.birthday, targetMonth);
+                const bdayFormatted = formatBirthdayDisplay(c.birthday);
+                const cardBorderClass = isBirthdayNow
+                    ? 'border-2 border-noa-rose/80 bg-gradient-to-br from-white to-noa-rose/10'
+                    : 'border-noa-border/70 bg-white';
+                const birthdayBadgeHtml = isBirthdayNow
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-noa-rose/25 text-red-800">🎂 ${targetMonth}月お誕生日月</span>`
+                    : '';
+                const birthdayMetaHtml = bdayFormatted
+                    ? `<div class="text-[11px] ${isBirthdayNow ? 'text-red-800 font-medium' : 'text-noa-muted'}">誕生日：${escapeHtmlText(bdayFormatted)}</div>`
+                    : '';
+
+                return `
+                    <div onclick="openCustomerKarte('${c.id}')" class="p-4 rounded-3xl border ${cardBorderClass} shadow-card space-y-2 cursor-pointer hover:border-noa-gold transition-all">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full ${isBirthdayNow ? 'bg-noa-rose/25 text-red-800' : 'bg-noa-goldLight text-noa-goldDark'} font-serif font-semibold flex items-center justify-center text-sm shrink-0">
+                                    ${escapeHtmlText(c.name.charAt(0))}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        ${c.kana ? `<span class="text-[10px] text-noa-muted truncate">${escapeHtmlText(c.kana)}</span>` : ''}
+                                        ${birthdayBadgeHtml}
+                                    </div>
+                                    <div class="text-sm font-semibold text-noa-text truncate">${escapeHtmlText(c.name)} 様</div>
+                                    <div class="text-[11px] text-noa-muted">初回: ${escapeHtmlText(c.firstVisit || '未設定')} / 来店 ${c.visitCount}回</div>
+                                    ${birthdayMetaHtml}
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                ${c.kana ? `<div class="text-[10px] text-noa-muted truncate">${escapeHtmlText(c.kana)}</div>` : ''}
-                                <div class="text-sm font-semibold text-noa-text truncate">${escapeHtmlText(c.name)} 様</div>
-                                <div class="text-[11px] text-noa-muted">初回: ${escapeHtmlText(c.firstVisit || '未設定')} / 来店 ${c.visitCount}回</div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-noa-ivory text-noa-goldDark">カルテを開く</span>
+                                <button type="button" onclick="event.stopPropagation(); deleteCustomer('${c.id}')" title="お客様を削除" aria-label="お客様を削除" class="p-2 rounded-full bg-noa-rose/15 hover:bg-noa-rose/30 text-red-700 transition-all active:scale-95">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-noa-ivory text-noa-goldDark">カルテを開く</span>
-                            <button type="button" onclick="event.stopPropagation(); deleteCustomer('${c.id}')" title="お客様を削除" aria-label="お客様を削除" class="p-2 rounded-full bg-noa-rose/15 hover:bg-noa-rose/30 text-red-700 transition-all active:scale-95">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
+                        ${c.concerns ? `<div class="text-xs text-noa-muted bg-noa-ivory/60 px-3 py-1.5 rounded-xl truncate">お悩み：${escapeHtmlText(c.concerns)}</div>` : ''}
                     </div>
-                    ${c.concerns ? `<div class="text-xs text-noa-muted bg-noa-ivory/60 px-3 py-1.5 rounded-xl truncate">お悩み：${escapeHtmlText(c.concerns)}</div>` : ''}
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -3945,9 +4113,17 @@ Private Salon noa`;
             document.getElementById('karte-last-kana').value = '';
             document.getElementById('karte-first-kana').value = '';
             document.getElementById('karte-first-visit').value = formatDateStr(new Date());
-            document.getElementById('karte-phone').value = '';
             document.getElementById('karte-visit-count').value = 1;
+            document.getElementById('karte-birthday').value = '';
+            updateKarteBirthdayPreview();
+            document.getElementById('karte-phone').value = '';
             document.getElementById('karte-email').value = '';
+            document.getElementById('karte-concerns').value = '';
+            document.getElementById('karte-equipment').value = '';
+            document.getElementById('karte-after-skin').value = '';
+            document.getElementById('karte-next-menu').value = '';
+            document.getElementById('karte-next-date').value = '';
+            document.getElementById('karte-notes').value = '';
             resetBeforeAfterForm();
             renderBeforeAfterRecordsList([]);
             document.getElementById('karte-booking-history').innerHTML = '<p class="text-[11px] text-noa-muted">履歴はまだありません</p>';
@@ -3972,9 +4148,17 @@ Private Salon noa`;
             document.getElementById('karte-last-kana').value = c.lastKana || kanaParts.firstPart;
             document.getElementById('karte-first-kana').value = c.firstKana || kanaParts.secondPart;
             document.getElementById('karte-first-visit').value = c.firstVisit || '';
-            document.getElementById('karte-phone').value = c.phone || '';
             document.getElementById('karte-visit-count').value = c.visitCount || 0;
+            document.getElementById('karte-birthday').value = c.birthday || '';
+            updateKarteBirthdayPreview();
+            document.getElementById('karte-phone').value = c.phone || '';
             document.getElementById('karte-email').value = c.email || '';
+            document.getElementById('karte-concerns').value = c.concerns || '';
+            document.getElementById('karte-equipment').value = c.equipment || '';
+            document.getElementById('karte-after-skin').value = c.afterSkin || '';
+            document.getElementById('karte-next-menu').value = c.nextMenu || '';
+            document.getElementById('karte-next-date').value = c.nextDate || '';
+            document.getElementById('karte-notes').value = c.notes || '';
             document.getElementById('karte-delete-btn').classList.remove('hidden');
             resetBeforeAfterForm();
             renderBeforeAfterRecordsList(c.beforeAfterRecords);
@@ -4028,9 +4212,16 @@ Private Salon noa`;
                 name,
                 kana,
                 firstVisit: document.getElementById('karte-first-visit').value,
-                phone: document.getElementById('karte-phone').value.trim(),
                 visitCount: Number(document.getElementById('karte-visit-count').value) || 0,
+                birthday: (document.getElementById('karte-birthday')?.value || '').trim(),
+                phone: document.getElementById('karte-phone').value.trim(),
                 email: document.getElementById('karte-email').value.trim(),
+                concerns: document.getElementById('karte-concerns').value.trim(),
+                equipment: document.getElementById('karte-equipment').value.trim(),
+                afterSkin: document.getElementById('karte-after-skin').value.trim(),
+                nextMenu: document.getElementById('karte-next-menu').value.trim(),
+                nextDate: document.getElementById('karte-next-date').value,
+                notes: document.getElementById('karte-notes').value.trim(),
                 beforeAfterRecords
             };
 
@@ -4169,6 +4360,12 @@ Private Salon noa`;
                 phone: document.getElementById('karte-phone').value.trim(),
                 visitCount: Number(document.getElementById('karte-visit-count').value) || 1,
                 email: document.getElementById('karte-email').value.trim(),
+                concerns: document.getElementById('karte-concerns').value.trim(),
+                equipment: document.getElementById('karte-equipment').value.trim(),
+                afterSkin: document.getElementById('karte-after-skin').value.trim(),
+                nextMenu: document.getElementById('karte-next-menu').value.trim(),
+                nextDate: document.getElementById('karte-next-date').value,
+                notes: document.getElementById('karte-notes').value.trim(),
                 beforeAfterRecords: []
             };
             state.customers.unshift(newCust);
@@ -4505,6 +4702,7 @@ Private Salon noa`;
             state.settings.lunchEnd = document.getElementById('setting-lunch-end').value;
             persistAllData();
             updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
             showToast('サロン運用設定を保存しました');
         }
 
