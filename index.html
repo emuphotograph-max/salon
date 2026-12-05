@@ -6,7 +6,7 @@
     <title>Private Salon noa | 予約・顧客管理システム</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans JP & Cormorant Garamond (Korean Chic Aesthetic) -->
+    <!-- Google Fonts: Noto Sans JP & Cormorant Garamond -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -384,7 +384,6 @@
                     </button>
                 </div>
 
-                <!-- お誕生日月フィルター＆お知らせバー -->
                 <div id="birthday-month-banner" class="bg-gradient-to-r from-noa-goldLight/70 to-noa-ivory p-3.5 rounded-2xl border border-noa-gold/40 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 text-xs font-semibold text-noa-goldDark">
@@ -480,7 +479,6 @@
                         </div>
                     </div>
 
-                    <!-- 営業時間・最終スタート編集（オーナー管理画面） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
@@ -512,14 +510,10 @@
                         </button>
                     </div>
 
-                    <!-- 公式LINE案内文の定型内容編集（移転・変更対応） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="message-square-text" class="w-3.5 h-3.5 text-noa-goldDark"></i>
                             公式LINE案内文の編集（移転・変更対応）
-                        </p>
-                        <p class="text-[10px] text-noa-muted leading-relaxed">
-                            ※お名前・電話番号・メール・ご予約日・ご予約時間・メニューは予約データから自動挿入されます。所在地や地図URL、注意書きなどをいつでも編集できます。
                         </p>
                         <div>
                             <label class="block text-[10px] text-noa-muted mb-1">所在地（移転時もこちらを変更）</label>
@@ -547,14 +541,6 @@
                         </div>
                     </div>
 
-                    <div class="bg-noa-ivory p-3 rounded-2xl space-y-2">
-                        <p class="text-xs font-medium text-noa-text">公式LINE案内文コピー機能</p>
-                        <p class="text-[10px] text-noa-muted leading-relaxed">
-                            予約確定時やカレンダーの「LINE案内文をコピー」ボタンから、アクセス・駐車場・来店ルール・キャンセル規定を含む案内文が自動コピーされ、公式LINEへすぐ貼り付けられます。
-                        </p>
-                    </div>
-
-                    <!-- メニュー追加項目（オーナー管理画面） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -595,11 +581,9 @@
                         <button type="button" onclick="addCustomMenu()" class="w-full py-2.5 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
                             ＋ 新しいメニューを追加する
                         </button>
-                        <p class="text-[10px] text-noa-muted">※「↑」「↓」ボタンでオーナー登録画面・お客様予約画面の表示順を変更できます。</p>
                         <div id="custom-menu-list" class="space-y-1.5 pt-1"></div>
                     </div>
 
-                    <!-- オプションの追加・順番変更（オーナー管理画面） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -622,11 +606,9 @@
                         <button type="button" onclick="addCustomAddon()" class="w-full py-2.5 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
                             ＋ 新しいオプションを追加する
                         </button>
-                        <p class="text-[10px] text-noa-muted">※「↑」「↓」ボタンでオーナー登録画面・お客様予約画面の表示順を変更できます。</p>
                         <div id="custom-addon-list" class="space-y-1.5 pt-1"></div>
                     </div>
 
-                    <!-- INFORMATION（お知らせ・キャンペーン）管理（オーナー管理画面） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
@@ -635,9 +617,6 @@
                             </p>
                             <span id="info-editing-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-noa-gold text-white font-medium">編集中</span>
                         </div>
-                        <p class="text-[10px] text-noa-muted leading-relaxed">
-                            ※「掲載中」のお知らせが1件以上あるときだけ、お客様画面の「サロン情報」の上にINFORMATIONが表示されます。
-                        </p>
                         <input type="hidden" id="info-edit-id" value="">
                         <div>
                             <label class="block text-[10px] text-noa-muted mb-1">ラベル・タグ（任意）</label>
@@ -649,7 +628,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-noa-muted mb-1">お知らせ内容 <span class="text-noa-rose">*</span></label>
-                            <textarea id="info-form-body" rows="3" placeholder="キャンペーン期間、期間限定メニュー、インターン・サロン見学、季節のお手入れや臨時休業などを自由に入力してください" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold"></textarea>
+                            <textarea id="info-form-body" rows="3" placeholder="キャンペーン期間、期間限定メニュー、臨時休業などを自由に入力してください" class="w-full text-xs bg-white border border-noa-border rounded-lg px-2.5 py-2 focus:outline-none focus:border-noa-gold"></textarea>
                         </div>
                         <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-noa-border">
                             <span class="text-xs font-medium text-noa-text">お客様画面に掲載する</span>
@@ -666,7 +645,6 @@
                         <div id="owner-information-list" class="space-y-2 pt-1"></div>
                     </div>
 
-                    <!-- 口コミ管理（編集・削除） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
@@ -681,11 +659,7 @@
                     <div class="bg-noa-ivory p-3 rounded-2xl border border-noa-border/70 space-y-2.5">
                         <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
                             <i data-lucide="shield" class="w-3.5 h-3.5 text-noa-goldDark"></i>
-                            セキュリティ・情報漏洩対策
-                        </p>
-                        <p class="text-[10px] text-noa-muted leading-relaxed">
-                            ・現在の暗証番号（初期値: <span id="current-pin-display" class="font-semibold text-noa-text">0807</span>）でオーナー画面を保護します。<br>
-                            ・一定時間（5分）操作がない場合やタブ非表示時に自動で画面をロックし、お客様画面では顧客情報やオーナー予定を完全に遮断します。
+                            セキュリティ・クラウド同期
                         </p>
                         <div class="flex gap-2">
                             <input type="password" id="new-owner-pin-input" maxlength="4" pattern="\d{4}" placeholder="新しい4桁PIN" class="flex-1 text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
@@ -695,9 +669,17 @@
                             <button type="button" onclick="forceSyncLocalToCloud()" class="py-2 rounded-xl bg-noa-goldLight/70 hover:bg-noa-gold hover:text-white text-noa-goldDark text-xs font-semibold transition-all active:scale-95">
                                 この端末のデータをクラウド送信
                             </button>
-                            <button type="button" onclick="forceReloadWithoutCache()" class="py-2 rounded-xl bg-white border border-noa-gold/50 text-noa-goldDark text-xs font-semibold hover:bg-noa-goldLight/40 transition-all active:scale-95">
-                                最新版を再読み込み
+                            <button type="button" onclick="forcePullCloudToLocal()" class="py-2 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-semibold transition-all active:scale-95">
+                                クラウドから最新データを受信
                             </button>
+                        </div>
+                        <button type="button" onclick="forceReloadWithoutCache()" class="w-full py-2 rounded-xl bg-white border border-noa-gold/50 text-noa-goldDark text-xs font-semibold hover:bg-noa-goldLight/40 transition-all active:scale-95">
+                            最新版を再読み込み
+                        </button>
+                        <div id="cloud-sync-status-box" class="p-2.5 rounded-xl bg-white border border-noa-border/80 text-[10px] text-noa-muted space-y-0.5 font-mono">
+                            <div>クラウド状態: <span id="cloud-sync-state-text" class="text-noa-text font-semibold">確認中...</span></div>
+                            <div>予約: <span id="cloud-count-bookings">0</span>件 / 顧客: <span id="cloud-count-customers">0</span>名 / 口コミ: <span id="cloud-count-reviews">0</span>件</div>
+                            <div>最終送信: <span id="cloud-last-synced-at">未送信</span></div>
                         </div>
                         <button type="button" onclick="lockOwnerMode()" class="w-full py-2 rounded-xl bg-white border border-noa-border text-xs font-medium text-noa-text hover:border-noa-gold">
                             今すぐオーナー画面をロックする
@@ -709,14 +691,12 @@
 
         <!-- ==================== お客様用 WEB予約画面 ==================== -->
         <main id="customer-view" class="flex-1 px-4 pt-5 pb-10 space-y-5 fade-in">
-            <!-- サロンウェルカムバナー -->
             <div class="bg-gradient-to-br from-noa-ivory to-noa-goldLight/60 rounded-3xl overflow-hidden border border-noa-gold/30 text-center shadow-soft">
                 <div class="w-full aspect-[4/6] bg-white overflow-hidden">
                     <img id="salon-top-img" src="https://i.ibb.co/7NKKZ6v1/IMG-2893.jpg" alt="Private Salon noa トップ画像" onerror="this.onerror=null;this.src='https://placehold.co/800x1200/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-full h-full object-cover object-center">
                 </div>
             </div>
 
-            <!-- INFORMATION（掲載中のお知らせがある場合のみ表示・サロン情報カードの上） -->
             <div id="customer-information-section" class="hidden bg-white rounded-3xl p-4 shadow-soft border border-noa-border/70 space-y-2.5">
                 <div class="flex items-center justify-between border-b border-noa-border/60 pb-2">
                     <div>
@@ -728,7 +708,6 @@
                 <div id="customer-information-list" class="space-y-2.5"></div>
             </div>
 
-            <!-- サロン情報＆ご案内画像（予約フォーム直前に配置） -->
             <div class="bg-white rounded-3xl p-4 shadow-soft border border-noa-border/70 space-y-3.5">
                 <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-noa-ivory border border-noa-border/60">
                     <img src="https://i.ibb.co/YFMJ5jz1/IMG-2891.jpg" alt="Private Salon noa サロンご案内" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/F8F6F2/A88B63?text=Private+Salon+noa';" class="w-full h-full object-cover object-center">
@@ -746,7 +725,6 @@
                 </div>
             </div>
 
-            <!-- お客様予約フォーム -->
             <div id="customer-booking-form-card" class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
                 <div class="space-y-2">
                     <label class="text-xs font-semibold text-noa-text">STEP 1. ご来店回数</label>
@@ -824,7 +802,6 @@
                 </div>
             </div>
 
-            <!-- 口コミ投稿＆口コミ一覧（最新1件表示＋続きはアコーディオン） -->
             <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-5">
                 <div class="space-y-3">
                     <div class="border-b border-noa-border/60 pb-2.5">
@@ -885,7 +862,6 @@
                 </div>
             </div>
 
-            <!-- よくあるご質問（Q&A アコーディオン）＆ ブランドメッセージ -->
             <div class="bg-white rounded-3xl p-5 shadow-soft border border-noa-border/70 space-y-4">
                 <div class="border-b border-noa-border/60 pb-2.5">
                     <p class="font-serif text-xs tracking-[0.2em] text-noa-gold uppercase">Q &amp; A</p>
@@ -926,8 +902,6 @@
         </nav>
 
         <!-- ==================== モーダル群 ==================== -->
-
-        <!-- 1. オーナー予定 & 営業日設定モーダル -->
         <div id="modal-day-config" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
@@ -954,8 +928,6 @@
                         </span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-noa-slate/15 text-noa-slate">お客様には非公開</span>
                     </div>
-                    <p class="text-[11px] text-noa-muted">※「終日」または「細かく時間指定」で登録でき、指定時間帯は予約枠から自動除外されます（前後30分準備考慮）。</p>
-
                     <div class="grid grid-cols-3 gap-1.5" id="owner-event-categories">
                         <button type="button" onclick="selectOwnerCategory('撮影')" class="cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs">撮影</button>
                         <button type="button" onclick="selectOwnerCategory('着付け')" class="cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs">着付け</button>
@@ -965,17 +937,13 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="owner-event-mode-allday" onclick="setOwnerEventMode('allday')" class="py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all">
-                            終日
-                        </button>
-                        <button type="button" id="owner-event-mode-range" onclick="setOwnerEventMode('range')" class="py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all">
-                            細かく時間指定
-                        </button>
+                        <button type="button" id="owner-event-mode-allday" onclick="setOwnerEventMode('allday')" class="py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all">終日</button>
+                        <button type="button" id="owner-event-mode-range" onclick="setOwnerEventMode('range')" class="py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all">細かく時間指定</button>
                     </div>
 
                     <div id="owner-event-time-range" class="space-y-1.5">
                         <div class="flex items-center justify-between text-[11px] text-noa-muted">
-                            <span>開始〜終了時刻（細かく指定可能）</span>
+                            <span>開始〜終了時刻</span>
                             <div class="flex gap-1">
                                 <button type="button" onclick="applyQuickOwnerTimePreset('10:00', '12:00')" class="px-2 py-0.5 rounded bg-white border border-noa-border text-[10px] text-noa-text">10:00-12:00</button>
                                 <button type="button" onclick="applyQuickOwnerTimePreset('13:00', '15:00')" class="px-2 py-0.5 rounded bg-white border border-noa-border text-[10px] text-noa-text">13:00-15:00</button>
@@ -1000,7 +968,6 @@
             </div>
         </div>
 
-        <!-- 2. 営業日一括設定モーダル -->
         <div id="modal-bulk-schedule" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
@@ -1035,7 +1002,6 @@
             </div>
         </div>
 
-        <!-- 3. 予約確認・公式LINE貼り付け用コピーモーダル -->
         <div id="modal-email-preview" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
@@ -1080,7 +1046,6 @@
             </div>
         </div>
 
-        <!-- 4. お客様カルテ詳細・編集モーダル -->
         <div id="modal-customer-karte" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
@@ -1129,7 +1094,6 @@
                         </div>
                     </div>
 
-                    <!-- 西暦の誕生日（生年月日）入力欄 -->
                     <div class="bg-noa-ivory/70 p-3 rounded-2xl border border-noa-border/70 space-y-1.5">
                         <div class="flex items-center justify-between">
                             <label class="text-noa-text font-medium flex items-center gap-1.5">
@@ -1252,7 +1216,6 @@
             </div>
         </div>
 
-        <!-- 5. 予約詳細・変更・キャンセル確認モーダル -->
         <div id="modal-booking-detail" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
@@ -1300,7 +1263,7 @@
             {
                 id: 'm2',
                 name: 'リフトUP×うる艶肌フェイシャル',
-                desc: '手のぬくもりで丁寧に行う、贅沢なオールハンドフェイシャル。\n\n顔・首・肩・デコルテまでリンパを流し、こわばった肩まわりも心地よくほぐします。\n\nフェイスラインをすっきり整え、ふっくら潤いのある艶肌へ。\n\nお肌のお手入れと一緒に、肩まわりの疲れもリフレッシュ♪',
+                desc: '手のぬくもりで丁寧に行う、贅沢なオールハンドフェイシャル。顔・首・肩・デコルテまでリンパを流し、こわばった肩まわりも心地よくほぐします。フェイスラインをすっきり整え、ふっくら潤いのある艶肌へ。',
                 durationLabel: '60分',
                 priceLabel: '¥9,800（税込）',
                 photoUrl: 'https://i.ibb.co/twXHfcLQ/IMG-2871.jpg',
@@ -1311,7 +1274,7 @@
             {
                 id: 'm3',
                 name: '水光肌フェイシャル',
-                desc: '「最近ツヤが足りない…」「話題のステラボーテPROを試してみたい！」そんな方へ\n美肌ケアのIPL（光）照射でキメを整え、仕上げの濃密保湿でぷるんと輝く水光肌へ導きます。',
+                desc: '「最近ツヤが足りない…」「話題のステラボーテPROを試してみたい！」そんな方へ。美肌ケアのIPL（光）照射でキメを整え、仕上げの濃密保湿でぷるんと輝く水光肌へ導きます。',
                 durationLabel: '30分',
                 priceLabel: '¥7,800（税込）',
                 photoUrl: 'https://i.ibb.co/N6HbRXz6/IMG-2873.jpg',
@@ -1322,7 +1285,7 @@
             {
                 id: 'm4',
                 name: 'ドライヘッドスパ',
-                desc: '頭を休める。心がゆるむ。私に戻る30分。\n頭皮をじっくりほぐし、アロマオイルを使って首・肩・デコルテまで丁寧にリンパケア。\nスマホやパソコンによる目の疲れ、頭の重さ、首や肩のこわばりが気になる方におすすめです。\n忙しい毎日から少し離れて、自分を大切にする30分を。',
+                desc: '頭を休める。心がゆるむ。私に戻る30分。頭皮をじっくりほぐし、アロマオイルを使って首・肩・デコルテまで丁寧にリンパケア。目の疲れや頭の重さ、肩のこわばりが気になる方におすすめです。',
                 durationLabel: '30分',
                 priceLabel: '¥7,800（税込）',
                 photoUrl: 'https://placehold.co/160x160/F8F6F2/A88B63?text=%E3%83%89%E3%83%A9%E3%82%A4%E3%83%98%E3%83%83%E3%83%89%E3%82%B9%E3%83%91',
@@ -1353,16 +1316,14 @@
                 paragraphs: [
                     '前日18時までのキャンセルは無料です。',
                     'キャンセル・変更の際は、公式LINEよりご連絡ください。',
-                    '前日18時以降のキャンセルは、施術料金の100％を頂戴しております。',
-                    'なお、体調不良など、やむを得ない事情については柔軟に対応いたしますので、ご相談ください。'
+                    '前日18時以降のキャンセルは、施術料金の100％を頂戴しております。'
                 ]
             },
             {
                 num: '03',
                 question: '初めてでも大丈夫ですか？',
                 paragraphs: [
-                    'もちろんです。',
-                    '初めてのお客様にも安心してお過ごしいただけるよう、カウンセリングでお肌のお悩みやご希望を丁寧にお伺いします。'
+                    'もちろんです。初めてのお客様にも安心してお過ごしいただけるよう、カウンセリングでお肌のお悩みやご希望を丁寧にお伺いします。'
                 ]
             },
             {
@@ -1370,39 +1331,6 @@
                 question: '支払い方法は何がありますか？',
                 paragraphs: [
                     '現金またはクレジットカードをご利用いただけます。'
-                ]
-            },
-            {
-                num: '05',
-                question: 'どのくらいの頻度で通うのがおすすめですか？',
-                paragraphs: [
-                    'お肌の土台を整えていくためには、最初の3ヶ月は2週間に1回、その後は4週間に1回のお手入れをおすすめしています。',
-                    'お肌の状態やお悩み、ライフスタイルに合わせて無理のないペースをご提案いたします。'
-                ]
-            },
-            {
-                num: '06',
-                question: '敏感肌でも施術を受けられますか？',
-                paragraphs: [
-                    'お肌の状態を確認しながら、施術内容をご相談させていただきます。',
-                    '肌荒れや炎症などがある場合は、施術をお控えいただくこともございます。気になることがあれば、事前にご相談ください。'
-                ]
-            },
-            {
-                num: '07',
-                question: '何分前から入室できますか？',
-                paragraphs: [
-                    'ご予約時間ちょうど、または5分前から入室いただけます。',
-                    'サロンに到着されましたら、インターホンを押してください。',
-                    '早めに到着された場合は、恐れ入りますがご予約時間までお待ちください。'
-                ]
-            },
-            {
-                num: '08',
-                question: '遅刻した場合はどうなりますか？',
-                paragraphs: [
-                    '遅刻された場合、次のお客様のご予約状況などにより、施術時間を短縮させていただく場合がございます。',
-                    '遅れる場合は、事前に公式LINEよりご連絡をお願いいたします。'
                 ]
             }
         ];
@@ -1451,6 +1379,8 @@
             customerBirthdayFilterOnly: false,
             currentDate: new Date(2026, 11, 1),
             selectedDateStr: '2026-12-02',
+            modalTargetDateStr: '2026-12-02',
+            selectedDayOverride: 'auto',
 
             ownerForm: {
                 type: 'new',
@@ -1476,7 +1406,8 @@
                 lunchEnd: '13:00',
                 openHour: 10,
                 closeHour: 16,
-                lastStartMinutes: 14 * 60
+                lastStartMinutes: 14 * 60,
+                maxDailyBookings: 3
             },
 
             lineTemplate: {
@@ -1610,20 +1541,6 @@
                     rating: 5,
                     comment: 'プライベート空間でとても落ち着いて過ごせました。施術後はフェイスラインがすっきりして、翌朝のお化粧のりも全然違いました！',
                     createdAt: '2026-11-28'
-                },
-                {
-                    id: 'rev_2',
-                    ageGroup: '40代',
-                    rating: 5,
-                    comment: '肩やデコルテまで丁寧にほぐしていただけて、終わる頃には頭までスッキリ軽くなりました。美容液パックで肌もしっとりです。',
-                    createdAt: '2026-11-20'
-                },
-                {
-                    id: 'rev_3',
-                    ageGroup: '30代',
-                    rating: 5,
-                    comment: 'カウンセリングが丁寧で、今の肌状態に合ったケアを提案してもらえました。次回もぜひお願いしたいです。',
-                    createdAt: '2026-11-10'
                 }
             ],
             informations: [
@@ -1631,7 +1548,7 @@
                     id: 'info_12月限定_suiko',
                     tag: '12月限定',
                     title: '12月限定☆水光肌フェイシャル',
-                    body: '水光肌フェイシャル 30分\n¥7,800→¥5,800（税込）\nうるおいに満ちた、ぷるんと輝く肌へ\n\n【美肌ケア・キメ整う・潤いアップ】\n美肌ケアのIPL（光）照射で肌のキメを整え、\n仕上げの濃密保湿により、\nぷるんと輝く水光肌へ導きます。\n\n※通常メニューからご予約ください。\n※ご来店時に、通常価格から2,000円割引いたします。',
+                    body: '水光肌フェイシャル 30分\n¥7,800→¥5,800（税込）\nうるおいに満ちた、ぷるんと輝く肌へ\n\n※通常メニューからご予約ください。\n※ご来店時に、通常価格から2,000円割引いたします。',
                     published: true,
                     updatedAt: '2026-12-04'
                 }
@@ -1645,6 +1562,104 @@
 
         let pinBuffer = '';
         const AUTO_LOCK_MS = 5 * 60 * 1000;
+
+        /* ==========================================================================
+           通知・モーダル・画面モード制御
+           ========================================================================== */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-red-700 text-white border-red-800'
+                : 'bg-noa-text text-white border-noa-gold/60';
+            toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium flex items-center gap-2 fade-in ${bgClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 2800);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function scrollToCustomerBookingForm() {
+            const el = document.getElementById('customer-booking-form-card');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function applyAppModeUI() {
+            const isOwner = state.appMode === 'owner' && state.security.isUnlocked;
+            const ownerView = document.getElementById('owner-view');
+            const customerView = document.getElementById('customer-view');
+            const bottomNav = document.getElementById('owner-bottom-nav');
+            const modeBadge = document.getElementById('mode-badge');
+            const switchLabel = document.getElementById('mode-switch-label');
+            const lockBtn = document.getElementById('owner-lock-btn');
+
+            if (isOwner) {
+                ownerView?.classList.remove('hidden');
+                customerView?.classList.add('hidden');
+                bottomNav?.classList.remove('hidden');
+                lockBtn?.classList.remove('hidden');
+                if (modeBadge) {
+                    modeBadge.textContent = 'オーナー管理';
+                    modeBadge.className = 'text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark tracking-normal';
+                }
+                if (switchLabel) switchLabel.textContent = 'お客様画面へ';
+                switchOwnerTab(state.ownerTab || 'calendar');
+            } else {
+                ownerView?.classList.add('hidden');
+                customerView?.classList.remove('hidden');
+                bottomNav?.classList.add('hidden');
+                lockBtn?.classList.add('hidden');
+                if (modeBadge) {
+                    modeBadge.textContent = 'WEB予約受付';
+                    modeBadge.className = 'text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-sage/20 text-emerald-800 tracking-normal';
+                }
+                if (switchLabel) switchLabel.textContent = 'オーナー画面へ';
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleAppMode() {
+            if (state.appMode === 'customer') {
+                state.appMode = 'owner';
+                if (!state.security.isUnlocked) {
+                    showOwnerAuthOverlay();
+                } else {
+                    applyAppModeUI();
+                }
+            } else {
+                state.appMode = 'customer';
+                applyAppModeUI();
+            }
+        }
+
+        function switchOwnerTab(tabName) {
+            state.ownerTab = tabName;
+            const tabs = ['calendar', 'booking', 'customers', 'sales'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+                if (nav) {
+                    nav.className = t === tabName
+                        ? 'nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-goldDark transition-all'
+                        : 'nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-2xl text-noa-muted hover:text-noa-text transition-all';
+                }
+            });
+            refreshAllRenderedViews();
+        }
 
         /* ==========================================================================
            データの保存・復元（ローカル＋Supabaseクラウド同期）
@@ -1668,12 +1683,11 @@
 
         function applyStatePayloadToApp(payload) {
             if (!payload || typeof payload !== 'object') return;
-
-            if (Array.isArray(payload.menus)) {
+            if (Array.isArray(payload.menus) && payload.menus.length > 0) {
                 MENUS.length = 0;
                 payload.menus.forEach(m => MENUS.push(m));
             }
-            if (Array.isArray(payload.addons)) {
+            if (Array.isArray(payload.addons) && payload.addons.length > 0) {
                 ADDONS.length = 0;
                 payload.addons.forEach(a => ADDONS.push(a));
             }
@@ -1683,27 +1697,13 @@
             if (payload.lineTemplate && typeof payload.lineTemplate === 'object') {
                 state.lineTemplate = { ...state.lineTemplate, ...payload.lineTemplate };
             }
-            if (Array.isArray(payload.bookings)) {
-                state.bookings = payload.bookings;
-            }
-            if (Array.isArray(payload.customers)) {
-                state.customers = payload.customers;
-            }
-            if (payload.dayOverrides && typeof payload.dayOverrides === 'object') {
-                state.dayOverrides = payload.dayOverrides;
-            }
-            if (Array.isArray(payload.ownerEvents)) {
-                state.ownerEvents = payload.ownerEvents;
-            }
-            if (payload.ownerPin && /^\d{4}$/.test(payload.ownerPin)) {
-                state.security.ownerPin = payload.ownerPin;
-            }
-            if (Array.isArray(payload.reviews) && payload.reviews.length > 0) {
-                state.reviews = payload.reviews;
-            }
-            if (Array.isArray(payload.informations)) {
-                state.informations = payload.informations;
-            }
+            if (Array.isArray(payload.bookings)) state.bookings = payload.bookings;
+            if (Array.isArray(payload.customers)) state.customers = payload.customers;
+            if (payload.dayOverrides && typeof payload.dayOverrides === 'object') state.dayOverrides = payload.dayOverrides;
+            if (Array.isArray(payload.ownerEvents)) state.ownerEvents = payload.ownerEvents;
+            if (payload.ownerPin && /^\d{4}$/.test(payload.ownerPin)) state.security.ownerPin = payload.ownerPin;
+            if (Array.isArray(payload.reviews) && payload.reviews.length > 0) state.reviews = payload.reviews;
+            if (Array.isArray(payload.informations)) state.informations = payload.informations;
         }
 
         function saveToLocalStorageOnly() {
@@ -1722,26 +1722,6 @@
             } catch (e) {}
         }
 
-        async function syncBookingsTableToCloud() {
-            if (!supabaseClient) return;
-            try {
-                const rows = state.bookings.map(b => ({
-                    id: String(b.id),
-                    booking_date: String(b.date || ''),
-                    start_time: String(b.startTime || ''),
-                    treatment_minutes: Number(b.treatmentMinutes) || 60,
-                    prep_minutes: Number(b.prepMinutes ?? SALON_INFO.prepMinutes) || 30,
-                    status: String(b.status || 'confirmed'),
-                    payload: b
-                }));
-                if (rows.length > 0) {
-                    await supabaseClient
-                        .from('salon_bookings')
-                        .upsert(rows, { onConflict: 'id' });
-                }
-            } catch (e) {}
-        }
-
         async function saveAllDataToCloud() {
             if (!supabaseClient) return;
             if (isCloudSyncing) {
@@ -1749,9 +1729,10 @@
                 return;
             }
             isCloudSyncing = true;
+            updateCloudSyncStatusUI('送信中...', '');
             try {
                 const snapshot = buildCloudStateSnapshot();
-                await supabaseClient
+                const { error } = await supabaseClient
                     .from('salon_state')
                     .upsert(
                         {
@@ -1761,8 +1742,17 @@
                         },
                         { onConflict: 'id' }
                     );
-                await syncBookingsTableToCloud();
+                if (error) {
+                    updateCloudSyncStatusUI('送信エラー', error.message || '通信失敗');
+                    return;
+                }
+                const nowTime = new Date().toLocaleTimeString('ja-JP');
+                try {
+                    localStorage.setItem('noa_salon_last_cloud_sync_time_v1', nowTime);
+                } catch (e) {}
+                updateCloudSyncStatusUI('同期済み', nowTime);
             } catch (e) {
+                updateCloudSyncStatusUI('送信エラー', e?.message || '通信例外');
             } finally {
                 isCloudSyncing = false;
                 if (pendingCloudSave) {
@@ -1800,13 +1790,6 @@
 
         function getLocalSnapshotTimestampMs() {
             try {
-                const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
-                const rawBookings = localStorage.getItem(STORAGE_KEYS.bookings);
-                const rawCustomers = localStorage.getItem(STORAGE_KEYS.customers);
-                const rawInfo = localStorage.getItem(STORAGE_KEYS.informations);
-                const hasAnyLocalData = !!(rawSettings || rawBookings || rawCustomers || rawInfo);
-                if (!hasAnyLocalData) return 0;
-
                 const metaKey = 'noa_salon_last_local_update_ms_v1';
                 const savedMs = Number(localStorage.getItem(metaKey) || 0);
                 return Number.isNaN(savedMs) ? 0 : savedMs;
@@ -1834,615 +1817,85 @@
             showToast('この端末の最新データをクラウドへ送信しました');
         }
 
-        async function verifyRemoteBookingSlotAvailable(dateStr, startTime, treatmentMinutes, excludeId = null) {
-            if (!supabaseClient) return true;
+        async function forcePullCloudToLocal() {
+            if (!supabaseClient) initSupabaseClient();
+            if (!supabaseClient) {
+                showToast('クラウド接続を初期化できませんでした', 'error');
+                return;
+            }
+            updateCloudSyncStatusUI('受信中...', '');
             try {
-                const { data, error } = await supabaseClient.rpc('check_booking_conflict', {
-                    p_date: dateStr,
-                    p_start_time: startTime,
-                    p_treatment_minutes: treatmentMinutes,
-                    p_prep_minutes: SALON_INFO.prepMinutes,
-                    p_exclude_id: excludeId
-                });
-                if (error) return true;
-                return data === false;
+                const { data, error } = await supabaseClient
+                    .from('salon_state')
+                    .select('payload, updated_at')
+                    .eq('id', SUPABASE_CONFIG.stateDocId)
+                    .maybeSingle();
+
+                if (error) {
+                    updateCloudSyncStatusUI('受信エラー', error.message || '通信失敗');
+                    showToast('クラウドからの受信に失敗しました', 'error');
+                    return;
+                }
+                if (!data || !data.payload) {
+                    updateCloudSyncStatusUI('データなし', '');
+                    showToast('クラウドに保存されたデータが見つかりません', 'error');
+                    return;
+                }
+                applyStatePayloadToApp(data.payload);
+                saveToLocalStorageOnly();
+                try {
+                    localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
+                } catch (e) {}
+                refreshAllRenderedViews();
+                const pulledTime = new Date().toLocaleTimeString('ja-JP');
+                updateCloudSyncStatusUI('同期済み', pulledTime);
+                showToast('クラウドの最新データをこの端末に反映しました');
             } catch (e) {
-                return true;
+                updateCloudSyncStatusUI('受信エラー', e?.message || '通信例外');
+                showToast('クラウド受信中にエラーが発生しました', 'error');
             }
         }
 
-        function subscribeCloudRealtime() {
-            if (!supabaseClient) return;
-            try {
-                supabaseClient
-                    .channel('noa-salon-state-sync')
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: '*',
-                            schema: 'public',
-                            table: 'salon_state',
-                            filter: `id=eq.${SUPABASE_CONFIG.stateDocId}`
-                        },
-                        (payload) => {
-                            if (payload && payload.new && payload.new.payload) {
-                                applyStatePayloadToApp(payload.new.payload);
-                                saveToLocalStorageOnly();
-                                refreshAllRenderedViews();
-                            }
-                        }
-                    )
-                    .subscribe();
-            } catch (e) {}
-        }
-
-        function refreshAllRenderedViews() {
-            const lunchChk = document.getElementById('setting-lunch-enabled');
-            const lunchStart = document.getElementById('setting-lunch-start');
-            const lunchEnd = document.getElementById('setting-lunch-end');
-            const pinDisplay = document.getElementById('current-pin-display');
-
-            if (lunchChk) lunchChk.checked = !!state.settings.lunchEnabled;
-            if (lunchStart) lunchStart.value = state.settings.lunchStart || '12:00';
-            if (lunchEnd) lunchEnd.value = state.settings.lunchEnd || '13:00';
-            if (pinDisplay) pinDisplay.textContent = state.security.ownerPin;
-
-            syncHoursAndLineInputs();
-            renderMenuSelectors();
-            renderCustomMenuManager();
-            renderCustomAddonManager();
-            renderOwnerInformationManager();
-            renderCustomerInformationSection();
-            renderRepeatCustomerSelect();
-            renderReviewSection();
-            renderOwnerReviewManager();
-            updateAvailableTimeSlots('owner');
-            updateAvailableTimeSlots('customer');
-
-            if (state.appMode === 'owner' && state.security.isUnlocked) {
-                renderCalendar();
-                renderSelectedDayPanel();
-                renderCustomerList();
-                renderSalesDashboard();
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function persistAllData() {
-            try {
-                localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
-            } catch (e) {}
-            saveToLocalStorageOnly();
-            saveAllDataToCloud();
-        }
-
-        function loadPersistedSettings() {
-            try {
-                const rawMenus = localStorage.getItem(STORAGE_KEYS.menus);
-                if (rawMenus) {
-                    const parsedMenus = JSON.parse(rawMenus);
-                    if (Array.isArray(parsedMenus)) {
-                        MENUS.length = 0;
-                        parsedMenus.forEach(m => MENUS.push(m));
-                    }
-                }
-
-                const rawAddons = localStorage.getItem(STORAGE_KEYS.addons);
-                if (rawAddons) {
-                    const parsedAddons = JSON.parse(rawAddons);
-                    if (Array.isArray(parsedAddons)) {
-                        ADDONS.length = 0;
-                        parsedAddons.forEach(a => ADDONS.push(a));
-                    }
-                }
-
-                const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
-                if (rawSettings) {
-                    state.settings = { ...state.settings, ...JSON.parse(rawSettings) };
-                }
-
-                const rawLineTemplate = localStorage.getItem(STORAGE_KEYS.lineTemplate);
-                if (rawLineTemplate) {
-                    state.lineTemplate = { ...state.lineTemplate, ...JSON.parse(rawLineTemplate) };
-                }
-
-                const rawBookings = localStorage.getItem(STORAGE_KEYS.bookings);
-                if (rawBookings) {
-                    const parsedBookings = JSON.parse(rawBookings);
-                    if (Array.isArray(parsedBookings)) state.bookings = parsedBookings;
-                }
-
-                const rawCustomers = localStorage.getItem(STORAGE_KEYS.customers);
-                if (rawCustomers) {
-                    const parsedCustomers = JSON.parse(rawCustomers);
-                    if (Array.isArray(parsedCustomers)) state.customers = parsedCustomers;
-                }
-
-                const rawOverrides = localStorage.getItem(STORAGE_KEYS.dayOverrides);
-                if (rawOverrides) {
-                    const parsedOverrides = JSON.parse(rawOverrides);
-                    if (parsedOverrides && typeof parsedOverrides === 'object') {
-                        state.dayOverrides = parsedOverrides;
-                    }
-                }
-
-                const rawEvents = localStorage.getItem(STORAGE_KEYS.ownerEvents);
-                if (rawEvents) {
-                    const parsedEvents = JSON.parse(rawEvents);
-                    if (Array.isArray(parsedEvents)) state.ownerEvents = parsedEvents;
-                }
-
-                const rawPin = localStorage.getItem(STORAGE_KEYS.pin);
-                if (rawPin && /^\d{4}$/.test(rawPin)) {
-                    state.security.ownerPin = rawPin;
-                }
-
-                const rawReviews = localStorage.getItem(STORAGE_KEYS.reviews);
-                if (rawReviews) {
-                    const parsedReviews = JSON.parse(rawReviews);
-                    if (Array.isArray(parsedReviews) && parsedReviews.length > 0) {
-                        state.reviews = parsedReviews;
-                    }
-                }
-
-                const rawInformations = localStorage.getItem(STORAGE_KEYS.informations);
-                if (rawInformations) {
-                    const parsedInformations = JSON.parse(rawInformations);
-                    if (Array.isArray(parsedInformations)) {
-                        state.informations = parsedInformations;
-                    }
-                }
-            } catch (e) {}
-
-            document.getElementById('setting-lunch-enabled').checked = !!state.settings.lunchEnabled;
-            document.getElementById('setting-lunch-start').value = state.settings.lunchStart || '12:00';
-            document.getElementById('setting-lunch-end').value = state.settings.lunchEnd || '13:00';
-            syncHoursAndLineInputs();
-            document.getElementById('current-pin-display').textContent = state.security.ownerPin;
-            renderCustomMenuManager();
-            renderCustomAddonManager();
-            renderOwnerInformationManager();
-            renderOwnerReviewManager();
-            renderCustomerInformationSection();
-        }
-
-        /* ==========================================================================
-           日本の祝日自動判定
-           ========================================================================== */
-        function getJapaneseHolidayName(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = dateObj.getMonth() + 1;
-            const d = dateObj.getDate();
-            const dow = dateObj.getDay();
-
-            const fixed = {
-                '1-1': '元日',
-                '2-11': '建国記念の日',
-                '2-23': '天皇誕生日',
-                '4-29': '昭和の日',
-                '5-3': '憲法記念日',
-                '5-4': 'みどりの日',
-                '5-5': 'こどもの日',
-                '8-11': '山の日',
-                '11-3': '文化の日',
-                '11-23': '勤労感謝の日'
-            };
-            if (fixed[`${m}-${d}`]) return fixed[`${m}-${d}`];
-
-            const nthMonday = Math.floor((d - 1) / 7) + 1;
-            if (dow === 1) {
-                if (m === 1 && nthMonday === 2) return '成人の日';
-                if (m === 7 && nthMonday === 3) return '海の日';
-                if (m === 9 && nthMonday === 3) return '敬老の日';
-                if (m === 10 && nthMonday === 2) return 'スポーツの日';
-            }
-
-            const vernal = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
-            const autumnal = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
-            if (m === 3 && d === vernal) return '春分の日';
-            if (m === 9 && d === autumnal) return '秋分の日';
-
-            const yesterday = new Date(y, m - 1, d - 1);
-            if (yesterday.getDay() === 0 && getJapaneseHolidayName(yesterday)) {
-                return '振替休日';
-            }
-
-            return null;
-        }
-
-        function formatDateStr(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function parseDateStr(str) {
-            const [y, m, d] = str.split('-').map(Number);
-            return new Date(y, m - 1, d);
-        }
-
-        function getNextReleaseDateLabel(dateStr) {
-            const d = parseDateStr(dateStr);
-            const nextMonthDate = new Date(d.getFullYear(), d.getMonth() + 1, SALON_INFO.releaseDayOfMonth);
-            return `${nextMonthDate.getMonth() + 1}月${SALON_INFO.releaseDayOfMonth}日`;
-        }
-
-        function isCustomerBeforeBookingOpen(dateStr) {
-            const target = parseDateStr(dateStr);
-            target.setHours(0, 0, 0, 0);
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const limitDate = new Date(today);
-            limitDate.setDate(limitDate.getDate() + 45);
-
-            return target >= limitDate;
-        }
-
-        function getDayStatus(dateStr) {
-            const dateObj = parseDateStr(dateStr);
-            const dow = dateObj.getDay();
-            const holiday = getJapaneseHolidayName(dateObj);
-            const override = state.dayOverrides[dateStr];
-            const ownerEvents = state.ownerEvents.filter(e => e.date === dateStr);
-            const dayBookings = state.bookings.filter(b => b.date === dateStr && b.status !== 'cancelled');
-            const hasAllDayOwnerEvent = ownerEvents.some(ev => !!ev.allDay);
-
-            if (hasAllDayOwnerEvent) {
-                return {
-                    status: 'owner_event',
-                    bookable: false,
-                    label: 'オーナー予定',
-                    reason: 'オーナー予定のため終日予約不可',
-                    ownerEvents,
-                    bookings: dayBookings
-                };
-            }
-
-            if (override === 'closed') {
-                return {
-                    status: 'closed',
-                    bookable: false,
-                    label: '予約不可/臨時休',
-                    reason: '臨時休業・予約不可設定日',
-                    ownerEvents,
-                    bookings: dayBookings
-                };
-            }
-            if (override === 'open') {
-                return {
-                    status: dayBookings.length > 0 ? 'booked' : 'available',
-                    bookable: true,
-                    label: dayBookings.length > 0 ? '予約あり(特別営業)' : '予約可能(特別営業)',
-                    reason: '',
-                    ownerEvents,
-                    bookings: dayBookings
-                };
-            }
-
-            if (dow === 0 || dow === 1 || holiday) {
-                const reasonText = holiday ? `祝日（${holiday}）` : (dow === 0 ? '定休日（毎週日曜日）' : '定休日（毎週月曜日）');
-                return {
-                    status: 'regular_holiday',
-                    bookable: false,
-                    label: holiday ? holiday : '定休日',
-                    reason: reasonText,
-                    ownerEvents,
-                    bookings: dayBookings
-                };
-            }
-
-            return {
-                status: (dayBookings.length > 0 || ownerEvents.length > 0) ? 'booked' : 'available',
-                bookable: true,
-                label: (dayBookings.length > 0 || ownerEvents.length > 0) ? '予約あり' : '予約可能',
-                reason: '',
-                ownerEvents,
-                bookings: dayBookings
-            };
-        }
-
-        function getActiveOpenMinutes() {
-            if (typeof state.settings.openMinutes === 'number' && !Number.isNaN(state.settings.openMinutes)) {
-                return state.settings.openMinutes;
-            }
-            return (Number(state.settings.openHour) || SALON_INFO.openHour) * 60;
-        }
-
-        function getActiveCloseMinutes() {
-            if (typeof state.settings.closeMinutes === 'number' && !Number.isNaN(state.settings.closeMinutes)) {
-                return state.settings.closeMinutes;
-            }
-            return (Number(state.settings.closeHour) || SALON_INFO.closeHour) * 60;
-        }
-
-        function getActiveLastStartMinutes() {
-            if (typeof state.settings.lastStartMinutes === 'number' && !Number.isNaN(state.settings.lastStartMinutes)) {
-                return state.settings.lastStartMinutes;
-            }
-            return SALON_INFO.lastStartMinutes;
-        }
-
-        function getActiveMaxDailyBookings() {
-            const val = Number(state.settings.maxDailyBookings);
-            if (!Number.isNaN(val) && val >= 1) {
-                return Math.min(20, Math.round(val));
-            }
-            return SALON_INFO.maxDailyBookings;
-        }
-
-        function syncHoursAndLineInputs() {
-            const openEl = document.getElementById('setting-open-time');
-            const closeEl = document.getElementById('setting-close-time');
-            const lastStartEl = document.getElementById('setting-last-start-time');
-            const maxSlotsEl = document.getElementById('setting-max-daily-bookings');
-
-            if (openEl) openEl.value = minutesToTime(getActiveOpenMinutes());
-            if (closeEl) closeEl.value = minutesToTime(getActiveCloseMinutes());
-            if (lastStartEl) lastStartEl.value = minutesToTime(getActiveLastStartMinutes());
-            if (maxSlotsEl) maxSlotsEl.value = getActiveMaxDailyBookings();
-
-            const addrEl = document.getElementById('line-template-address');
-            const mapEl = document.getElementById('line-template-map-url');
-            const noticeEl = document.getElementById('line-template-notice');
-            const footerEl = document.getElementById('line-template-footer');
-
-            if (addrEl) addrEl.value = state.lineTemplate?.address || '';
-            if (mapEl) mapEl.value = state.lineTemplate?.mapUrl || '';
-            if (noticeEl) noticeEl.value = state.lineTemplate?.notice || '';
-            if (footerEl) footerEl.value = state.lineTemplate?.footer || '';
-        }
-
-        function saveBusinessHoursSettings() {
-            const openVal = document.getElementById('setting-open-time')?.value || '';
-            const closeVal = document.getElementById('setting-close-time')?.value || '';
-            const lastStartVal = document.getElementById('setting-last-start-time')?.value || '';
-            const maxSlotsVal = Number(document.getElementById('setting-max-daily-bookings')?.value);
-
-            if (!openVal || !closeVal || !lastStartVal) {
-                showToast('営業開始・営業終了・最終スタートを入力してください', 'error');
-                return;
-            }
-            if (Number.isNaN(maxSlotsVal) || maxSlotsVal < 1 || maxSlotsVal > 20) {
-                showToast('1日の最大予約枠数は1〜20の範囲で入力してください', 'error');
-                return;
-            }
-
-            const openMins = timeToMinutes(openVal);
-            const closeMins = timeToMinutes(closeVal);
-            const lastStartMins = timeToMinutes(lastStartVal);
-
-            if (closeMins <= openMins) {
-                showToast('営業終了時刻は営業開始時刻より後に設定してください', 'error');
-                return;
-            }
-            if (lastStartMins < openMins || lastStartMins >= closeMins) {
-                showToast('最終スタート時刻は営業時間内に設定してください', 'error');
-                return;
-            }
-
-            const maxDaily = Math.round(maxSlotsVal);
-            state.settings.openMinutes = openMins;
-            state.settings.closeMinutes = closeMins;
-            state.settings.lastStartMinutes = lastStartMins;
-            state.settings.openHour = openMins / 60;
-            state.settings.closeHour = closeMins / 60;
-            state.settings.maxDailyBookings = maxDaily;
-
-            persistAllData();
-            updateAvailableTimeSlots('owner');
-            updateAvailableTimeSlots('customer');
-            renderCalendar();
-            renderSelectedDayPanel();
-            showToast(`営業時間を ${openVal}〜${closeVal}（最終 ${lastStartVal}・1日最大${maxDaily}枠）に更新しました`);
-        }
-
-        function saveLineTemplateSettings() {
-            const address = (document.getElementById('line-template-address')?.value || '').trim();
-            const mapUrl = (document.getElementById('line-template-map-url')?.value || '').trim();
-            const notice = (document.getElementById('line-template-notice')?.value || '').trim();
-            const footer = (document.getElementById('line-template-footer')?.value || '').trim() || 'Private Salon noa';
-
-            state.lineTemplate = {
-                address,
-                mapUrl,
-                notice,
-                footer
-            };
-
-            persistAllData();
-            showToast('公式LINE案内文の内容を保存しました');
-        }
-
-        function resetLineTemplateSettings() {
-            state.lineTemplate = {
-                address: '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）',
-                mapUrl: 'https://share.google/qblAC8ZQUhbUkIKtB',
-                notice: '※キャンセル・変更は前日18時までに公式LINEからメッセージください。',
-                footer: 'Private Salon noa'
-            };
-            persistAllData();
-            syncHoursAndLineInputs();
-            showToast('公式LINE案内文を初期文面に戻しました');
-        }
-
-        /* ==========================================================================
-           予約時間の自動計算（30分刻み・1日最大3名・施術後30分準備時間）
-           ========================================================================== */
-        function timeToMinutes(timeStr) {
-            const [h, m] = timeStr.split(':').map(Number);
-            return h * 60 + m;
-        }
-
-        function minutesToTime(totalMins) {
-            const h = Math.floor(totalMins / 60);
-            const m = totalMins % 60;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-        }
-
-        function calculateFormTotals(formState) {
-            const isCustom = !!formState.useCustomMenu;
-            const customName = (formState.customMenuName || '').trim() || 'モニター・臨時メニュー';
-            const customDuration = Math.max(10, Number(formState.customDuration) || 60);
-            const customPrice = Math.max(0, Number(formState.customPrice) || 0);
-
-            const menu = isCustom
-                ? {
-                    id: 'custom_temp',
-                    name: customName,
-                    duration: customDuration,
-                    price: customPrice
-                }
-                : (MENUS.find(m => m.id === formState.menuId) || MENUS[0] || {
-                    id: 'default',
-                    name: 'フェイシャルケア',
-                    duration: 60,
-                    price: 9800
-                });
-            const addons = ADDONS.filter(a => formState.addonIds.includes(a.id));
-            const extraNew = formState.type === 'new' ? SALON_INFO.newCustomerExtraMinutes : 0;
-            const addonMins = addons.reduce((sum, a) => sum + a.duration, 0);
-            const treatmentMinutes = menu.duration + extraNew + addonMins;
-
-            const rawAddonPrice = addons.reduce((sum, a) => sum + a.price, 0);
-            const benefitType = formState.benefitType || 'none';
-            let benefitDiscount = 0;
-            let benefitLabel = '';
-
-            if (benefitType === 'discount1000') {
-                benefitDiscount = Math.min(1000, menu.price + rawAddonPrice);
-                benefitLabel = '次回ご予約特典（1,000円割引）';
-            } else if (benefitType === 'free_addon' && addons.length > 0) {
-                benefitDiscount = Math.max(...addons.map(a => a.price));
-                benefitLabel = '次回ご予約特典（オプション0円）';
-            }
-
-            const totalPrice = Math.max(0, menu.price + rawAddonPrice - benefitDiscount);
-            return { menu, addons, treatmentMinutes, totalPrice, benefitType, benefitDiscount, benefitLabel };
-        }
-
-        function getBookingMenuName(booking) {
-            if (booking.customMenuName) return booking.customMenuName;
-            const menu = MENUS.find(m => m.id === booking.menuId);
-            return menu ? menu.name : 'モニター・臨時メニュー';
-        }
-
-        function getAvailableSlotsForDate(dateStr, requiredTreatmentMins, excludeBookingId = null) {
-            const dayInfo = getDayStatus(dateStr);
-            if (!dayInfo.bookable) return [];
-
-            const maxDailyBookings = getActiveMaxDailyBookings();
-            const activeBookings = dayInfo.bookings.filter(b => !excludeBookingId || b.id !== excludeBookingId);
-            if (activeBookings.length >= maxDailyBookings) {
-                return [];
-            }
-
-            const closeMins = getActiveCloseMinutes();
-            const prepMins = SALON_INFO.prepMinutes;
-            const blockedIntervals = [];
-
-            if (state.settings.lunchEnabled && state.settings.lunchStart && state.settings.lunchEnd) {
-                blockedIntervals.push([
-                    timeToMinutes(state.settings.lunchStart),
-                    timeToMinutes(state.settings.lunchEnd)
-                ]);
-            }
-
-            dayInfo.ownerEvents.forEach(ev => {
-                if (ev.allDay) {
-                    blockedIntervals.push([0, 24 * 60]);
-                } else if (ev.start && ev.end) {
-                    const evStart = timeToMinutes(ev.start);
-                    const evEnd = timeToMinutes(ev.end);
-                    if (evEnd > evStart) {
-                        blockedIntervals.push([evStart, evEnd + prepMins]);
-                    }
-                }
-            });
-
-            activeBookings.forEach(b => {
-                const bStart = timeToMinutes(b.startTime);
-                const bEndWithPrep = bStart + b.treatmentMinutes + (b.prepMinutes ?? prepMins);
-                blockedIntervals.push([bStart, bEndWithPrep]);
-            });
-            const openMins = getActiveOpenMinutes();
-            const lastStartMins = Math.min(getActiveLastStartMinutes(), closeMins - requiredTreatmentMins - prepMins);
-            const availableSlots = [];
-
-            for (let start = openMins; start <= lastStartMins; start += SALON_INFO.slotStepMinutes) {
-                const treatmentEnd = start + requiredTreatmentMins;
-                const blockEnd = treatmentEnd + prepMins;
-                if (blockEnd > closeMins) continue;
-                const isConflict = blockedIntervals.some(([bStart, bEnd]) => start < bEnd && blockEnd > bStart);
-                if (!isConflict) {
-                    availableSlots.push({
-                        startTime: minutesToTime(start),
-                        endTime: minutesToTime(treatmentEnd)
-                    });
-                }
-            }
-
-            return availableSlots;
-        }
-
-        /* ==========================================================================
-           UI初期化 & 画面切替
-           ========================================================================== */
-        window.onload = async function () {
-            if (typeof lucide !== 'undefined') {
-                lucide.createIcons();
-            }
-            initSupabaseClient();
-            loadPersistedSettings();
-
-            document.getElementById('book-date').value = state.selectedDateStr;
-            document.getElementById('cust-book-date').value = state.selectedDateStr;
-            document.getElementById('sales-month-picker').value = '2026-12';
-
-            renderMenuSelectors();
-            renderCustomerInformationSection();
-            renderRepeatCustomerSelect();
-            updateAvailableTimeSlots('owner');
-            updateAvailableTimeSlots('customer');
-            renderReviewSection();
-            renderOwnerReviewManager();
-            setupSecurityListeners();
-
-            await loadFromCloudAndRefreshUI();
-            subscribeCloudRealtime();
-        };
-
-        /* ==========================================================================
-           口コミ投稿・表示（最新1件＋アコーディオン）＆ よくあるご質問
-           ========================================================================== */
-        function setReviewRating(starNum) {
-            state.reviewForm.rating = Number(starNum) || 5;
-            updateReviewStarUI();
-        }
-
-        function updateReviewStarUI() {
-            const current = Number(state.reviewForm.rating) || 5;
-            document.querySelectorAll('#review-star-selector .review-star-btn').forEach(btn => {
-                const s = Number(btn.getAttribute('data-star'));
-                if (s <= current) {
-                    btn.classList.remove('text-stone-300');
-                    btn.classList.add('text-noa-gold');
+        function updateCloudSyncStatusUI(statusLabel, timeStr) {
+            const stateEl = document.getElementById('cloud-sync-state-text');
+            const bookingsEl = document.getElementById('cloud-count-bookings');
+            const customersEl = document.getElementById('cloud-count-customers');
+            const reviewsEl = document.getElementById('cloud-count-reviews');
+            const timeEl = document.getElementById('cloud-last-synced-at');
+
+            if (stateEl && statusLabel) stateEl.textContent = statusLabel;
+            if (bookingsEl) bookingsEl.textContent = String((state.bookings || []).length);
+            if (customersEl) customersEl.textContent = String((state.customers || []).length);
+            if (reviewsEl) reviewsEl.textContent = String((state.reviews || []).length);
+            if (timeEl) {
+                if (timeStr) {
+                    timeEl.textContent = timeStr;
                 } else {
-                    btn.classList.remove('text-noa-gold');
-                    btn.classList.add('text-stone-300');
+                    try {
+                        const savedTime = localStorage.getItem('noa_salon_last_cloud_sync_time_v1');
+                        if (savedTime) timeEl.textContent = savedTime;
+                    } catch (e) {}
                 }
-            });
+            }
         }
 
-        function renderStarsText(rating) {
-            const n = Math.max(1, Math.min(5, Number(rating) || 5));
-            return '★'.repeat(n) + '☆'.repeat(5 - n);
+        function updateOwnerPin() {
+            const input = document.getElementById('new-owner-pin-input');
+            const val = (input?.value || '').trim();
+            if (!/^\d{4}$/.test(val)) {
+                showToast('暗証番号は半角数字4桁で入力してください', 'error');
+                return;
+            }
+            state.security.ownerPin = val;
+            const disp = document.getElementById('current-pin-display');
+            if (disp) disp.textContent = val;
+            input.value = '';
+            persistAllData();
+            showToast('オーナー暗証番号を更新しました');
         }
 
-        function escapeHtmlText(str) {
-            return String(str || '')
+        function escapeHtmlText(text) {
+            return String(text ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -2450,11 +1903,1707 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function parseDateStr(dateStr) {
+            const match = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return new Date(2026, 11, 2);
+            return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        }
+
+        function formatDateStr(dateObj) {
+            const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+            if (Number.isNaN(d.getTime())) return '2026-12-02';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function timeToMinutes(timeStr) {
+            const match = String(timeStr || '').match(/^(\d{1,2}):(\d{2})$/);
+            if (!match) return 0;
+            return Number(match[1]) * 60 + Number(match[2]);
+        }
+
+        function minutesToTime(totalMins) {
+            const clamped = Math.max(0, Number(totalMins) || 0);
+            const h = Math.floor(clamped / 60);
+            const m = clamped % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function getActiveMaxDailyBookings() {
+            const val = Number(document.getElementById('setting-max-daily-bookings')?.value || state.settings?.maxDailyBookings || SALON_INFO.maxDailyBookings || 3);
+            return val > 0 ? val : 3;
+        }
+
+        function getDayStatus(dateStr) {
+            const d = parseDateStr(dateStr);
+            const dayOfWeek = d.getDay();
+            const override = state.dayOverrides[dateStr];
+            const dayBookings = (state.bookings || []).filter(b => b.date === dateStr && b.status !== 'cancelled');
+            const dayOwnerEvents = (state.ownerEvents || []).filter(ev => ev.date === dateStr);
+            const hasAllDayOwnerEvent = dayOwnerEvents.some(ev => !!ev.allDay);
+
+            if (override === 'closed') {
+                return { status: 'closed', label: '予約不可/臨時休', reason: '臨時休業・予約不可に設定されています', bookable: false, bookings: dayBookings, ownerEvents: dayOwnerEvents };
+            }
+            if (hasAllDayOwnerEvent) {
+                return { status: 'owner_event', label: 'オーナー予定', reason: 'オーナー予定のため終日受付停止中', bookable: false, bookings: dayBookings, ownerEvents: dayOwnerEvents };
+            }
+            if (override !== 'open' && (dayOfWeek === 0 || dayOfWeek === 1)) {
+                return { status: 'regular_holiday', label: '定休日(日･月)', reason: '定休日（日・月曜）です', bookable: false, bookings: dayBookings, ownerEvents: dayOwnerEvents };
+            }
+            if (dayOwnerEvents.length > 0) {
+                return { status: 'owner_event', label: 'オーナー予定あり', reason: '一部時間帯にオーナー予定があります', bookable: true, bookings: dayBookings, ownerEvents: dayOwnerEvents };
+            }
+            if (dayBookings.length > 0) {
+                return { status: 'booked', label: '予約あり', reason: '', bookable: true, bookings: dayBookings, ownerEvents: dayOwnerEvents };
+            }
+            return { status: 'open', label: '予約可能', reason: '', bookable: true, bookings: dayBookings, ownerEvents: dayOwnerEvents };
+        }
+
+        function getBookingMenuName(booking) {
+            if (!booking) return '';
+            if (booking.customMenuName) return booking.customMenuName;
+            const found = MENUS.find(m => m.id === booking.menuId);
+            return found ? found.name : 'フェイシャルメニュー';
+        }
+
+        function calculateFormTotals(formState) {
+            const useCustom = !!(formState && formState.useCustomMenu);
+            const customMenu = {
+                id: 'custom_temp',
+                name: (formState?.customMenuName || '').trim() || 'モニター・臨時メニュー',
+                duration: Math.max(10, Number(formState?.customDuration) || 60),
+                price: Math.max(0, Number(formState?.customPrice) || 0)
+            };
+            const menu = useCustom ? customMenu : (MENUS.find(m => m.id === formState?.menuId) || MENUS[0] || customMenu);
+            const selectedAddons = ADDONS.filter(a => Array.isArray(formState?.addonIds) && formState.addonIds.includes(a.id));
+
+            const addonMins = selectedAddons.reduce((sum, a) => sum + (Number(a.duration) || 0), 0);
+            const newExtraMins = formState?.type === 'new' ? SALON_INFO.newCustomerExtraMinutes : 0;
+            const treatmentMinutes = (Number(menu.duration) || 60) + addonMins + newExtraMins;
+
+            const rawAddonPrice = selectedAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+            let discount = 0;
+            if (formState?.benefitType === 'discount1000') {
+                discount = 1000;
+            } else if (formState?.benefitType === 'free_addon' && selectedAddons.length > 0) {
+                discount = Math.max(...selectedAddons.map(a => Number(a.price) || 0));
+            }
+            const totalPrice = Math.max(0, (Number(menu.price) || 0) + rawAddonPrice - discount);
+
+            return { menu, addons: selectedAddons, treatmentMinutes, totalPrice };
+        }
+
+        function getAvailableSlotsForDate(dateStr, treatmentMinutes, excludeBookingId = null) {
+            const info = getDayStatus(dateStr);
+            const maxDailyBookings = getActiveMaxDailyBookings();
+            const activeBookings = info.bookings.filter(b => b.id !== excludeBookingId);
+
+            if (!info.bookable || activeBookings.length >= maxDailyBookings) {
+                return [];
+            }
+
+            const openMins = Number(state.settings?.openHour ?? SALON_INFO.openHour) * 60;
+            const closeMins = Number(state.settings?.closeHour ?? SALON_INFO.closeHour) * 60;
+            const lastStartMins = Number(state.settings?.lastStartMinutes ?? SALON_INFO.lastStartMinutes);
+            const stepMins = SALON_INFO.slotStepMinutes;
+            const prepMins = SALON_INFO.prepMinutes;
+            const reqDuration = Math.max(10, Number(treatmentMinutes) || 60);
+
+            const blockedIntervals = [];
+            activeBookings.forEach(b => {
+                const startM = timeToMinutes(b.startTime);
+                const endM = startM + (Number(b.treatmentMinutes) || 60) + (Number(b.prepMinutes ?? prepMins) || prepMins);
+                blockedIntervals.push([startM, endM]);
+            });
+
+            info.ownerEvents.forEach(ev => {
+                if (ev.allDay) {
+                    blockedIntervals.push([openMins, closeMins]);
+                } else {
+                    const evStart = Math.max(openMins, timeToMinutes(ev.start) - prepMins);
+                    const evEnd = Math.min(closeMins, timeToMinutes(ev.end) + prepMins);
+                    if (evEnd > evStart) blockedIntervals.push([evStart, evEnd]);
+                }
+            });
+
+            if (state.settings?.lunchEnabled) {
+                const lStart = timeToMinutes(state.settings.lunchStart);
+                const lEnd = timeToMinutes(state.settings.lunchEnd);
+                if (lEnd > lStart) blockedIntervals.push([lStart, lEnd]);
+            }
+
+            const slots = [];
+            for (let m = openMins; m <= lastStartMins; m += stepMins) {
+                const finishWithPrep = m + reqDuration + prepMins;
+                if (finishWithPrep > closeMins) continue;
+
+                const overlaps = blockedIntervals.some(([bs, be]) => m < be && finishWithPrep > bs);
+                if (!overlaps) {
+                    slots.push({
+                        startTime: minutesToTime(m),
+                        endTime: minutesToTime(m + reqDuration)
+                    });
+                }
+            }
+            return slots;
+        }
+
+        /* ==========================================================================
+           メニュー・オプション選択＆管理描画
+           ========================================================================== */
+        function renderMenuSelectors() {
+            const ownerMenuContainer = document.getElementById('menu-options-container');
+            const ownerAddonContainer = document.getElementById('addon-options-container');
+            const custMenuContainer = document.getElementById('cust-menu-list');
+            const custAddonContainer = document.getElementById('cust-addon-list');
+
+            if (ownerMenuContainer) {
+                ownerMenuContainer.innerHTML = MENUS.map(m => {
+                    const selected = !state.ownerForm.useCustomMenu && state.ownerForm.menuId === m.id;
+                    return `
+                        <button type="button" onclick="selectOwnerMenu('${escapeHtmlText(m.id)}')" class="w-full p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${selected ? 'border-2 border-noa-gold bg-noa-goldLight/40' : 'border-noa-border bg-noa-ivory/50 hover:border-noa-gold/60'}">
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-noa-text truncate">${escapeHtmlText(m.name)}</div>
+                                <div class="text-[10px] text-noa-muted mt-0.5">${Number(m.duration)}分</div>
+                            </div>
+                            <span class="text-xs font-semibold text-noa-goldDark shrink-0">¥${Number(m.price).toLocaleString()}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (ownerAddonContainer) {
+                ownerAddonContainer.innerHTML = ADDONS.map(a => {
+                    const checked = state.ownerForm.addonIds.includes(a.id);
+                    return `
+                        <button type="button" onclick="toggleOwnerAddon('${escapeHtmlText(a.id)}')" class="w-full px-3 py-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${checked ? 'border-2 border-noa-gold bg-noa-goldLight/40' : 'border-noa-border bg-white hover:border-noa-gold/60'}">
+                            <span class="text-xs font-medium text-noa-text">${escapeHtmlText(a.name)}（+${Number(a.duration)}分）</span>
+                            <span class="text-xs font-semibold text-noa-goldDark">+¥${Number(a.price).toLocaleString()}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (custMenuContainer) {
+                custMenuContainer.innerHTML = MENUS.map(m => {
+                    const selected = state.custForm.menuId === m.id;
+                    const imgSrc = m.photoUrl || 'https://placehold.co/160x160/F8F6F2/A88B63?text=noa';
+                    return `
+                        <div onclick="selectCustMenu('${escapeHtmlText(m.id)}')" class="cursor-pointer p-3 rounded-2xl border transition-all flex items-start gap-3 ${selected ? 'border-2 border-noa-gold bg-noa-goldLight/40 shadow-xs' : 'border-noa-border bg-noa-ivory/40 hover:border-noa-gold/60'}">
+                            <img src="${escapeHtmlText(imgSrc)}" alt="${escapeHtmlText(m.name)}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/F8F6F2/A88B63?text=noa';" class="w-16 h-16 rounded-xl object-cover border border-noa-border/60 shrink-0 bg-white">
+                            <div class="flex-1 min-w-0 space-y-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-semibold text-noa-text leading-snug">${escapeHtmlText(m.name)}</span>
+                                    <span class="text-xs font-semibold text-noa-goldDark shrink-0">¥${Number(m.price).toLocaleString()}</span>
+                                </div>
+                                <p class="text-[10px] text-noa-muted">${Number(m.duration)}分（頭皮マッサージ・美容液パック付）</p>
+                                <p class="text-[10px] text-noa-text/80 leading-relaxed line-clamp-3">${escapeHtmlText(m.desc || '')}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (custAddonContainer) {
+                custAddonContainer.innerHTML = ADDONS.map(a => {
+                    const checked = state.custForm.addonIds.includes(a.id);
+                    return `
+                        <button type="button" onclick="toggleCustAddon('${escapeHtmlText(a.id)}')" class="w-full px-3.5 py-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${checked ? 'border-2 border-noa-gold bg-noa-goldLight/40' : 'border-noa-border bg-noa-ivory/50 hover:border-noa-gold/60'}">
+                            <span class="text-xs font-medium text-noa-text">${escapeHtmlText(a.name)}（+${Number(a.duration)}分）</span>
+                            <span class="text-xs font-semibold text-noa-goldDark">+¥${Number(a.price).toLocaleString()}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            updateFormPriceAndDurationUI('owner');
+            updateFormPriceAndDurationUI('customer');
+        }
+
+        function updateFormPriceAndDurationUI(target) {
+            const formState = target === 'owner' ? state.ownerForm : state.custForm;
+            const totals = calculateFormTotals(formState);
+
+            if (target === 'owner') {
+                const badge = document.getElementById('total-duration-badge');
+                const priceEl = document.getElementById('book-total-price');
+                if (badge) badge.textContent = `合計所要: ${totals.treatmentMinutes}分 (+施術後準備30分)`;
+                if (priceEl) priceEl.textContent = `¥${totals.totalPrice.toLocaleString()}`;
+            } else {
+                const priceEl = document.getElementById('cust-total-price');
+                if (priceEl) priceEl.textContent = `¥${totals.totalPrice.toLocaleString()}`;
+            }
+        }
+
+        function selectBookingType(type) {
+            state.ownerForm.type = type;
+            const chkNew = document.getElementById('chk-new');
+            const chkRepeat = document.getElementById('chk-repeat');
+            const cardNew = document.getElementById('type-card-new');
+            const cardRepeat = document.getElementById('type-card-repeat');
+            const boxNew = document.getElementById('customer-input-new');
+            const boxRepeat = document.getElementById('customer-input-repeat');
+
+            if (chkNew) chkNew.checked = type === 'new';
+            if (chkRepeat) chkRepeat.checked = type === 'repeat';
+            if (cardNew) cardNew.className = type === 'new'
+                ? 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5'
+                : 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
+            if (cardRepeat) cardRepeat.className = type === 'repeat'
+                ? 'cursor-pointer rounded-2xl p-3 border-2 border-noa-gold bg-noa-goldLight/40 transition-all flex items-start gap-2.5'
+                : 'cursor-pointer rounded-2xl p-3 border border-noa-border bg-noa-ivory/50 transition-all flex items-start gap-2.5';
+            if (boxNew) boxNew.classList.toggle('hidden', type !== 'new');
+            if (boxRepeat) boxRepeat.classList.toggle('hidden', type !== 'repeat');
+
+            updateFormPriceAndDurationUI('owner');
+            updateAvailableTimeSlots('owner');
+        }
+
+        function selectCustomerFormType(type) {
+            state.custForm.type = type;
+            const btnNew = document.getElementById('cust-btn-new');
+            const btnRepeat = document.getElementById('cust-btn-repeat');
+            if (btnNew) btnNew.className = type === 'new'
+                ? 'p-3 rounded-2xl border-2 border-noa-gold bg-noa-goldLight/40 text-left transition-all'
+                : 'p-3 rounded-2xl border border-noa-border bg-noa-ivory/50 text-left transition-all';
+            if (btnRepeat) btnRepeat.className = type === 'repeat'
+                ? 'p-3 rounded-2xl border-2 border-noa-gold bg-noa-goldLight/40 text-left transition-all'
+                : 'p-3 rounded-2xl border border-noa-border bg-noa-ivory/50 text-left transition-all';
+
+            updateFormPriceAndDurationUI('customer');
+            updateAvailableTimeSlots('customer');
+        }
+
+        function selectOwnerMenu(menuId) {
+            state.ownerForm.useCustomMenu = false;
+            const chk = document.getElementById('chk-owner-custom-menu');
+            const fields = document.getElementById('owner-custom-menu-fields');
+            if (chk) chk.checked = false;
+            if (fields) fields.classList.add('hidden');
+            state.ownerForm.menuId = menuId;
+            renderMenuSelectors();
+            updateAvailableTimeSlots('owner');
+        }
+
+        function selectCustMenu(menuId) {
+            state.custForm.menuId = menuId;
+            renderMenuSelectors();
+            updateAvailableTimeSlots('customer');
+        }
+
+        function toggleOwnerAddon(addonId) {
+            const idx = state.ownerForm.addonIds.indexOf(addonId);
+            if (idx >= 0) state.ownerForm.addonIds.splice(idx, 1);
+            else state.ownerForm.addonIds.push(addonId);
+            renderMenuSelectors();
+            updateAvailableTimeSlots('owner');
+        }
+
+        function toggleCustAddon(addonId) {
+            const idx = state.custForm.addonIds.indexOf(addonId);
+            if (idx >= 0) state.custForm.addonIds.splice(idx, 1);
+            else state.custForm.addonIds.push(addonId);
+            renderMenuSelectors();
+            updateAvailableTimeSlots('customer');
+        }
+
+        function toggleOwnerCustomMenu(checked) {
+            state.ownerForm.useCustomMenu = !!checked;
+            const fields = document.getElementById('owner-custom-menu-fields');
+            if (fields) fields.classList.toggle('hidden', !checked);
+            onOwnerCustomMenuInput();
+        }
+
+        function onOwnerCustomMenuInput() {
+            state.ownerForm.customMenuName = (document.getElementById('owner-custom-menu-name')?.value || '').trim();
+            state.ownerForm.customDuration = Math.max(10, Number(document.getElementById('owner-custom-menu-duration')?.value) || 60);
+            state.ownerForm.customPrice = Math.max(0, Number(document.getElementById('owner-custom-menu-price')?.value) || 0);
+            updateFormPriceAndDurationUI('owner');
+            updateAvailableTimeSlots('owner');
+        }
+
+        function selectOwnerBenefit(benefitType) {
+            state.ownerForm.benefitType = benefitType;
+            ['none', 'discount1000', 'free_addon'].forEach(k => {
+                const btn = document.getElementById(`benefit-btn-${k}`);
+                if (!btn) return;
+                if (k === benefitType) {
+                    btn.className = btn.className.replace('border border-noa-border bg-white', 'border-2 border-noa-gold bg-noa-goldLight/40');
+                } else {
+                    btn.className = btn.className.replace('border-2 border-noa-gold bg-noa-goldLight/40', 'border border-noa-border bg-white');
+                }
+            });
+            updateFormPriceAndDurationUI('owner');
+        }
+
+        function handleMenuImageUpload(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                const hiddenEl = document.getElementById('new-menu-image-data');
+                const previewBox = document.getElementById('new-menu-image-preview');
+                const previewImg = document.getElementById('new-menu-preview-img');
+                const fileNameEl = document.getElementById('new-menu-file-name');
+                if (hiddenEl) hiddenEl.value = dataUrl;
+                if (previewImg) previewImg.src = dataUrl;
+                if (fileNameEl) fileNameEl.textContent = file.name;
+                if (previewBox) previewBox.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearNewMenuImage() {
+            const fileInput = document.getElementById('new-menu-image-file');
+            const hiddenEl = document.getElementById('new-menu-image-data');
+            const previewBox = document.getElementById('new-menu-image-preview');
+            if (fileInput) fileInput.value = '';
+            if (hiddenEl) hiddenEl.value = '';
+            if (previewBox) previewBox.classList.add('hidden');
+        }
+
+        function addCustomMenu() {
+            const name = (document.getElementById('new-menu-name')?.value || '').trim();
+            const duration = Math.max(10, Number(document.getElementById('new-menu-duration')?.value) || 60);
+            const price = Math.max(0, Number(document.getElementById('new-menu-price')?.value) || 0);
+            const desc = (document.getElementById('new-menu-desc')?.value || '').trim();
+            const photoUrl = (document.getElementById('new-menu-image-data')?.value || '').trim() || 'https://placehold.co/160x160/F8F6F2/A88B63?text=noa';
+
+            if (!name) {
+                showToast('メニュー名を入力してください', 'error');
+                return;
+            }
+
+            MENUS.push({
+                id: 'm_' + Date.now(),
+                name,
+                desc: desc || `${name}（${duration}分）`,
+                durationLabel: `${duration}分`,
+                priceLabel: `¥${price.toLocaleString()}（税込）`,
+                photoUrl,
+                photoText: name,
+                duration,
+                price
+            });
+
+            document.getElementById('new-menu-name').value = '';
+            document.getElementById('new-menu-desc').value = '';
+            clearNewMenuImage();
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('新しいメニューを追加しました');
+        }
+
+        function moveCustomMenu(index, delta) {
+            const targetIdx = index + delta;
+            if (targetIdx < 0 || targetIdx >= MENUS.length) return;
+            const [item] = MENUS.splice(index, 1);
+            MENUS.splice(targetIdx, 0, item);
+            persistAllData();
+            refreshAllRenderedViews();
+        }
+
+        function deleteCustomMenu(menuId) {
+            if (MENUS.length <= 1) {
+                showToast('最低1つのメニューが必要です', 'error');
+                return;
+            }
+            const idx = MENUS.findIndex(m => m.id === menuId);
+            if (idx >= 0) MENUS.splice(idx, 1);
+            if (state.ownerForm.menuId === menuId) state.ownerForm.menuId = MENUS[0].id;
+            if (state.custForm.menuId === menuId) state.custForm.menuId = MENUS[0].id;
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('メニューを削除しました');
+        }
+
+        function renderCustomMenuManager() {
+            const listEl = document.getElementById('custom-menu-list');
+            if (!listEl) return;
+            listEl.innerHTML = MENUS.map((m, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-noa-border/70 text-xs">
+                    <div class="min-w-0">
+                        <div class="font-medium text-noa-text truncate">${escapeHtmlText(m.name)}</div>
+                        <div class="text-[10px] text-noa-muted">${Number(m.duration)}分 / ¥${Number(m.price).toLocaleString()}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="moveCustomMenu(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-noa-ivory border border-noa-border text-[10px]">↑</button>
+                        <button type="button" onclick="moveCustomMenu(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-noa-ivory border border-noa-border text-[10px]">↓</button>
+                        <button type="button" onclick="deleteCustomMenu('${escapeHtmlText(m.id)}')" class="px-2 py-0.5 rounded bg-noa-rose/15 text-red-700 text-[10px]">削除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addCustomAddon() {
+            const name = (document.getElementById('new-addon-name')?.value || '').trim();
+            const duration = Math.max(5, Number(document.getElementById('new-addon-duration')?.value) || 10);
+            const price = Math.max(0, Number(document.getElementById('new-addon-price')?.value) || 0);
+            if (!name) {
+                showToast('オプション名を入力してください', 'error');
+                return;
+            }
+            ADDONS.push({
+                id: 'a_' + Date.now(),
+                name,
+                duration,
+                price
+            });
+            document.getElementById('new-addon-name').value = '';
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('新しいオプションを追加しました');
+        }
+
+        function moveCustomAddon(index, delta) {
+            const targetIdx = index + delta;
+            if (targetIdx < 0 || targetIdx >= ADDONS.length) return;
+            const [item] = ADDONS.splice(index, 1);
+            ADDONS.splice(targetIdx, 0, item);
+            persistAllData();
+            refreshAllRenderedViews();
+        }
+
+        function deleteCustomAddon(addonId) {
+            const idx = ADDONS.findIndex(a => a.id === addonId);
+            if (idx >= 0) ADDONS.splice(idx, 1);
+            state.ownerForm.addonIds = state.ownerForm.addonIds.filter(id => id !== addonId);
+            state.custForm.addonIds = state.custForm.addonIds.filter(id => id !== addonId);
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('オプションを削除しました');
+        }
+
+        function renderCustomAddonManager() {
+            const listEl = document.getElementById('custom-addon-list');
+            if (!listEl) return;
+            listEl.innerHTML = ADDONS.map((a, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-noa-border/70 text-xs">
+                    <div class="min-w-0">
+                        <div class="font-medium text-noa-text truncate">${escapeHtmlText(a.name)}</div>
+                        <div class="text-[10px] text-noa-muted">+${Number(a.duration)}分 / +¥${Number(a.price).toLocaleString()}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="moveCustomAddon(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-noa-ivory border border-noa-border text-[10px]">↑</button>
+                        <button type="button" onclick="moveCustomAddon(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-noa-ivory border border-noa-border text-[10px]">↓</button>
+                        <button type="button" onclick="deleteCustomAddon('${escapeHtmlText(a.id)}')" class="px-2 py-0.5 rounded bg-noa-rose/15 text-red-700 text-[10px]">削除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           INFORMATION（お知らせ・キャンペーン）管理
+           ========================================================================== */
+        function saveInformationItem() {
+            const editId = (document.getElementById('info-edit-id')?.value || '').trim();
+            const tag = (document.getElementById('info-form-tag')?.value || '').trim();
+            const title = (document.getElementById('info-form-title')?.value || '').trim();
+            const body = (document.getElementById('info-form-body')?.value || '').trim();
+            const published = !!document.getElementById('info-form-published')?.checked;
+
+            if (!title || !body) {
+                showToast('お知らせタイトルと内容を入力してください', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = state.informations.findIndex(item => item.id === editId);
+                if (idx >= 0) {
+                    state.informations[idx] = {
+                        ...state.informations[idx],
+                        tag,
+                        title,
+                        body,
+                        published,
+                        updatedAt: formatDateStr(new Date())
+                    };
+                }
+            } else {
+                state.informations.unshift({
+                    id: 'info_' + Date.now(),
+                    tag,
+                    title,
+                    body,
+                    published,
+                    updatedAt: formatDateStr(new Date())
+                });
+            }
+
+            resetInformationForm();
+            persistAllData();
+            renderOwnerInformationManager();
+            renderCustomerInformationSection();
+            showToast('お知らせを保存しました');
+        }
+
+        function editInformationItem(id) {
+            const item = (state.informations || []).find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('info-edit-id').value = item.id;
+            document.getElementById('info-form-tag').value = item.tag || '';
+            document.getElementById('info-form-title').value = item.title || '';
+            document.getElementById('info-form-body').value = item.body || '';
+            document.getElementById('info-form-published').checked = !!item.published;
+            document.getElementById('info-editing-badge')?.classList.remove('hidden');
+            document.getElementById('info-cancel-edit-btn')?.classList.remove('hidden');
+            document.getElementById('info-submit-btn').textContent = 'お知らせを更新する';
+        }
+
+        function resetInformationForm() {
+            document.getElementById('info-edit-id').value = '';
+            document.getElementById('info-form-tag').value = '';
+            document.getElementById('info-form-title').value = '';
+            document.getElementById('info-form-body').value = '';
+            document.getElementById('info-form-published').checked = true;
+            document.getElementById('info-editing-badge')?.classList.add('hidden');
+            document.getElementById('info-cancel-edit-btn')?.classList.add('hidden');
+            const submitBtn = document.getElementById('info-submit-btn');
+            if (submitBtn) submitBtn.textContent = '＋ お知らせを登録する';
+        }
+
+        function deleteInformationItem(id) {
+            state.informations = (state.informations || []).filter(i => i.id !== id);
+            persistAllData();
+            renderOwnerInformationManager();
+            renderCustomerInformationSection();
+            showToast('お知らせを削除しました');
+        }
+
+        function renderOwnerInformationManager() {
+            const listEl = document.getElementById('owner-information-list');
+            if (!listEl) return;
+            const list = state.informations || [];
+            if (list.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] text-noa-muted text-center py-2">登録されたお知らせはありません</p>`;
+                return;
+            }
+            listEl.innerHTML = list.map(item => `
+                <div class="p-2.5 rounded-xl bg-white border border-noa-border/70 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-[10px] px-2 py-0.5 rounded-full ${item.published ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'} font-medium shrink-0">
+                                ${item.published ? '掲載中' : '非公開'}
+                            </span>
+                            <span class="font-semibold text-noa-text truncate">${escapeHtmlText(item.title)}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="editInformationItem('${escapeHtmlText(item.id)}')" class="px-2 py-0.5 rounded bg-noa-goldLight text-noa-goldDark text-[10px] font-medium">編集</button>
+                            <button type="button" onclick="deleteInformationItem('${escapeHtmlText(item.id)}')" class="px-2 py-0.5 rounded bg-noa-rose/15 text-red-700 text-[10px] font-medium">削除</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-noa-muted whitespace-pre-line leading-relaxed">${escapeHtmlText(item.body)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderCustomerInformationSection() {
+            const sec = document.getElementById('customer-information-section');
+            const listEl = document.getElementById('customer-information-list');
+            const countEl = document.getElementById('customer-information-count');
+            if (!sec || !listEl) return;
+
+            const published = (state.informations || []).filter(i => !!i.published);
+            if (published.length === 0) {
+                sec.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            sec.classList.remove('hidden');
+            if (countEl) countEl.textContent = `${published.length}件`;
+            listEl.innerHTML = published.map(item => `
+                <div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-gold/40 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        ${item.tag ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-noa-gold text-white font-medium">${escapeHtmlText(item.tag)}</span>` : '<span></span>'}
+                        <span class="text-[10px] text-noa-muted">${escapeHtmlText(item.updatedAt || '')}</span>
+                    </div>
+                    <h4 class="text-xs font-semibold text-noa-text">${escapeHtmlText(item.title)}</h4>
+                    <p class="text-[11px] text-noa-text/90 whitespace-pre-line leading-relaxed">${escapeHtmlText(item.body)}</p>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           カレンダー・空き枠・予約登録・詳細
+           ========================================================================== */
+        function setCalendarView(view) {
+            state.calendarView = view;
+            ['month', 'week', 'day'].forEach(v => {
+                const btn = document.getElementById(`cal-btn-${v}`);
+                if (!btn) return;
+                btn.className = v === view
+                    ? 'cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-noa-text shadow-sm transition-all'
+                    : 'cal-view-btn px-3 py-1.5 rounded-xl text-xs font-medium text-noa-muted hover:text-noa-text transition-all';
+            });
+            renderCalendar();
+        }
+
+        function navigateCalendar(delta) {
+            const d = new Date(state.currentDate.getFullYear(), state.currentDate.getMonth(), 1);
+            if (state.calendarView === 'month') {
+                d.setMonth(d.getMonth() + delta);
+            } else if (state.calendarView === 'week') {
+                const cur = parseDateStr(state.selectedDateStr);
+                cur.setDate(cur.getDate() + delta * 7);
+                state.selectedDateStr = formatDateStr(cur);
+                d.setFullYear(cur.getFullYear(), cur.getMonth(), 1);
+            } else {
+                const cur = parseDateStr(state.selectedDateStr);
+                cur.setDate(cur.getDate() + delta);
+                state.selectedDateStr = formatDateStr(cur);
+                d.setFullYear(cur.getFullYear(), cur.getMonth(), 1);
+            }
+            state.currentDate = d;
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function goToToday() {
+            const todayStr = formatDateStr(new Date());
+            const d = parseDateStr(todayStr);
+            state.currentDate = new Date(d.getFullYear(), d.getMonth(), 1);
+            state.selectedDateStr = todayStr;
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function selectCalendarDate(dateStr) {
+            state.selectedDateStr = dateStr;
+            const bookDateEl = document.getElementById('book-date');
+            const custDateEl = document.getElementById('cust-book-date');
+            if (bookDateEl) bookDateEl.value = dateStr;
+            if (custDateEl) custDateEl.value = dateStr;
+            renderCalendar();
+            renderSelectedDayPanel();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+        }
+
+        function renderCalendar() {
+            const titleEl = document.getElementById('calendar-title');
+            const container = document.getElementById('calendar-container');
+            if (!container) return;
+
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth();
+            if (titleEl) titleEl.textContent = `${year}年 ${month + 1}月`;
+
+            const maxDaily = getActiveMaxDailyBookings();
+            const firstDay = new Date(year, month, 1);
+            const startWeekday = firstDay.getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const headers = ['日', '月', '火', '水', '木', '金', '土'];
+            let html = `<div class="grid grid-cols-7 gap-1 text-center mb-2">`;
+            headers.forEach((h, idx) => {
+                const cls = idx === 0 ? 'text-noa-rose' : idx === 6 ? 'text-noa-slate' : 'text-noa-muted';
+                html += `<div class="text-[11px] font-medium ${cls}">${h}</div>`;
+            });
+            html += `</div><div class="grid grid-cols-7 gap-1">`;
+
+            for (let i = 0; i < startWeekday; i++) {
+                html += `<div class="h-14 rounded-xl bg-noa-ivory/30"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const info = getDayStatus(dateStr);
+                const isSelected = state.selectedDateStr === dateStr;
+                const count = info.bookings.length;
+
+                let cellStyle = 'bg-white border-noa-border/70 text-noa-text';
+                let dotColor = 'bg-noa-gold/40';
+                if (info.status === 'closed') {
+                    cellStyle = 'bg-noa-rose/15 border-noa-rose/40 text-red-900';
+                    dotColor = 'bg-noa-rose';
+                } else if (info.status === 'regular_holiday') {
+                    cellStyle = 'bg-stone-100 border-stone-200 text-stone-400';
+                    dotColor = 'bg-stone-300';
+                } else if (info.status === 'owner_event' && !info.bookable) {
+                    cellStyle = 'bg-slate-100 border-slate-300 text-slate-700';
+                    dotColor = 'bg-noa-slate';
+                } else if (count > 0) {
+                    cellStyle = 'bg-noa-goldLight/50 border-noa-gold/60 text-noa-text';
+                    dotColor = 'bg-noa-gold';
+                }
+
+                const ringClass = isSelected ? 'ring-2 ring-noa-goldDark border-noa-goldDark' : '';
+                html += `
+                    <button type="button" onclick="selectCalendarDate('${dateStr}')" class="h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition-all active:scale-95 ${cellStyle} ${ringClass}">
+                        <span class="text-xs font-semibold leading-none mt-0.5">${day}</span>
+                        <span class="text-[9px] leading-none font-medium">${info.bookable ? `${count}/${maxDaily}名` : info.label.slice(0, 4)}</span>
+                        <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                    </button>
+                `;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderSelectedDayPanel() {
+            const panel = document.getElementById('selected-day-panel');
+            if (!panel) return;
+            const dateStr = state.selectedDateStr || '2026-12-02';
+            const info = getDayStatus(dateStr);
+            const maxDaily = getActiveMaxDailyBookings();
+
+            let bookingsHtml = '';
+            if (info.bookings.length === 0) {
+                bookingsHtml = `<p class="text-xs text-noa-muted py-1">この日のご予約はありません</p>`;
+            } else {
+                bookingsHtml = info.bookings.map(b => {
+                    const endMins = timeToMinutes(b.startTime) + (Number(b.treatmentMinutes) || 60);
+                    return `
+                        <div onclick="openBookingDetailModal('${escapeHtmlText(b.id)}')" class="cursor-pointer p-3 rounded-2xl bg-noa-ivory/80 hover:bg-noa-goldLight/50 border border-noa-border/70 flex items-center justify-between gap-2 transition-all">
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-noa-text">${escapeHtmlText(b.startTime)}〜${minutesToTime(endMins)}　${escapeHtmlText(b.customerName)}様</div>
+                                <div class="text-[11px] text-noa-muted truncate">${escapeHtmlText(getBookingMenuName(b))}（¥${Number(b.totalPrice || 0).toLocaleString()}）</div>
+                            </div>
+                            <span class="text-[10px] px-2 py-1 rounded-full bg-white border border-noa-border text-noa-goldDark font-medium shrink-0">詳細</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            let ownerEventsHtml = '';
+            if (info.ownerEvents.length > 0) {
+                ownerEventsHtml = `
+                    <div class="space-y-1.5 pt-2 border-t border-noa-border/60">
+                        <p class="text-[11px] font-semibold text-noa-slate">オーナー専用予定</p>
+                        ${info.ownerEvents.map(ev => `
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                <div>
+                                    <span class="font-semibold text-slate-800">[${escapeHtmlText(ev.category)}]</span>
+                                    <span class="text-slate-600">${ev.allDay ? '終日' : `${escapeHtmlText(ev.start)}〜${escapeHtmlText(ev.end)}`}</span>
+                                    ${ev.memo ? `<div class="text-[11px] text-slate-500">${escapeHtmlText(ev.memo)}</div>` : ''}
+                                </div>
+                                <button type="button" onclick="deleteOwnerEvent('${escapeHtmlText(ev.id)}')" class="px-2 py-1 rounded-lg bg-noa-rose/15 text-red-700 text-[10px] font-medium">削除</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            panel.innerHTML = `
+                <div class="flex items-center justify-between border-b border-noa-border/60 pb-2.5">
+                    <div>
+                        <div class="text-sm font-semibold text-noa-text">${escapeHtmlText(dateStr)}</div>
+                        <div class="text-[11px] text-noa-muted">${escapeHtmlText(info.label)}（${info.bookings.length}/${maxDaily}名）</div>
+                    </div>
+                    <button type="button" onclick="openDayConfigModal('${dateStr}')" class="px-3 py-1.5 rounded-xl bg-noa-goldLight text-noa-goldDark hover:bg-noa-gold hover:text-white text-xs font-medium transition-all">
+                        営業・予定設定
+                    </button>
+                </div>
+                <div class="space-y-2">${bookingsHtml}</div>
+                ${ownerEventsHtml}
+            `;
+        }
+
+        function updateAvailableTimeSlots(target) {
+            const isOwner = target === 'owner';
+            const dateInputId = isOwner ? 'book-date' : 'cust-book-date';
+            const slotsContainerId = isOwner ? 'owner-time-slots' : 'cust-time-slots';
+            const alertId = isOwner ? 'date-status-alert' : 'cust-date-alert';
+
+            const dateStr = document.getElementById(dateInputId)?.value || state.selectedDateStr || '2026-12-02';
+            const formState = isOwner ? state.ownerForm : state.custForm;
+            const totals = calculateFormTotals(formState);
+            const slots = getAvailableSlotsForDate(dateStr, totals.treatmentMinutes);
+
+            const alertEl = document.getElementById(alertId);
+            const container = document.getElementById(slotsContainerId);
+            const info = getDayStatus(dateStr);
+
+            if (alertEl) {
+                if (!info.bookable) {
+                    alertEl.textContent = info.reason || 'この日は予約受付対象外です';
+                    alertEl.classList.remove('hidden');
+                } else if (slots.length === 0) {
+                    alertEl.textContent = 'ご希望の施術時間（＋準備30分）に合う空き枠がありません';
+                    alertEl.classList.remove('hidden');
+                } else {
+                    alertEl.classList.add('hidden');
+                }
+            }
+
+            if (!container) return;
+            if (!slots.some(s => s.startTime === formState.selectedTime)) {
+                formState.selectedTime = slots[0]?.startTime || '';
+            }
+
+            if (slots.length === 0) {
+                container.innerHTML = `<p class="col-span-3 text-xs text-noa-muted py-2">空き枠なし</p>`;
+                return;
+            }
+
+            container.innerHTML = slots.map(slot => {
+                const selected = formState.selectedTime === slot.startTime;
+                return `
+                    <button type="button" onclick="selectTimeSlot('${target}', '${slot.startTime}')" class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition-all active:scale-95 ${selected ? 'border-2 border-noa-gold bg-noa-gold text-white shadow-xs' : 'border-noa-border bg-noa-ivory/60 text-noa-text hover:border-noa-gold'}">
+                        ${slot.startTime}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTimeSlot(target, startTime) {
+            if (target === 'owner') {
+                state.ownerForm.selectedTime = startTime;
+                updateAvailableTimeSlots('owner');
+            } else {
+                state.custForm.selectedTime = startTime;
+                updateAvailableTimeSlots('customer');
+            }
+        }
+
+        function buildLineConfirmationText(booking) {
+            const tpl = state.lineTemplate || {};
+            const endMins = timeToMinutes(booking.startTime) + (Number(booking.treatmentMinutes) || 60);
+            const addonNames = (booking.addonIds || [])
+                .map(id => ADDONS.find(a => a.id === id)?.name)
+                .filter(Boolean)
+                .join('、');
+
+            return [
+                `${booking.customerName} 様`,
+                `ご予約ありがとうございます。以下の内容でお承りいたしました。`,
+                ``,
+                `■ ご予約日時`,
+                `${booking.date} ${booking.startTime}〜${minutesToTime(endMins)}`,
+                `■ メニュー`,
+                `${getBookingMenuName(booking)}${addonNames ? `（オプション：${addonNames}）` : ''}`,
+                `■ お会計予定`,
+                `¥${Number(booking.totalPrice || 0).toLocaleString()}（税込）`,
+                `■ 連絡先・メール`,
+                `TEL: ${booking.customerPhone || ''}`,
+                `Mail: ${booking.customerEmail || ''}`,
+                ``,
+                `■ サロン所在地`,
+                `${tpl.address || SALON_INFO.address}`,
+                `${tpl.mapUrl || SALON_INFO.mapUrl}`,
+                ``,
+                `${tpl.notice || ''}`,
+                `${tpl.footer || SALON_INFO.name}`
+            ].join('\n');
+        }
+
+        function openEmailPreviewModal(booking, badgeText = '公式LINE送信用テキスト') {
+            state.pendingEmailData = booking;
+            const badge = document.getElementById('email-type-badge');
+            const bodyEl = document.getElementById('preview-email-body');
+            if (badge) badge.textContent = badgeText;
+            if (bodyEl) bodyEl.value = buildLineConfirmationText(booking);
+            openModal('modal-email-preview');
+        }
+
+        function copyEmailText(silent = false) {
+            const bodyEl = document.getElementById('preview-email-body');
+            const text = bodyEl ? bodyEl.value : '';
+            if (!text) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (!silent) showToast('公式LINE案内文をコピーしました');
+            } catch (e) {
+                if (!silent) showToast('コピーに失敗しました', 'error');
+            }
+        }
+
+        function submitBooking(target) {
+            const isOwner = target === 'owner';
+            const formState = isOwner ? state.ownerForm : state.custForm;
+            const dateStr = document.getElementById(isOwner ? 'book-date' : 'cust-book-date')?.value || state.selectedDateStr;
+            const startTime = formState.selectedTime;
+
+            if (!dateStr || !startTime) {
+                showToast('予約日と開始時間を選択してください', 'error');
+                return;
+            }
+
+            let customerName = '';
+            let phone = '';
+            let email = '';
+            let customerId = '';
+
+            if (isOwner && formState.type === 'repeat') {
+                customerId = (document.getElementById('book-repeat-select')?.value || '').trim();
+                const cust = state.customers.find(c => c.id === customerId);
+                if (!cust) {
+                    showToast('リピーター様を選択してください', 'error');
+                    return;
+                }
+                customerName = cust.name;
+                phone = cust.phone || '';
+                email = cust.email || '';
+                cust.visitCount = (Number(cust.visitCount) || 0) + 1;
+                cust.nextDate = dateStr;
+            } else {
+                const prefix = isOwner ? 'book-new' : 'cust';
+                const lastName = (document.getElementById(`${prefix}-last-name`)?.value || '').trim();
+                const firstName = (document.getElementById(`${prefix}-first-name`)?.value || '').trim();
+                const lastKana = (document.getElementById(`${prefix}-last-kana`)?.value || '').trim();
+                const firstKana = (document.getElementById(`${prefix}-first-kana`)?.value || '').trim();
+                phone = (document.getElementById(`${prefix}-phone`)?.value || '').trim();
+                email = (document.getElementById(`${prefix}-email`)?.value || '').trim();
+
+                if (!lastName || !firstName || !phone || !email) {
+                    showToast('お名前・連絡先・メールを入力してください', 'error');
+                    return;
+                }
+                customerName = `${lastName} ${firstName}`;
+                customerId = 'c_' + Date.now();
+                state.customers.unshift({
+                    id: customerId,
+                    lastName,
+                    firstName,
+                    lastKana,
+                    firstKana,
+                    name: customerName,
+                    kana: `${lastKana} ${firstKana}`.trim(),
+                    birthday: '',
+                    phone,
+                    email,
+                    firstVisit: dateStr,
+                    visitCount: 1,
+                    concerns: '',
+                    equipment: '',
+                    afterSkin: '',
+                    nextMenu: '',
+                    nextDate: dateStr,
+                    notes: '',
+                    beforeAfterRecords: []
+                });
+            }
+
+            const totals = calculateFormTotals(formState);
+            const newBooking = {
+                id: 'b_' + Date.now(),
+                customerId,
+                customerName,
+                customerPhone: phone,
+                customerEmail: email,
+                isNew: formState.type === 'new',
+                date: dateStr,
+                startTime,
+                menuId: formState.useCustomMenu ? 'custom' : totals.menu.id,
+                customMenuName: formState.useCustomMenu ? totals.menu.name : '',
+                addonIds: [...formState.addonIds],
+                benefitType: isOwner ? formState.benefitType : 'none',
+                treatmentMinutes: totals.treatmentMinutes,
+                prepMinutes: SALON_INFO.prepMinutes,
+                totalPrice: totals.totalPrice,
+                status: 'confirmed'
+            };
+
+            state.bookings.push(newBooking);
+            state.selectedDateStr = dateStr;
+            persistAllData();
+            refreshAllRenderedViews();
+            openEmailPreviewModal(newBooking, isOwner ? '公式LINE送信用テキスト' : 'ご予約申し込み内容');
+        }
+
+        function openBookingDetailModal(bookingId) {
+            const b = (state.bookings || []).find(item => item.id === bookingId);
+            const content = document.getElementById('booking-detail-content');
+            if (!b || !content) return;
+
+            const endMins = timeToMinutes(b.startTime) + (Number(b.treatmentMinutes) || 60);
+            content.innerHTML = `
+                <div class="p-3 rounded-2xl bg-noa-ivory space-y-1">
+                    <div class="font-semibold text-sm text-noa-text">${escapeHtmlText(b.customerName)} 様</div>
+                    <div class="text-noa-muted">${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)}〜${minutesToTime(endMins)}</div>
+                    <div class="text-noa-text">メニュー：${escapeHtmlText(getBookingMenuName(b))}</div>
+                    <div class="font-semibold text-noa-goldDark">お会計：¥${Number(b.totalPrice || 0).toLocaleString()}</div>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="closeModal('modal-booking-detail'); openEmailPreviewModal(state.bookings.find(x=>x.id==='${escapeHtmlText(b.id)}'))" class="w-full py-2.5 rounded-xl bg-[#06C755] text-white font-medium">
+                        公式LINE案内文を作成・コピー
+                    </button>
+                    <button type="button" onclick="cancelBooking('${escapeHtmlText(b.id)}')" class="w-full py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium">
+                        この予約をキャンセルする
+                    </button>
+                </div>
+            `;
+            openModal('modal-booking-detail');
+        }
+
+        function cancelBooking(bookingId) {
+            state.bookings = (state.bookings || []).filter(b => b.id !== bookingId);
+            closeModal('modal-booking-detail');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('予約をキャンセルしました');
+        }
+
+        /* ==========================================================================
+           営業日・オーナー予定モーダル
+           ========================================================================== */
+        function openDayConfigModal(dateStr) {
+            state.modalTargetDateStr = dateStr;
+            const titleEl = document.getElementById('modal-day-title');
+            if (titleEl) titleEl.textContent = `${dateStr} の営業・予定設定`;
+            setDayOverrideStatus(state.dayOverrides[dateStr] || 'auto');
+            setOwnerEventMode(state.selectedOwnerEventMode || 'range');
+            openModal('modal-day-config');
+        }
+
+        function setDayOverrideStatus(status) {
+            state.selectedDayOverride = status;
+            ['auto', 'open', 'closed'].forEach(st => {
+                const btn = document.getElementById(`btn-status-${st}`);
+                if (!btn) return;
+                btn.className = st === status
+                    ? 'py-2.5 px-2 rounded-xl border-2 border-noa-gold bg-noa-goldLight text-noa-goldDark text-xs font-semibold transition-all'
+                    : 'py-2.5 px-2 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all';
+            });
+            const dateStr = state.modalTargetDateStr;
+            if (!dateStr) return;
+            if (status === 'auto') delete state.dayOverrides[dateStr];
+            else state.dayOverrides[dateStr] = status;
+            persistAllData();
+            renderCalendar();
+            renderSelectedDayPanel();
+        }
+
+        function selectOwnerCategory(cat) {
+            state.selectedOwnerCategory = cat;
+            document.querySelectorAll('#owner-event-categories .cat-btn').forEach(btn => {
+                const active = btn.textContent.trim() === cat;
+                btn.className = active
+                    ? 'cat-btn py-1.5 rounded-lg border border-noa-gold bg-noa-gold text-white text-xs'
+                    : 'cat-btn py-1.5 rounded-lg border border-noa-border bg-white text-noa-text text-xs';
+            });
+        }
+
+        function setOwnerEventMode(mode) {
+            state.selectedOwnerEventMode = mode;
+            const btnAll = document.getElementById('owner-event-mode-allday');
+            const btnRange = document.getElementById('owner-event-mode-range');
+            const rangeBox = document.getElementById('owner-event-time-range');
+            const allNote = document.getElementById('owner-event-allday-note');
+
+            if (btnAll) btnAll.className = mode === 'allday'
+                ? 'py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all'
+                : 'py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all';
+            if (btnRange) btnRange.className = mode === 'range'
+                ? 'py-2 px-2.5 rounded-xl border-2 border-noa-slate bg-noa-slate text-white text-xs font-semibold transition-all'
+                : 'py-2 px-2.5 rounded-xl border border-noa-border bg-white text-noa-text text-xs font-medium transition-all';
+            if (rangeBox) rangeBox.classList.toggle('hidden', mode !== 'range');
+            if (allNote) allNote.classList.toggle('hidden', mode !== 'allday');
+        }
+
+        function applyQuickOwnerTimePreset(start, end) {
+            const sEl = document.getElementById('owner-event-start');
+            const eEl = document.getElementById('owner-event-end');
+            if (sEl) sEl.value = start;
+            if (eEl) eEl.value = end;
+        }
+
+        function saveOwnerEvent() {
+            const dateStr = state.modalTargetDateStr || state.selectedDateStr;
+            const allDay = state.selectedOwnerEventMode === 'allday';
+            const start = document.getElementById('owner-event-start')?.value || '10:00';
+            const end = document.getElementById('owner-event-end')?.value || '12:00';
+            const memo = (document.getElementById('owner-event-memo')?.value || '').trim();
+
+            state.ownerEvents.push({
+                id: 'oe_' + Date.now(),
+                date: dateStr,
+                category: state.selectedOwnerCategory || '撮影',
+                allDay,
+                start,
+                end,
+                memo
+            });
+
+            const memoEl = document.getElementById('owner-event-memo');
+            if (memoEl) memoEl.value = '';
+            closeModal('modal-day-config');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('オーナー予定を保存しました');
+        }
+
+        function deleteOwnerEvent(eventId) {
+            state.ownerEvents = (state.ownerEvents || []).filter(ev => ev.id !== eventId);
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('オーナー予定を削除しました');
+        }
+
+        function openBulkScheduleModal() {
+            const base = state.selectedDateStr || '2026-12-02';
+            const sEl = document.getElementById('bulk-start-date');
+            const eEl = document.getElementById('bulk-end-date');
+            if (sEl) sEl.value = base;
+            if (eEl) eEl.value = base;
+            openModal('modal-bulk-schedule');
+        }
+
+        function applyBulkSchedule() {
+            const startStr = document.getElementById('bulk-start-date')?.value;
+            const endStr = document.getElementById('bulk-end-date')?.value;
+            const action = document.getElementById('bulk-action-type')?.value || 'closed';
+            if (!startStr || !endStr) return;
+
+            let cur = parseDateStr(startStr);
+            const end = parseDateStr(endStr);
+            while (cur <= end) {
+                const ds = formatDateStr(cur);
+                if (action === 'auto') delete state.dayOverrides[ds];
+                else state.dayOverrides[ds] = action;
+                cur.setDate(cur.getDate() + 1);
+            }
+            closeModal('modal-bulk-schedule');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('営業スケジュールを一括設定しました');
+        }
+
+        /* ==========================================================================
+           顧客カルテ・リピーター検索・誕生日フィルター
+           ========================================================================== */
+        function renderRepeatCustomerSelect() {
+            const listEl = document.getElementById('repeat-customer-search-results');
+            if (!listEl) return;
+            const q = (document.getElementById('book-repeat-name-search')?.value || '').trim().toLowerCase();
+            const matches = (state.customers || []).filter(c =>
+                (c.name || '').toLowerCase().includes(q) || (c.kana || '').toLowerCase().includes(q)
+            );
+            if (!q) {
+                listEl.classList.add('hidden');
+                return;
+            }
+            listEl.classList.remove('hidden');
+            listEl.innerHTML = matches.length === 0
+                ? `<div class="p-2.5 text-xs text-noa-muted">該当するお客様が見つかりません</div>`
+                : matches.map(c => `
+                    <button type="button" onclick="selectRepeatCustomer('${escapeHtmlText(c.id)}')" class="w-full p-2.5 text-left text-xs hover:bg-noa-ivory flex items-center justify-between">
+                        <span class="font-semibold text-noa-text">${escapeHtmlText(c.name)}</span>
+                        <span class="text-[10px] text-noa-muted">来店${Number(c.visitCount || 0)}回</span>
+                    </button>
+                `).join('');
+        }
+
+        function onSearchRepeatCustomerName() {
+            renderRepeatCustomerSelect();
+        }
+
+        function selectRepeatCustomer(customerId) {
+            const cust = (state.customers || []).find(c => c.id === customerId);
+            if (!cust) return;
+            document.getElementById('book-repeat-select').value = cust.id;
+            document.getElementById('book-repeat-name-search').value = cust.name;
+            document.getElementById('repeat-customer-search-results')?.classList.add('hidden');
+            const preview = document.getElementById('repeat-customer-preview');
+            if (preview) {
+                preview.classList.remove('hidden');
+                preview.innerHTML = `
+                    <div class="font-semibold text-noa-text">${escapeHtmlText(cust.name)} 様（来店${Number(cust.visitCount || 0)}回）</div>
+                    <div>お悩み：${escapeHtmlText(cust.concerns || '未記入')}</div>
+                `;
+            }
+        }
+
+        function toggleBirthdayMonthFilter() {
+            state.customerBirthdayFilterOnly = !state.customerBirthdayFilterOnly;
+            const btn = document.getElementById('btn-filter-birthday-month');
+            if (btn) {
+                btn.textContent = state.customerBirthdayFilterOnly ? '全員を表示' : '誕生月のみ表示';
+            }
+            renderCustomerList();
+        }
+
+        function updateKarteBirthdayPreview() {
+            const val = document.getElementById('karte-birthday')?.value || '';
+            const badge = document.getElementById('karte-birthday-badge');
+            if (!badge) return;
+            if (!val) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const parts = val.split('-');
+            if (parts.length === 3) {
+                badge.textContent = `${Number(parts[1])}月${Number(parts[2])}日生まれ`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function handleKartePhotoUpload(event, side) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                document.getElementById(`karte-${side}-data`).value = dataUrl;
+                document.getElementById(`karte-${side}-preview-img`).src = dataUrl;
+                document.getElementById(`karte-${side}-preview-box`).classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearKartePhoto(side) {
+            document.getElementById(`karte-${side}-file`).value = '';
+            document.getElementById(`karte-${side}-data`).value = '';
+            document.getElementById(`karte-${side}-preview-box`).classList.add('hidden');
+        }
+
+        function resetBeforeAfterForm() {
+            document.getElementById('karte-ba-edit-id').value = '';
+            document.getElementById('karte-ba-date').value = formatDateStr(new Date());
+            document.getElementById('karte-ba-note').value = '';
+            clearKartePhoto('before');
+            clearKartePhoto('after');
+            document.getElementById('karte-ba-editing-badge')?.classList.add('hidden');
+            document.getElementById('karte-ba-cancel-btn')?.classList.add('hidden');
+            document.getElementById('karte-ba-save-btn').textContent = '＋ Before/After記録を追加';
+        }
+
+        function renderBeforeAfterList(cust) {
+            const listEl = document.getElementById('karte-ba-list');
+            if (!listEl) return;
+            const records = Array.isArray(cust?.beforeAfterRecords) ? cust.beforeAfterRecords : [];
+            if (records.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] text-noa-muted">Before/After記録はまだありません</p>`;
+                return;
+            }
+            listEl.innerHTML = records.map(r => `
+                <div class="p-2.5 rounded-xl bg-white border border-noa-border/70 space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-noa-text">${escapeHtmlText(r.date || '')}</span>
+                        <button type="button" onclick="deleteBeforeAfterRecord('${escapeHtmlText(r.id)}')" class="text-[10px] px-2 py-0.5 rounded bg-noa-rose/15 text-red-700">削除</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${r.beforePhoto ? `<img src="${escapeHtmlText(r.beforePhoto)}" alt="Before" class="w-full h-20 object-cover rounded-lg">` : `<div class="h-20 rounded-lg bg-noa-ivory flex items-center justify-center text-[10px] text-noa-muted">Beforeなし</div>`}
+                        ${r.afterPhoto ? `<img src="${escapeHtmlText(r.afterPhoto)}" alt="After" class="w-full h-20 object-cover rounded-lg">` : `<div class="h-20 rounded-lg bg-noa-ivory flex items-center justify-center text-[10px] text-noa-muted">Afterなし</div>`}
+                    </div>
+                    <p class="text-[11px] text-noa-text/90">${escapeHtmlText(r.note || '')}</p>
+                </div>
+            `).join('');
+        }
+
+        function saveBeforeAfterEntry() {
+            const custId = document.getElementById('karte-id')?.value;
+            const cust = (state.customers || []).find(c => c.id === custId);
+            if (!cust) return;
+            const date = document.getElementById('karte-ba-date')?.value || formatDateStr(new Date());
+            const beforePhoto = document.getElementById('karte-before-data')?.value || '';
+            const afterPhoto = document.getElementById('karte-after-data')?.value || '';
+            const note = (document.getElementById('karte-ba-note')?.value || '').trim();
+            if (!note) {
+                showToast('内容記入欄を入力してください', 'error');
+                return;
+            }
+            if (!Array.isArray(cust.beforeAfterRecords)) cust.beforeAfterRecords = [];
+            cust.beforeAfterRecords.unshift({
+                id: 'ba_' + Date.now(),
+                date,
+                beforePhoto,
+                afterPhoto,
+                note
+            });
+            resetBeforeAfterForm();
+            renderBeforeAfterList(cust);
+            persistAllData();
+            showToast('Before/After記録を追加しました');
+        }
+
+        function deleteBeforeAfterRecord(recId) {
+            const custId = document.getElementById('karte-id')?.value;
+            const cust = (state.customers || []).find(c => c.id === custId);
+            if (!cust || !Array.isArray(cust.beforeAfterRecords)) return;
+            cust.beforeAfterRecords = cust.beforeAfterRecords.filter(r => r.id !== recId);
+            renderBeforeAfterList(cust);
+            persistAllData();
+        }
+
+        function openNewCustomerModal() {
+            document.getElementById('karte-title').textContent = '新規お客様カルテ登録';
+            document.getElementById('karte-id').value = '';
+            ['karte-last-name', 'karte-first-name', 'karte-last-kana', 'karte-first-kana', 'karte-birthday', 'karte-phone', 'karte-email', 'karte-concerns', 'karte-equipment', 'karte-after-skin', 'karte-next-menu', 'karte-next-date', 'karte-notes'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('karte-first-visit').value = formatDateStr(new Date());
+            document.getElementById('karte-visit-count').value = '1';
+            document.getElementById('karte-delete-btn')?.classList.add('hidden');
+            resetBeforeAfterForm();
+            renderBeforeAfterList({ beforeAfterRecords: [] });
+            document.getElementById('karte-booking-history').innerHTML = '';
+            openModal('modal-customer-karte');
+        }
+
+        function openCustomerKarte(customerId) {
+            const cust = (state.customers || []).find(c => c.id === customerId);
+            if (!cust) return;
+            document.getElementById('karte-title').textContent = `${cust.name} 様 カルテ`;
+            document.getElementById('karte-id').value = cust.id;
+            document.getElementById('karte-last-name').value = cust.lastName || '';
+            document.getElementById('karte-first-name').value = cust.firstName || '';
+            document.getElementById('karte-last-kana').value = cust.lastKana || '';
+            document.getElementById('karte-first-kana').value = cust.firstKana || '';
+            document.getElementById('karte-first-visit').value = cust.firstVisit || '';
+            document.getElementById('karte-visit-count').value = String(cust.visitCount ?? 1);
+            document.getElementById('karte-birthday').value = cust.birthday || '';
+            document.getElementById('karte-phone').value = cust.phone || '';
+            document.getElementById('karte-email').value = cust.email || '';
+            document.getElementById('karte-concerns').value = cust.concerns || '';
+            document.getElementById('karte-equipment').value = cust.equipment || '';
+            document.getElementById('karte-after-skin').value = cust.afterSkin || '';
+            document.getElementById('karte-next-menu').value = cust.nextMenu || '';
+            document.getElementById('karte-next-date').value = cust.nextDate || '';
+            document.getElementById('karte-notes').value = cust.notes || '';
+            document.getElementById('karte-delete-btn')?.classList.remove('hidden');
+
+            updateKarteBirthdayPreview();
+            resetBeforeAfterForm();
+            renderBeforeAfterList(cust);
+
+            const histEl = document.getElementById('karte-booking-history');
+            const hist = (state.bookings || []).filter(b => b.customerId === cust.id || b.customerName === cust.name);
+            if (histEl) {
+                histEl.innerHTML = hist.length === 0
+                    ? `<p class="text-[11px] text-noa-muted">予約履歴はありません</p>`
+                    : hist.map(b => `<div class="p-2 rounded-lg bg-noa-ivory text-[11px] text-noa-text">${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)} / ${escapeHtmlText(getBookingMenuName(b))}（¥${Number(b.totalPrice || 0).toLocaleString()}）</div>`).join('');
+            }
+            openModal('modal-customer-karte');
+        }
+
+        function saveCustomerKarte() {
+            const idVal = (document.getElementById('karte-id')?.value || '').trim();
+            const lastName = (document.getElementById('karte-last-name')?.value || '').trim();
+            const firstName = (document.getElementById('karte-first-name')?.value || '').trim();
+            if (!lastName || !firstName) {
+                showToast('お名前（姓・名）を入力してください', 'error');
+                return;
+            }
+            const lastKana = (document.getElementById('karte-last-kana')?.value || '').trim();
+            const firstKana = (document.getElementById('karte-first-kana')?.value || '').trim();
+
+            const record = {
+                id: idVal || ('c_' + Date.now()),
+                lastName,
+                firstName,
+                lastKana,
+                firstKana,
+                name: `${lastName} ${firstName}`,
+                kana: `${lastKana} ${firstKana}`.trim(),
+                firstVisit: document.getElementById('karte-first-visit')?.value || '',
+                visitCount: Math.max(0, Number(document.getElementById('karte-visit-count')?.value) || 0),
+                birthday: document.getElementById('karte-birthday')?.value || '',
+                phone: (document.getElementById('karte-phone')?.value || '').trim(),
+                email: (document.getElementById('karte-email')?.value || '').trim(),
+                concerns: (document.getElementById('karte-concerns')?.value || '').trim(),
+                equipment: (document.getElementById('karte-equipment')?.value || '').trim(),
+                afterSkin: (document.getElementById('karte-after-skin')?.value || '').trim(),
+                nextMenu: (document.getElementById('karte-next-menu')?.value || '').trim(),
+                nextDate: document.getElementById('karte-next-date')?.value || '',
+                notes: (document.getElementById('karte-notes')?.value || '').trim(),
+                beforeAfterRecords: idVal ? ((state.customers.find(c => c.id === idVal)?.beforeAfterRecords) || []) : []
+            };
+
+            const existingIdx = state.customers.findIndex(c => c.id === record.id);
+            if (existingIdx >= 0) state.customers[existingIdx] = record;
+            else state.customers.unshift(record);
+
+            closeModal('modal-customer-karte');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('カルテを保存しました');
+        }
+
+        function deleteCustomerFromModal() {
+            const idVal = (document.getElementById('karte-id')?.value || '').trim();
+            if (!idVal) return;
+            state.customers = (state.customers || []).filter(c => c.id !== idVal);
+            closeModal('modal-customer-karte');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('お客様を削除しました');
+        }
+
+        function renderCustomerList() {
+            const listEl = document.getElementById('customer-list-container');
+            if (!listEl) return;
+
+            const q = (document.getElementById('customer-search')?.value || '').trim().toLowerCase();
+            const currentMonth = new Date().getMonth() + 1;
+            const bdayCustomers = (state.customers || []).filter(c => {
+                if (!c.birthday) return false;
+                const m = Number(String(c.birthday).split('-')[1] || 0);
+                return m === currentMonth;
+            });
+
+            const summaryEl = document.getElementById('birthday-month-summary');
+            if (summaryEl) {
+                summaryEl.textContent = bdayCustomers.length > 0
+                    ? `${currentMonth}月誕生月：${bdayCustomers.map(c => c.name).join('、')}`
+                    : `${currentMonth}月誕生月のお客様は登録されていません`;
+            }
+
+            let list = [...(state.customers || [])];
+            if (state.customerBirthdayFilterOnly) {
+                list = list.filter(c => {
+                    if (!c.birthday) return false;
+                    return Number(String(c.birthday).split('-')[1] || 0) === currentMonth;
+                });
+            }
+            if (q) {
+                list = list.filter(c =>
+                    (c.name || '').toLowerCase().includes(q) ||
+                    (c.kana || '').toLowerCase().includes(q) ||
+                    (c.phone || '').toLowerCase().includes(q) ||
+                    (c.concerns || '').toLowerCase().includes(q)
+                );
+            }
+
+            if (list.length === 0) {
+                listEl.innerHTML = `<div class="bg-white p-5 rounded-3xl border border-noa-border text-center text-xs text-noa-muted">該当するお客様カルテはありません</div>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map(c => `
+                <div onclick="openCustomerKarte('${escapeHtmlText(c.id)}')" class="cursor-pointer bg-white p-4 rounded-3xl border border-noa-border/70 shadow-card hover:border-noa-gold transition-all space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm font-semibold text-noa-text">${escapeHtmlText(c.name)} 様</div>
+                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark font-medium">来店${Number(c.visitCount || 0)}回</span>
+                    </div>
+                    <div class="text-[11px] text-noa-muted">${escapeHtmlText(c.phone || '')} ${c.concerns ? `・${escapeHtmlText(c.concerns)}` : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           売上管理・設定
+           ========================================================================== */
+        function saveSalonSettings() {
+            state.settings.lunchEnabled = !!document.getElementById('setting-lunch-enabled')?.checked;
+            state.settings.lunchStart = document.getElementById('setting-lunch-start')?.value || '12:00';
+            state.settings.lunchEnd = document.getElementById('setting-lunch-end')?.value || '13:00';
+            persistAllData();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            showToast('サロン運用設定を保存しました');
+        }
+
+        function adjustBookingPrice(bookingId) {
+            const b = (state.bookings || []).find(item => item.id === bookingId);
+            if (!b) return;
+            const nextPrice = Math.max(0, Number(b.totalPrice) - 1000);
+            b.totalPrice = nextPrice;
+            persistAllData();
+            renderSalesDashboard();
+            showToast(`${b.customerName}様のお会計を¥${nextPrice.toLocaleString()}に更新しました`);
+        }
+
+        function renderSalesDashboard() {
+            const monthVal = document.getElementById('sales-month-picker')?.value || '2026-12';
+            const monthBookings = (state.bookings || []).filter(b => String(b.date || '').startsWith(monthVal) && b.status !== 'cancelled');
+
+            const totalSales = monthBookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+            const guestCount = monthBookings.length;
+            const avgSpend = guestCount > 0 ? Math.round(totalSales / guestCount) : 0;
+            const newCount = monthBookings.filter(b => !!b.isNew).length;
+            const repeatCount = guestCount - newCount;
+
+            const salesEl = document.getElementById('kpi-monthly-sales');
+            const avgEl = document.getElementById('kpi-avg-spend');
+            const totalGuestsEl = document.getElementById('kpi-total-guests');
+            const newGuestsEl = document.getElementById('kpi-new-guests');
+            const repeatGuestsEl = document.getElementById('kpi-repeat-guests');
+
+            if (salesEl) salesEl.textContent = `¥${totalSales.toLocaleString()}`;
+            if (avgEl) avgEl.textContent = `¥${avgSpend.toLocaleString()}`;
+            if (totalGuestsEl) totalGuestsEl.textContent = `${guestCount}名`;
+            if (newGuestsEl) newGuestsEl.textContent = `${newCount}名`;
+            if (repeatGuestsEl) repeatGuestsEl.textContent = `${repeatCount}名`;
+
+            const menuTotals = {};
+            monthBookings.forEach(b => {
+                const mName = getBookingMenuName(b) || 'その他';
+                menuTotals[mName] = (menuTotals[mName] || 0) + (Number(b.totalPrice) || 0);
+            });
+
+            const breakdownEl = document.getElementById('menu-sales-breakdown');
+            if (breakdownEl) {
+                const entries = Object.entries(menuTotals);
+                breakdownEl.innerHTML = entries.length === 0
+                    ? `<p class="text-xs text-noa-muted">対象月の売上データはありません</p>`
+                    : entries.map(([name, amt]) => `
+                        <div class="flex items-center justify-between text-xs bg-noa-ivory px-3 py-2 rounded-xl">
+                            <span class="font-medium text-noa-text">${escapeHtmlText(name)}</span>
+                            <span class="font-semibold text-noa-goldDark">¥${Number(amt).toLocaleString()}</span>
+                        </div>
+                    `).join('');
+            }
+
+            const dailyEl = document.getElementById('daily-sales-list');
+            if (dailyEl) {
+                const byDate = {};
+                monthBookings.forEach(b => {
+                    byDate[b.date] = (byDate[b.date] || 0) + (Number(b.totalPrice) || 0);
+                });
+                const dEntries = Object.entries(byDate).sort((a, b) => a[0].localeCompare(b[0]));
+                dailyEl.innerHTML = dEntries.length === 0
+                    ? `<p class="text-xs text-noa-muted">日別売上はありません</p>`
+                    : dEntries.map(([d, amt]) => `
+                        <div class="flex items-center justify-between text-xs bg-noa-ivory px-3 py-2 rounded-xl">
+                            <span class="text-noa-text">${escapeHtmlText(d)}</span>
+                            <span class="font-semibold text-noa-text">¥${Number(amt).toLocaleString()}</span>
+                        </div>
+                    `).join('');
+            }
+
+            const editListEl = document.getElementById('booking-sales-edit-list');
+            if (editListEl) {
+                editListEl.innerHTML = monthBookings.length === 0
+                    ? `<p class="text-xs text-noa-muted">対象月の予約はありません</p>`
+                    : monthBookings.map(b => `
+                        <div class="flex items-center justify-between gap-2 text-xs bg-noa-ivory px-3 py-2 rounded-xl">
+                            <div class="min-w-0">
+                                <div class="font-medium text-noa-text truncate">${escapeHtmlText(b.date)} ${escapeHtmlText(b.customerName)}様</div>
+                                <div class="text-[10px] text-noa-muted">¥${Number(b.totalPrice || 0).toLocaleString()}</div>
+                            </div>
+                            <button type="button" onclick="adjustBookingPrice('${escapeHtmlText(b.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-noa-border text-[10px] font-medium text-noa-goldDark shrink-0">-¥1,000調整</button>
+                        </div>
+                    `).join('');
+            }
+        }
+
+        /* ==========================================================================
+           PIN認証・口コミ・FAQ・営業時間/LINE設定・初期化
+           ========================================================================== */
+        function renderPinDots() {
+            const dots = document.querySelectorAll('#pin-dots span');
+            dots.forEach((dot, idx) => {
+                dot.className = idx < pinBuffer.length
+                    ? 'w-3.5 h-3.5 rounded-full border border-noa-gold bg-noa-gold transition-all'
+                    : 'w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all';
+            });
+        }
+
+        function showOwnerAuthOverlay() {
+            pinBuffer = '';
+            renderPinDots();
+            const errEl = document.getElementById('pin-error-msg');
+            const overlay = document.getElementById('owner-auth-overlay');
+            if (!overlay) return;
+            if (errEl) errEl.textContent = '';
+            overlay.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function hideOwnerAuthOverlay() {
+            const overlay = document.getElementById('owner-auth-overlay');
+            if (overlay) overlay.classList.add('hidden');
+            pinBuffer = '';
+            renderPinDots();
+        }
+
+        function appendPin(digit) {
+            if (pinBuffer.length >= 4) return;
+            pinBuffer += String(digit);
+            renderPinDots();
+            const errEl = document.getElementById('pin-error-msg');
+            if (errEl) errEl.textContent = '';
+
+            if (pinBuffer.length === 4) {
+                if (pinBuffer === (state.security.ownerPin || '0807')) {
+                    state.security.isUnlocked = true;
+                    state.security.lastActivityAt = Date.now();
+                    hideOwnerAuthOverlay();
+                    applyAppModeUI();
+                    showToast('オーナー管理画面を解除しました');
+                } else {
+                    pinBuffer = '';
+                    renderPinDots();
+                    if (errEl) errEl.textContent = '暗証番号が正しくありません';
+                }
+            }
+        }
+
+        function clearPin() {
+            pinBuffer = '';
+            renderPinDots();
+            const errEl = document.getElementById('pin-error-msg');
+            if (errEl) errEl.textContent = '';
+        }
+
+        function backspacePin() {
+            if (pinBuffer.length > 0) {
+                pinBuffer = pinBuffer.slice(0, -1);
+                renderPinDots();
+            }
+        }
+
+        function lockOwnerMode() {
+            state.security.isUnlocked = false;
+            pinBuffer = '';
+            if (state.appMode === 'owner') showOwnerAuthOverlay();
+            showToast('オーナー画面をロックしました');
+        }
+
+        function switchToCustomerFromLock() {
+            hideOwnerAuthOverlay();
+            state.appMode = 'customer';
+            state.security.isUnlocked = false;
+            applyAppModeUI();
+        }
+
+        function persistAllData() {
+            saveToLocalStorageOnly();
+            try {
+                localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
+            } catch (e) {}
+            updateCloudSyncStatusUI('保存済み', '');
+            saveAllDataToCloud();
+        }
+
+        function refreshAllRenderedViews() {
+            renderMenuSelectors();
+            renderCustomMenuManager();
+            renderCustomAddonManager();
+            renderOwnerInformationManager();
+            renderCustomerInformationSection();
+            renderReviewSection();
+            renderFaqAccordion();
+            renderCalendar();
+            renderSelectedDayPanel();
+            renderCustomerList();
+            renderRepeatCustomerSelect();
+            renderSalesDashboard();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+            updateCloudSyncStatusUI('同期済み', '');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function setReviewRating(rating) {
+            state.reviewForm.rating = Number(rating) || 5;
+            document.querySelectorAll('#review-star-selector .review-star-btn').forEach(btn => {
+                const starVal = Number(btn.getAttribute('data-star'));
+                btn.className = starVal <= state.reviewForm.rating
+                    ? 'review-star-btn p-0.5 text-noa-gold transition-transform active:scale-90 text-base'
+                    : 'review-star-btn p-0.5 text-stone-300 transition-transform active:scale-90 text-base';
+            });
+        }
+
         function submitReview() {
-            const ageSelect = document.getElementById('review-age-group');
-            const commentInput = document.getElementById('review-comment');
-            const ageGroup = ageSelect ? ageSelect.value.trim() : '';
-            const comment = commentInput ? commentInput.value.trim() : '';
+            const ageGroup = (document.getElementById('review-age-group')?.value || '').trim();
+            const comment = (document.getElementById('review-comment')?.value || '').trim();
             const rating = Number(state.reviewForm.rating) || 5;
 
             if (!ageGroup) {
@@ -2474,74 +3623,95 @@
                 createdAt: formatDateStr(new Date())
             });
 
-            if (commentInput) commentInput.value = '';
-            setReviewRating(5);
+            document.getElementById('review-comment').value = '';
             persistAllData();
             renderReviewSection();
-            renderOwnerReviewManager();
-            showToast('口コミを投稿ありがとうございました');
-        }
-
-        function renderReviewSection() {
-            const totalEl = document.getElementById('review-total-count');
-            const featuredEl = document.getElementById('review-featured-card');
-            const accWrapper = document.getElementById('review-accordion-wrapper');
-            const accPanel = document.getElementById('review-accordion-panel');
-            const accLabel = document.getElementById('review-accordion-label');
-            const accIcon = document.getElementById('review-accordion-icon');
-
-            updateReviewStarUI();
-            if (!featuredEl) return;
-
-            const list = Array.isArray(state.reviews) ? state.reviews : [];
-            if (totalEl) totalEl.textContent = `${list.length}件`;
-
-            if (list.length === 0) {
-                featuredEl.innerHTML = `<div class="p-4 rounded-2xl bg-noa-ivory/60 border border-noa-border/70 text-xs text-noa-muted text-center">まだ口コミはありません。</div>`;
-                if (accWrapper) accWrapper.classList.add('hidden');
-            } else {
-                const renderSingleCard = (rev) => {
-                    const stars = renderStarsText(rev.rating);
-                    const bodyHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
-                    return `
-                        <div class="p-3.5 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-1.5 text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || '')}</span>
-                                    <span class="text-noa-gold text-xs tracking-wider">${stars}</span>
-                                </div>
-                                <span class="text-[10px] text-noa-muted">${escapeHtmlText(rev.createdAt || '')}</span>
-                            </div>
-                            <p class="text-xs text-noa-text/90 leading-relaxed">${bodyHtml}</p>
-                        </div>
-                    `;
-                };
-
-                featuredEl.innerHTML = renderSingleCard(list[0]);
-
-                const rest = list.slice(1);
-                if (rest.length === 0) {
-                    if (accWrapper) accWrapper.classList.add('hidden');
-                } else if (accWrapper && accPanel) {
-                    accWrapper.classList.remove('hidden');
-                    accPanel.innerHTML = rest.map(renderSingleCard).join('');
-                    accPanel.classList.toggle('hidden', !state.reviewAccordionOpen);
-                    if (accLabel) {
-                        accLabel.textContent = state.reviewAccordionOpen ? '口コミを閉じる' : `続きの口コミを見る（他${rest.length}件）`;
-                    }
-                    if (accIcon) {
-                        accIcon.style.transform = state.reviewAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-                    }
-                }
-            }
-
-            renderFaqAccordion();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            showToast('口コミをご投稿いただきありがとうございます');
         }
 
         function toggleReviewAccordion() {
             state.reviewAccordionOpen = !state.reviewAccordionOpen;
             renderReviewSection();
+        }
+
+        function renderReviewCardHtml(rev) {
+            const stars = '★'.repeat(Number(rev.rating) || 5) + '☆'.repeat(Math.max(0, 5 - (Number(rev.rating) || 5)));
+            const bodyHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
+            return `
+                <div class="p-3.5 rounded-2xl bg-noa-ivory/80 border border-noa-border/70 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || 'お客様')}</span>
+                        <span class="text-noa-gold text-xs tracking-wider">${stars}</span>
+                    </div>
+                    <p class="text-xs text-noa-text/90 leading-relaxed">${bodyHtml}</p>
+                    <div class="text-[10px] text-noa-muted text-right">${escapeHtmlText(rev.createdAt || '')}</div>
+                </div>
+            `;
+        }
+
+        function renderReviewSection() {
+            const countEl = document.getElementById('review-total-count');
+            const featuredEl = document.getElementById('review-featured-card');
+            const wrapperEl = document.getElementById('review-accordion-wrapper');
+            const labelEl = document.getElementById('review-accordion-label');
+            const iconEl = document.getElementById('review-accordion-icon');
+            const panelEl = document.getElementById('review-accordion-panel');
+
+            const list = Array.isArray(state.reviews) ? state.reviews : [];
+            if (countEl) countEl.textContent = `${list.length}件`;
+
+            if (featuredEl) {
+                featuredEl.innerHTML = list.length > 0
+                    ? renderReviewCardHtml(list[0])
+                    : `<p class="text-xs text-noa-muted text-center py-3">まだ口コミはありません</p>`;
+            }
+
+            if (wrapperEl && panelEl) {
+                const rest = list.slice(1);
+                if (rest.length === 0) {
+                    wrapperEl.classList.add('hidden');
+                    panelEl.innerHTML = '';
+                } else {
+                    wrapperEl.classList.remove('hidden');
+                    panelEl.innerHTML = rest.map(renderReviewCardHtml).join('');
+                    panelEl.classList.toggle('hidden', !state.reviewAccordionOpen);
+                    if (labelEl) {
+                        labelEl.textContent = state.reviewAccordionOpen ? '続きの口コミを閉じる' : `続きの口コミを見る（他${rest.length}件）`;
+                    }
+                    if (iconEl) {
+                        iconEl.style.transform = state.reviewAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+                    }
+                }
+            }
+
+            const ownerCountEl = document.getElementById('owner-review-count');
+            const ownerListEl = document.getElementById('owner-review-list');
+            if (ownerCountEl) ownerCountEl.textContent = `${list.length}件`;
+            if (ownerListEl) {
+                ownerListEl.innerHTML = list.length === 0
+                    ? `<p class="text-[11px] text-noa-muted text-center py-2">口コミはまだありません</p>`
+                    : list.map(rev => `
+                        <div class="p-2.5 rounded-xl bg-white border border-noa-border/70 space-y-1.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup)}（★${Number(rev.rating) || 5}）</span>
+                                <button type="button" onclick="deleteReview('${rev.id}')" class="px-2 py-0.5 rounded-lg bg-noa-rose/15 text-red-700 text-[10px] font-medium">削除</button>
+                            </div>
+                            <p class="text-[11px] text-noa-muted leading-relaxed">${escapeHtmlText(rev.comment)}</p>
+                        </div>
+                    `).join('');
+            }
+        }
+
+        function deleteReview(reviewId) {
+            state.reviews = (state.reviews || []).filter(r => r.id !== reviewId);
+            persistAllData();
+            renderReviewSection();
+            showToast('口コミを削除しました');
+        }
+
+        function toggleFaqAccordion(idx) {
+            state.openFaqIndex = state.openFaqIndex === idx ? null : idx;
+            renderFaqAccordion();
         }
 
         function renderFaqAccordion() {
@@ -2550,365 +3720,206 @@
 
             container.innerHTML = FAQ_ITEMS.map((item, idx) => {
                 const isOpen = state.openFaqIndex === idx;
-                const paragraphsHtml = item.paragraphs
-                    .map(p => `<p class="text-xs text-noa-text/90 leading-relaxed">${escapeHtmlText(p)}</p>`)
-                    .join('');
+                const bodyHtml = item.paragraphs.map(p => `<p class="text-xs text-noa-text/90 leading-relaxed">${escapeHtmlText(p)}</p>`).join('');
                 return `
-                    <div class="py-3">
-                        <button type="button" onclick="toggleFaqItem(${idx})" class="w-full flex items-center justify-between gap-3 text-left">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="font-serif text-xs font-semibold text-noa-goldDark shrink-0">Q${item.num}</span>
-                                <span class="text-xs font-semibold text-noa-text leading-snug">${escapeHtmlText(item.question)}</span>
-                            </div>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-noa-muted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+                    <div class="py-2.5">
+                        <button type="button" onclick="toggleFaqAccordion(${idx})" class="w-full flex items-center justify-between gap-2 text-left py-1">
+                            <span class="text-xs font-semibold text-noa-text flex items-start gap-2">
+                                <span class="font-serif text-noa-goldDark font-semibold shrink-0">Q${item.num}</span>
+                                <span>${escapeHtmlText(item.question)}</span>
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-noa-muted shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
                         </button>
-                        <div class="${isOpen ? 'mt-2.5 pl-6 space-y-1.5' : 'hidden'}">
-                            ${paragraphsHtml}
-                        </div>
+                        <div class="${isOpen ? 'block' : 'hidden'} pt-2 pl-6 space-y-1.5">${bodyHtml}</div>
                     </div>
                 `;
             }).join('');
-        }
-
-        function toggleFaqItem(idx) {
-            state.openFaqIndex = state.openFaqIndex === idx ? null : idx;
-            renderFaqAccordion();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function scrollToCustomerBookingForm() {
-            const el = document.getElementById('customer-booking-form-card');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        function saveBusinessHoursSettings() {
+            const openVal = document.getElementById('setting-open-time')?.value || '10:00';
+            const closeVal = document.getElementById('setting-close-time')?.value || '16:00';
+            const lastStartVal = document.getElementById('setting-last-start-time')?.value || '14:00';
+            const maxBookingsVal = Math.max(1, Number(document.getElementById('setting-max-daily-bookings')?.value) || 3);
 
-        /* ==========================================================================
-           オーナー用 口コミ管理（編集・削除）
-           ========================================================================== */
-        function renderOwnerReviewManager() {
-            const listEl = document.getElementById('owner-review-list');
-            const countEl = document.getElementById('owner-review-count');
-            if (!listEl) return;
+            const openMins = timeToMinutes(openVal);
+            const closeMins = timeToMinutes(closeVal);
+            const lastStartMins = timeToMinutes(lastStartVal);
 
-            const list = Array.isArray(state.reviews) ? state.reviews : [];
-            if (countEl) countEl.textContent = `${list.length}件`;
-
-            if (list.length === 0) {
-                listEl.innerHTML = `<p class="text-[10px] text-noa-muted text-center py-2">投稿されている口コミはありません</p>`;
+            if (closeMins <= openMins) {
+                showToast('営業終了時刻は営業開始時刻より後を指定してください', 'error');
+                return;
+            }
+            if (lastStartMins < openMins || lastStartMins >= closeMins) {
+                showToast('最終スタート時刻は営業時間内に設定してください', 'error');
                 return;
             }
 
-            listEl.innerHTML = list.map(rev => {
-                const stars = renderStarsText(rev.rating);
-                const commentHtml = escapeHtmlText(rev.comment || '').replace(/\n/g, '<br>');
-                return `
-                    <div class="p-3 rounded-xl bg-white border border-noa-border/80 space-y-2 text-xs">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-semibold text-noa-text">${escapeHtmlText(rev.ageGroup || '')}</span>
-                                <span class="text-noa-gold text-xs">${stars}</span>
-                            </div>
-                            <span class="text-[10px] text-noa-muted">${escapeHtmlText(rev.createdAt || '')}</span>
-                        </div>
-                        <p id="owner-rev-text-${rev.id}" class="text-[11px] text-noa-muted leading-relaxed">${commentHtml}</p>
-                        <div id="owner-rev-editor-${rev.id}" class="hidden space-y-2 pt-1.5 border-t border-noa-border/60">
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <select id="owner-rev-age-${rev.id}" class="px-2 py-1.5 rounded-lg bg-noa-ivory border border-noa-border text-[11px]">
-                                    ${['20代', '30代', '40代', '50代', '60代以上'].map(age => `<option value="${age}" ${rev.ageGroup === age ? 'selected' : ''}>${age}</option>`).join('')}
-                                </select>
-                                <select id="owner-rev-star-${rev.id}" class="px-2 py-1.5 rounded-lg bg-noa-ivory border border-noa-border text-[11px]">
-                                    ${[5, 4, 3, 2, 1].map(num => `<option value="${num}" ${Number(rev.rating) === num ? 'selected' : ''}>${'★'.repeat(num)} (${num})</option>`).join('')}
-                                </select>
-                            </div>
-                            <textarea id="owner-rev-comment-${rev.id}" rows="3" class="w-full px-2.5 py-1.5 rounded-lg bg-noa-ivory border border-noa-border text-[11px]">${escapeHtmlText(rev.comment || '')}</textarea>
-                            <div class="flex justify-end gap-1.5">
-                                <button type="button" onclick="toggleOwnerReviewEditor('${rev.id}', false)" class="px-2.5 py-1 rounded-lg bg-white border border-noa-border text-[10px] text-noa-muted">取消</button>
-                                <button type="button" onclick="saveEditedReview('${rev.id}')" class="px-3 py-1 rounded-lg bg-noa-gold text-white text-[10px] font-semibold">保存</button>
-                            </div>
-                        </div>
-                        <div class="flex justify-end gap-1.5 pt-1 border-t border-noa-border/50">
-                            <button type="button" onclick="toggleOwnerReviewEditor('${rev.id}', true)" class="px-2.5 py-1 rounded-lg border border-noa-gold/50 bg-noa-goldLight/40 text-[10px] font-medium text-noa-goldDark active:scale-95">編集</button>
-                            <button type="button" onclick="deleteReviewItem('${rev.id}')" class="px-2.5 py-1 rounded-lg bg-noa-rose/15 text-red-700 text-[10px] font-medium hover:bg-noa-rose/25 active:scale-95">削除</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function toggleOwnerReviewEditor(reviewId, isOpen) {
-            const editorEl = document.getElementById(`owner-rev-editor-${reviewId}`);
-            if (editorEl) editorEl.classList.toggle('hidden', !isOpen);
-        }
-
-        function saveEditedReview(reviewId) {
-            const rev = state.reviews.find(r => r.id === reviewId);
-            if (!rev) return;
-
-            const ageVal = document.getElementById(`owner-rev-age-${reviewId}`)?.value || rev.ageGroup;
-            const starVal = Number(document.getElementById(`owner-rev-star-${reviewId}`)?.value) || 5;
-            const commentVal = (document.getElementById(`owner-rev-comment-${reviewId}`)?.value || '').trim();
-
-            if (!commentVal) {
-                showToast('口コミ内容を入力してください', 'error');
-                return;
-            }
-
-            rev.ageGroup = ageVal;
-            rev.rating = starVal;
-            rev.comment = commentVal;
+            state.settings.openHour = Math.floor(openMins / 60);
+            state.settings.closeHour = Math.ceil(closeMins / 60);
+            state.settings.lastStartMinutes = lastStartMins;
+            state.settings.maxDailyBookings = maxBookingsVal;
+            SALON_INFO.openHour = state.settings.openHour;
+            SALON_INFO.closeHour = state.settings.closeHour;
+            SALON_INFO.lastStartMinutes = state.settings.lastStartMinutes;
+            SALON_INFO.maxDailyBookings = maxBookingsVal;
 
             persistAllData();
-            renderOwnerReviewManager();
-            renderReviewSection();
-            showToast('口コミを更新しました');
+            refreshAllRenderedViews();
+            showToast('営業時間・1日枠数を保存して予約枠に反映しました');
         }
 
-        function deleteReviewItem(reviewId) {
-            const idx = state.reviews.findIndex(r => r.id === reviewId);
-            if (idx === -1) return;
+        function syncLineTemplateInputs() {
+            const tpl = state.lineTemplate || {};
+            const addrEl = document.getElementById('line-template-address');
+            const mapEl = document.getElementById('line-template-map-url');
+            const noticeEl = document.getElementById('line-template-notice');
+            const footerEl = document.getElementById('line-template-footer');
+            if (addrEl) addrEl.value = tpl.address || '';
+            if (mapEl) mapEl.value = tpl.mapUrl || '';
+            if (noticeEl) noticeEl.value = tpl.notice || '';
+            if (footerEl) footerEl.value = tpl.footer || 'Private Salon noa';
+        }
 
-            state.reviews.splice(idx, 1);
+        function saveLineTemplateSettings() {
+            state.lineTemplate = {
+                address: (document.getElementById('line-template-address')?.value || '').trim(),
+                mapUrl: (document.getElementById('line-template-map-url')?.value || '').trim(),
+                notice: (document.getElementById('line-template-notice')?.value || '').trim(),
+                footer: (document.getElementById('line-template-footer')?.value || '').trim() || 'Private Salon noa'
+            };
             persistAllData();
-            renderOwnerReviewManager();
-            renderReviewSection();
-            showToast('口コミを削除しました');
+            showToast('公式LINE案内文の内容を保存しました');
         }
 
-        /* ==========================================================================
-           セキュリティ制御（PIN認証・自動ロック）
-           ========================================================================== */
-        function setupSecurityListeners() {
-            ['click', 'touchstart', 'keydown'].forEach(evt => {
-                document.addEventListener(evt, () => {
-                    state.security.lastActivityAt = Date.now();
-                }, { passive: true });
-            });
+        function resetLineTemplateSettings() {
+            state.lineTemplate = {
+                address: '広島市東区戸坂南2の5の8（ブラウン×白2トーンの一軒家）',
+                mapUrl: 'https://share.google/qblAC8ZQUhbUkIKtB',
+                notice: '※キャンセル・変更は前日18時までに公式LINEからメッセージください。',
+                footer: 'Private Salon noa'
+            };
+            syncLineTemplateInputs();
+            persistAllData();
+            showToast('公式LINE案内文を初期文面に戻しました');
+        }
 
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden && state.appMode === 'owner') {
-                    lockOwnerMode();
-                }
-            });
+        function initApp() {
+            try {
+                initSupabaseClient();
 
-            setInterval(() => {
-                if (state.appMode === 'owner' && state.security.isUnlocked) {
-                    if (Date.now() - state.security.lastActivityAt > AUTO_LOCK_MS) {
-                        lockOwnerMode();
-                        showToast('安全のためオーナー画面を自動ロックしました');
+                try {
+                    const rawPin = localStorage.getItem(STORAGE_KEYS.pin);
+                    if (rawPin && /^\d{4}$/.test(rawPin)) state.security.ownerPin = rawPin;
+                    const rawMenus = localStorage.getItem(STORAGE_KEYS.menus);
+                    if (rawMenus) {
+                        const parsedMenus = JSON.parse(rawMenus);
+                        if (Array.isArray(parsedMenus) && parsedMenus.length > 0) {
+                            MENUS.length = 0;
+                            parsedMenus.forEach(m => MENUS.push(m));
+                        }
                     }
-                }
-            }, 15000);
-        }
+                    const rawAddons = localStorage.getItem(STORAGE_KEYS.addons);
+                    if (rawAddons) {
+                        const parsedAddons = JSON.parse(rawAddons);
+                        if (Array.isArray(parsedAddons) && parsedAddons.length > 0) {
+                            ADDONS.length = 0;
+                            parsedAddons.forEach(a => ADDONS.push(a));
+                        }
+                    }
+                    const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
+                    if (rawSettings) state.settings = { ...state.settings, ...JSON.parse(rawSettings) };
+                    const rawLineTpl = localStorage.getItem(STORAGE_KEYS.lineTemplate);
+                    if (rawLineTpl) state.lineTemplate = { ...state.lineTemplate, ...JSON.parse(rawLineTpl) };
+                    const rawBookings = localStorage.getItem(STORAGE_KEYS.bookings);
+                    if (rawBookings) {
+                        const parsedBookings = JSON.parse(rawBookings);
+                        if (Array.isArray(parsedBookings)) state.bookings = parsedBookings;
+                    }
+                    const rawCustomers = localStorage.getItem(STORAGE_KEYS.customers);
+                    if (rawCustomers) {
+                        const parsedCustomers = JSON.parse(rawCustomers);
+                        if (Array.isArray(parsedCustomers)) state.customers = parsedCustomers;
+                    }
+                    const rawOverrides = localStorage.getItem(STORAGE_KEYS.dayOverrides);
+                    if (rawOverrides) state.dayOverrides = JSON.parse(rawOverrides);
+                    const rawEvents = localStorage.getItem(STORAGE_KEYS.ownerEvents);
+                    if (rawEvents) state.ownerEvents = JSON.parse(rawEvents);
+                    const rawReviews = localStorage.getItem(STORAGE_KEYS.reviews);
+                    if (rawReviews) {
+                        const parsedReviews = JSON.parse(rawReviews);
+                        if (Array.isArray(parsedReviews) && parsedReviews.length > 0) state.reviews = parsedReviews;
+                    }
+                    const rawInfo = localStorage.getItem(STORAGE_KEYS.informations);
+                    if (rawInfo) state.informations = JSON.parse(rawInfo);
+                } catch (e) {}
 
-        function showOwnerAuthOverlay() {
-            pinBuffer = '';
-            updatePinDots();
-            document.getElementById('pin-error-msg').textContent = '';
-            document.getElementById('owner-auth-overlay').classList.remove('hidden');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
+                const pinDisp = document.getElementById('current-pin-display');
+                if (pinDisp) pinDisp.textContent = state.security.ownerPin;
 
-        function hideOwnerAuthOverlay() {
-            document.getElementById('owner-auth-overlay').classList.add('hidden');
-        }
+                const lunchChk = document.getElementById('setting-lunch-enabled');
+                const lunchStart = document.getElementById('setting-lunch-start');
+                const lunchEnd = document.getElementById('setting-lunch-end');
+                if (lunchChk) lunchChk.checked = !!state.settings.lunchEnabled;
+                if (lunchStart) lunchStart.value = state.settings.lunchStart || '12:00';
+                if (lunchEnd) lunchEnd.value = state.settings.lunchEnd || '13:00';
 
-        function lockOwnerMode() {
-            state.security.isUnlocked = false;
-            pinBuffer = '';
-            if (state.appMode === 'owner') {
-                showOwnerAuthOverlay();
+                const openInput = document.getElementById('setting-open-time');
+                const closeInput = document.getElementById('setting-close-time');
+                const lastStartInput = document.getElementById('setting-last-start-time');
+                const maxDailyInput = document.getElementById('setting-max-daily-bookings');
+                const openH = Number(state.settings.openHour ?? SALON_INFO.openHour);
+                const closeH = Number(state.settings.closeHour ?? SALON_INFO.closeHour);
+                const lastM = Number(state.settings.lastStartMinutes ?? SALON_INFO.lastStartMinutes);
+                const maxD = Number(state.settings.maxDailyBookings ?? SALON_INFO.maxDailyBookings);
+                if (openInput) openInput.value = `${String(openH).padStart(2, '0')}:00`;
+                if (closeInput) closeInput.value = `${String(closeH).padStart(2, '0')}:00`;
+                if (lastStartInput) lastStartInput.value = minutesToTime(lastM);
+                if (maxDailyInput) maxDailyInput.value = String(maxD > 0 ? maxD : 3);
+
+                syncLineTemplateInputs();
+
+                const defaultDate = state.selectedDateStr || '2026-12-02';
+                const bookDateEl = document.getElementById('book-date');
+                const custDateEl = document.getElementById('cust-book-date');
+                const monthPickerEl = document.getElementById('sales-month-picker');
+                if (bookDateEl) bookDateEl.value = defaultDate;
+                if (custDateEl) custDateEl.value = defaultDate;
+                if (monthPickerEl) monthPickerEl.value = defaultDate.slice(0, 7);
+
+                setReviewRating(state.reviewForm.rating || 5);
+                applyAppModeUI();
+                refreshAllRenderedViews();
+
+                setInterval(() => {
+                    if (state.appMode === 'owner' && state.security.isUnlocked) {
+                        if (Date.now() - state.security.lastActivityAt >= AUTO_LOCK_MS) {
+                            lockOwnerMode();
+                        }
+                    }
+                }, 15000);
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden && state.appMode === 'owner' && state.security.isUnlocked) {
+                        state.security.isUnlocked = false;
+                        showOwnerAuthOverlay();
+                    } else if (!document.hidden) {
+                        loadFromCloudAndRefreshUI();
+                    }
+                });
+
+                loadFromCloudAndRefreshUI();
+            } catch (e) {
+                applyAppModeUI();
             }
         }
 
-        function switchToCustomerFromLock() {
-            hideOwnerAuthOverlay();
-            state.appMode = 'customer';
-            applyAppModeUI();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
         }
-
-        function updatePinDots() {
-            const dots = document.querySelectorAll('#pin-dots span');
-            dots.forEach((dot, idx) => {
-                if (idx < pinBuffer.length) {
-                    dot.className = 'w-3.5 h-3.5 rounded-full border border-noa-gold bg-noa-gold scale-110 transition-all';
-                } else {
-                    dot.className = 'w-3.5 h-3.5 rounded-full border border-noa-gold bg-white transition-all';
-                }
-            });
-        }
-
-        function appendPin(digit) {
-            const now = Date.now();
-            if (state.security.lockoutUntil > now) {
-                const sec = Math.ceil((state.security.lockoutUntil - now) / 1000);
-                document.getElementById('pin-error-msg').textContent = `試行回数が上限に達しました。${sec}秒後に再試行してください。`;
-                return;
-            }
-            if (pinBuffer.length >= 4) return;
-            pinBuffer += digit;
-            updatePinDots();
-
-            if (pinBuffer.length === 4) {
-                setTimeout(verifyPin, 120);
-            }
-        }
-
-        function backspacePin() {
-            pinBuffer = pinBuffer.slice(0, -1);
-            updatePinDots();
-            document.getElementById('pin-error-msg').textContent = '';
-        }
-
-        function clearPin() {
-            pinBuffer = '';
-            updatePinDots();
-            document.getElementById('pin-error-msg').textContent = '';
-        }
-
-        function verifyPin() {
-            if (pinBuffer === state.security.ownerPin) {
-                state.security.isUnlocked = true;
-                state.security.failedAttempts = 0;
-                state.security.lastActivityAt = Date.now();
-                pinBuffer = '';
-                hideOwnerAuthOverlay();
-                showToast('オーナー認証が完了しました');
-                renderCalendar();
-                renderSelectedDayPanel();
-                renderCustomerList();
-                renderSalesDashboard();
-            } else {
-                state.security.failedAttempts += 1;
-                pinBuffer = '';
-                updatePinDots();
-                if (state.security.failedAttempts >= 5) {
-                    state.security.lockoutUntil = Date.now() + 30000;
-                    state.security.failedAttempts = 0;
-                    document.getElementById('pin-error-msg').textContent = '5回誤入力のため30秒間ロックしました。';
-                } else {
-                    document.getElementById('pin-error-msg').textContent = '暗証番号が正しくありません。';
-                }
-            }
-        }
-
-        function updateOwnerPin() {
-            const input = document.getElementById('new-owner-pin-input');
-            const val = input.value.trim();
-            if (!/^\d{4}$/.test(val)) {
-                showToast('暗証番号は半角数字4桁で入力してください', 'error');
-                return;
-            }
-            state.security.ownerPin = val;
-            document.getElementById('current-pin-display').textContent = val;
-            input.value = '';
-            persistAllData();
-            showToast('オーナー暗証番号を更新しました');
-        }
-
-        function applyAppModeUI() {
-            const ownerView = document.getElementById('owner-view');
-            const custView = document.getElementById('customer-view');
-            const nav = document.getElementById('owner-bottom-nav');
-            const badge = document.getElementById('mode-badge');
-            const switchLabel = document.getElementById('mode-switch-label');
-            const lockBtn = document.getElementById('owner-lock-btn');
-
-            if (state.appMode === 'customer') {
-                ownerView.classList.add('hidden');
-                nav.classList.add('hidden');
-                lockBtn.classList.add('hidden');
-                custView.classList.remove('hidden');
-                badge.textContent = 'WEB予約受付';
-                badge.className = 'text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-sage/20 text-emerald-800';
-                switchLabel.textContent = 'オーナー画面へ';
-                updateAvailableTimeSlots('customer');
-            } else {
-                custView.classList.add('hidden');
-                ownerView.classList.remove('hidden');
-                nav.classList.remove('hidden');
-                lockBtn.classList.remove('hidden');
-                badge.textContent = 'オーナー管理';
-                badge.className = 'text-[10px] font-sans font-medium px-2 py-0.5 rounded-full bg-noa-goldLight text-noa-goldDark';
-                switchLabel.textContent = 'お客様画面へ';
-
-                if (!state.security.isUnlocked) {
-                    showOwnerAuthOverlay();
-                } else {
-                    hideOwnerAuthOverlay();
-                    renderCalendar();
-                    renderSelectedDayPanel();
-                    renderCustomerList();
-                    renderSalesDashboard();
-                }
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-red-800 text-white' : 'bg-noa-text text-noa-white border border-noa-gold/50';
-            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-medium flex items-center justify-between fade-in`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function toggleAppMode() {
-            if (state.appMode === 'owner') {
-                state.appMode = 'customer';
-            } else {
-                state.appMode = 'owner';
-                state.security.isUnlocked = false;
-            }
-            applyAppModeUI();
-        }
-
-        function switchOwnerTab(tabName) {
-            if (!state.security.isUnlocked) {
-                showOwnerAuthOverlay();
-                return;
-            }
-            state.security.lastActivityAt = Date.now();
-            state.ownerTab = tabName;
-            ['calendar', 'booking', 'customers', 'sales'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-                const btn = document.getElementById(`nav-${t}`);
-                if (t === tabName) {
-                    btn.classList.remove('text-noa-muted');
-                    btn.classList.add('text-noa-goldDark');
-                } else {
-                    btn.classList.add('text-noa-muted');
-                    btn.classList.remove('text-noa-goldDark');
-                }
-            });
-
-            if (tabName === 'calendar') {
-                renderCalendar();
-                renderSelectedDayPanel();
-            } else if (tabName === 'booking') {
-                renderRepeatCustomerSelect();
-                updateAvailableTimeSlots('owner');
-            } else if (tabName === 'customers') {
-                renderCustomerList();
-            } else if (tabName === 'sales') {
-                renderSalesDashboard();
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-        }
-
-        /* ==========================================================================
-           カレンダー描画 & 営業日管理
-           ========================================================================== */
-        function setCalendarView(view) {
-            state.calendarView = view;
-            ['month', 'week', 'day'].forEach(v => {
-                const btn = docume
-...
+    </script>
+</body>
+</html>
