@@ -1221,9 +1221,9 @@
         </div>
 
         <div id="modal-booking-detail" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="bg-noa-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-noa-border pb-3">
-                    <h3 class="font-semibold text-base text-noa-text">予約詳細・変更・キャンセル</h3>
+                    <h3 class="font-semibold text-base text-noa-text">予約詳細・編集・キャンセル</h3>
                     <button type="button" onclick="closeModal('modal-booking-detail')" class="p-1.5 rounded-full bg-noa-ivory text-noa-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
@@ -2181,9 +2181,100 @@
 
         function getBookingMenuName(booking) {
             if (!booking) return '';
+            if (Array.isArray(booking.menuIds) && booking.menuIds.length > 0) {
+                const names = booking.menuIds.map(mid => {
+                    if (mid === 'custom' && booking.customMenuName) return booking.customMenuName;
+                    return MENUS.find(m => m.id === mid)?.name || '';
+                }).filter(Boolean);
+                if (names.length > 0) return names.join(' ＋ ');
+            }
             if (booking.customMenuName) return booking.customMenuName;
             const found = MENUS.find(m => m.id === booking.menuId);
             return found ? found.name : 'フェイシャルメニュー';
+        }
+
+        function canEditBookingAsOwner() {
+            return state.appMode === 'owner' && !!(state.security && state.security.isUnlocked);
+        }
+
+        function computeEditedBookingTotals(bookingId) {
+            const b = (state.bookings || []).find(item => item.id === bookingId);
+            const selectedMenuIds = Array.from(document.querySelectorAll('.edit-booking-menu-chk:checked')).map(el => el.value);
+            const selectedAddonIds = Array.from(document.querySelectorAll('.edit-booking-addon-chk:checked')).map(el => el.value);
+            const isNew = !!document.getElementById('edit-booking-is-new')?.checked;
+
+            const basePriceInput = document.getElementById('edit-booking-base-price');
+            const customMenuName = (document.getElementById('edit-booking-custom-menu')?.value || '').trim();
+            const customMenuPrice = Math.max(0, Number(document.getElementById('edit-booking-custom-menu-price')?.value) || 0);
+            const customMenuDuration = Math.max(0, Number(document.getElementById('edit-booking-custom-menu-duration')?.value) || 0);
+            const extraFee = Math.max(0, Number(document.getElementById('edit-booking-extra-fee')?.value) || 0);
+            const discountAmount = Math.max(0, Number(document.getElementById('edit-booking-discount')?.value) || 0);
+
+            const menusSum = selectedMenuIds.reduce((sum, mid) => {
+                const m = MENUS.find(item => item.id === mid);
+                return sum + (m ? Number(m.price) || 0 : 0);
+            }, 0) + (customMenuName ? customMenuPrice : 0);
+
+            const addonsSum = selectedAddonIds.reduce((sum, aid) => {
+                const a = ADDONS.find(item => item.id === aid);
+                return sum + (a ? Number(a.price) || 0 : 0);
+            }, 0);
+
+            const basePrice = basePriceInput && basePriceInput.value !== ''
+                ? Math.max(0, Number(basePriceInput.value) || 0)
+                : menusSum;
+
+            const totalPrice = Math.max(0, basePrice + addonsSum + extraFee - discountAmount);
+
+            const menusMins = selectedMenuIds.reduce((sum, mid) => {
+                const m = MENUS.find(item => item.id === mid);
+                return sum + (m ? Number(m.duration) || 0 : 0);
+            }, 0) + (customMenuName ? customMenuDuration : 0);
+
+            const addonsMins = selectedAddonIds.reduce((sum, aid) => {
+                const a = ADDONS.find(item => item.id === aid);
+                return sum + (a ? Number(a.duration) || 0 : 0);
+            }, 0);
+
+            const newExtraMins = isNew ? SALON_INFO.newCustomerExtraMinutes : 0;
+            const fallbackMins = Number(b?.treatmentMinutes) || 60;
+            const treatmentMinutes = (menusMins + addonsMins + newExtraMins) > 0
+                ? (menusMins + addonsMins + newExtraMins)
+                : fallbackMins;
+
+            return {
+                selectedMenuIds,
+                selectedAddonIds,
+                isNew,
+                basePrice,
+                addonsSum,
+                extraFee,
+                discountAmount,
+                totalPrice,
+                treatmentMinutes
+            };
+        }
+
+        function refreshEditedBookingCalcUI(bookingId) {
+            const calc = computeEditedBookingTotals(bookingId);
+            const totalEl = document.getElementById('edit-booking-calc-total');
+            const durEl = document.getElementById('edit-booking-calc-duration');
+            if (totalEl) totalEl.textContent = `¥${calc.totalPrice.toLocaleString()}`;
+            if (durEl) durEl.textContent = `${calc.treatmentMinutes}分`;
+        }
+
+        function syncBookingBasePriceFromMenus(bookingId) {
+            const selectedMenuIds = Array.from(document.querySelectorAll('.edit-booking-menu-chk:checked')).map(el => el.value);
+            const customMenuName = (document.getElementById('edit-booking-custom-menu')?.value || '').trim();
+            const customMenuPrice = Math.max(0, Number(document.getElementById('edit-booking-custom-menu-price')?.value) || 0);
+            const sum = selectedMenuIds.reduce((acc, mid) => {
+                const m = MENUS.find(item => item.id === mid);
+                return acc + (m ? Number(m.price) || 0 : 0);
+            }, 0) + (customMenuName ? customMenuPrice : 0);
+
+            const baseInput = document.getElementById('edit-booking-base-price');
+            if (baseInput) baseInput.value = String(sum);
+            refreshEditedBookingCalcUI(bookingId);
         }
 
         function calculateFormTotals(formState) {
@@ -3157,24 +3248,254 @@
             const content = document.getElementById('booking-detail-content');
             if (!b || !content) return;
 
+            const isOwnerEditable = canEditBookingAsOwner();
             const endMins = timeToMinutes(b.startTime) + (Number(b.treatmentMinutes) || 60);
+
+            if (!isOwnerEditable) {
+                content.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-noa-ivory space-y-1">
+                        <div class="font-semibold text-sm text-noa-text">${escapeHtmlText(b.customerName)} 様</div>
+                        <div class="text-noa-muted">${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)}〜${minutesToTime(endMins)}</div>
+                        <div class="text-noa-text">メニュー：${escapeHtmlText(getBookingMenuName(b))}</div>
+                        <div class="font-semibold text-noa-goldDark">お会計：¥${Number(b.totalPrice || 0).toLocaleString()}</div>
+                    </div>
+                    <p class="text-[11px] text-noa-muted">※予約の編集・変更・キャンセル・削除はオーナー画面（認証解除後）のみ可能です。</p>
+                `;
+                openModal('modal-booking-detail');
+                return;
+            }
+
+            const currentMenuIds = Array.isArray(b.menuIds) && b.menuIds.length > 0
+                ? b.menuIds
+                : (b.menuId && b.menuId !== 'custom' ? [b.menuId] : []);
+            const currentAddonIds = Array.isArray(b.addonIds) ? b.addonIds : [];
+            const currentMenusSum = currentMenuIds.reduce((sum, mid) => {
+                const m = MENUS.find(item => item.id === mid);
+                return sum + (m ? Number(m.price) || 0 : 0);
+            }, 0) + (b.customMenuName ? (Number(b.customMenuPrice) || 0) : 0);
+            const currentAddonsSum = currentAddonIds.reduce((sum, aid) => {
+                const a = ADDONS.find(item => item.id === aid);
+                return sum + (a ? Number(a.price) || 0 : 0);
+            }, 0);
+            const currentExtraFee = Number(b.extraFee) || 0;
+            const currentDiscount = Number(b.discountAmount) || 0;
+            const inferredBasePrice = b.basePrice !== undefined
+                ? Number(b.basePrice) || 0
+                : Math.max(0, (Number(b.totalPrice) || 0) - currentAddonsSum - currentExtraFee + currentDiscount);
+
+            const menuCheckboxesHtml = MENUS.map(m => {
+                const checked = currentMenuIds.includes(m.id) ? 'checked' : '';
+                return `
+                    <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-noa-border/70 cursor-pointer">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" value="${escapeHtmlText(m.id)}" ${checked} onchange="syncBookingBasePriceFromMenus('${escapeHtmlText(b.id)}')" class="edit-booking-menu-chk accent-[#C5A880] w-4 h-4 rounded">
+                            <span class="text-noa-text font-medium truncate">${escapeHtmlText(m.name)}</span>
+                        </span>
+                        <span class="text-[11px] text-noa-goldDark font-semibold shrink-0">${Number(m.duration)}分 / ¥${Number(m.price).toLocaleString()}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const addonCheckboxesHtml = ADDONS.map(a => {
+                const checked = currentAddonIds.includes(a.id) ? 'checked' : '';
+                return `
+                    <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-noa-border/70 cursor-pointer">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" value="${escapeHtmlText(a.id)}" ${checked} onchange="refreshEditedBookingCalcUI('${escapeHtmlText(b.id)}')" class="edit-booking-addon-chk accent-[#C5A880] w-4 h-4 rounded">
+                            <span class="text-noa-text font-medium truncate">${escapeHtmlText(a.name)}</span>
+                        </span>
+                        <span class="text-[11px] text-noa-goldDark font-semibold shrink-0">+${Number(a.duration)}分 / +¥${Number(a.price).toLocaleString()}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const isCancelled = b.status === 'cancelled';
+
             content.innerHTML = `
-                <div class="p-3 rounded-2xl bg-noa-ivory space-y-1">
-                    <div class="font-semibold text-sm text-noa-text">${escapeHtmlText(b.customerName)} 様</div>
-                    <div class="text-noa-muted">${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)}〜${minutesToTime(endMins)}</div>
-                    <div class="text-noa-text">メニュー：${escapeHtmlText(getBookingMenuName(b))}</div>
-                    <div class="font-semibold text-noa-goldDark">お会計：¥${Number(b.totalPrice || 0).toLocaleString()}</div>
+                <div class="p-2.5 rounded-2xl bg-noa-ivory flex items-center justify-between">
+                    <div>
+                        <div class="font-semibold text-sm text-noa-text">${escapeHtmlText(b.customerName)} 様</div>
+                        <div class="text-[11px] text-noa-muted">現在：${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime)}〜${minutesToTime(endMins)}</div>
+                    </div>
+                    <span class="text-[10px] px-2.5 py-1 rounded-full font-semibold ${isCancelled ? 'bg-noa-rose/20 text-red-800' : 'bg-noa-goldLight text-noa-goldDark'}">
+                        ${isCancelled ? 'キャンセル済' : '予約確定'}
+                    </span>
                 </div>
-                <div class="grid grid-cols-1 gap-2">
-                    <button type="button" onclick="closeModal('modal-booking-detail'); openEmailPreviewModal(state.bookings.find(x=>x.id==='${escapeHtmlText(b.id)}'))" class="w-full py-2.5 rounded-xl bg-[#06C755] text-white font-medium">
+
+                <div class="p-3 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-2">
+                    <p class="font-semibold text-noa-text">① 予約日時・お客様情報・種別</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">予約日</label>
+                            <input type="date" id="edit-booking-date" value="${escapeHtmlText(b.date || '')}" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">開始時間</label>
+                            <input type="time" id="edit-booking-time" step="1800" value="${escapeHtmlText(b.startTime || '10:00')}" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">お名前</label>
+                            <input type="text" id="edit-booking-customer-name" value="${escapeHtmlText(b.customerName || '')}" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">連絡先</label>
+                            <input type="tel" id="edit-booking-customer-phone" value="${escapeHtmlText(b.customerPhone || '')}" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 text-[11px] text-noa-text pt-0.5 cursor-pointer">
+                        <input type="checkbox" id="edit-booking-is-new" ${b.isNew ? 'checked' : ''} onchange="refreshEditedBookingCalcUI('${escapeHtmlText(b.id)}')" class="accent-[#C5A880] w-4 h-4 rounded">
+                        <span>新規のお客様（所要時間＋30分）</span>
+                    </label>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-2">
+                    <p class="font-semibold text-noa-text">② 予約メニュー（追加・変更・削除）・オプション</p>
+                    <div class="space-y-1.5 max-h-36 overflow-y-auto">${menuCheckboxesHtml}</div>
+                    <div class="pt-1 space-y-1.5">
+                        <label class="block text-[10px] text-noa-muted">追加／自由入力メニュー名・時間・料金（任意）</label>
+                        <input type="text" id="edit-booking-custom-menu" value="${escapeHtmlText(b.customMenuName || '')}" oninput="syncBookingBasePriceFromMenus('${escapeHtmlText(b.id)}')" placeholder="例：特別ケア追加" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="edit-booking-custom-menu-duration" min="0" step="5" value="${Number(b.customMenuDuration) || 0}" oninput="refreshEditedBookingCalcUI('${escapeHtmlText(b.id)}')" placeholder="追加分(分)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                            <input type="number" id="edit-booking-custom-menu-price" min="0" step="100" value="${Number(b.customMenuPrice) || 0}" oninput="syncBookingBasePriceFromMenus('${escapeHtmlText(b.id)}')" placeholder="追加メニュー料金(円)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-1.5">
+                        <label class="block text-[10px] text-noa-muted">オプション</label>
+                        <div class="space-y-1.5">${addonCheckboxesHtml}</div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-noa-ivory/70 border border-noa-border/70 space-y-2">
+                    <p class="font-semibold text-noa-text">③ 料金調整（基本料金・追加料金・割引・自動計算）</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">施術基本料金(円)</label>
+                            <input type="number" id="edit-booking-base-price" min="0" step="100" value="${inferredBasePrice}" oninput="refreshEditedBookingCalcUI('${escapeHtmlText(b.id)}')" class="w-full px-2 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">追加料金(円)</label>
+                            <input type="number" id="edit-booking-extra-fee" min="0" step="100" value="${currentExtraFee}" oninput="refreshEditedBookingCalcUI('${escapeHtmlText(b.id)}')" class="w-full px-2 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-noa-muted mb-1">割引金額(円)</label>
+                            <input type="number" id="edit-booking-discount" min="0" step="100" value="${currentDiscount}" oninput="refreshEditedBookingCalcUI('${escapeHtmlText(b.id)}')" class="w-full px-2 py-1.5 rounded-xl bg-white border border-noa-border text-xs">
+                        </div>
+                    </div>
+                    <div class="pt-1.5 border-t border-noa-border/60 flex items-center justify-between">
+                        <span class="text-[11px] text-noa-muted">自動計算合計（所要：<span id="edit-booking-calc-duration">${Number(b.treatmentMinutes) || 60}分</span>）</span>
+                        <span id="edit-booking-calc-total" class="font-serif text-lg font-semibold text-noa-goldDark">¥${Number(b.totalPrice || 0).toLocaleString()}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 pt-1">
+                    <button type="button" onclick="saveEditedBooking('${escapeHtmlText(b.id)}')" class="w-full py-3 rounded-2xl bg-noa-gold hover:bg-noa-goldDark text-white font-semibold text-xs shadow-md active:scale-95">
+                        変更内容を保存する
+                    </button>
+                    <button type="button" onclick="closeModal('modal-booking-detail'); openEmailPreviewModal(state.bookings.find(x=>x.id==='${escapeHtmlText(b.id)}'))" class="w-full py-2.5 rounded-xl bg-[#06C755] text-white font-medium text-xs">
                         公式LINE案内文を作成・コピー
                     </button>
-                    <button type="button" onclick="cancelBooking('${escapeHtmlText(b.id)}')" class="w-full py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium">
-                        この予約をキャンセルする
-                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="cancelBooking('${escapeHtmlText(b.id)}')" class="w-full py-2.5 rounded-xl bg-noa-rose/20 text-red-800 font-medium text-xs">
+                            ${isCancelled ? '予約を確定に戻す' : '予約をキャンセル'}
+                        </button>
+                        <button type="button" onclick="deleteBookingPermanently('${escapeHtmlText(b.id)}')" class="w-full py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-medium text-xs">
+                            予約を削除する
+                        </button>
+                    </div>
                 </div>
             `;
             openModal('modal-booking-detail');
+            refreshEditedBookingCalcUI(b.id);
+        }
+
+        function saveEditedBooking(bookingId) {
+            if (!canEditBookingAsOwner()) {
+                showToast('オーナー画面での認証が必要です', 'error');
+                return;
+            }
+            const idx = (state.bookings || []).findIndex(item => item.id === bookingId);
+            if (idx < 0) return;
+            const current = state.bookings[idx];
+
+            const newDate = (document.getElementById('edit-booking-date')?.value || '').trim();
+            const newTime = (document.getElementById('edit-booking-time')?.value || '').trim();
+            const newCustomerName = (document.getElementById('edit-booking-customer-name')?.value || '').trim();
+            const newPhone = (document.getElementById('edit-booking-customer-phone')?.value || '').trim();
+            const customMenuName = (document.getElementById('edit-booking-custom-menu')?.value || '').trim();
+            const customMenuPrice = Math.max(0, Number(document.getElementById('edit-booking-custom-menu-price')?.value) || 0);
+            const customMenuDuration = Math.max(0, Number(document.getElementById('edit-booking-custom-menu-duration')?.value) || 0);
+
+            if (!newDate || !newTime) {
+                showToast('予約日と開始時間を入力してください', 'error');
+                return;
+            }
+            if (!newCustomerName) {
+                showToast('お名前を入力してください', 'error');
+                return;
+            }
+
+            const calc = computeEditedBookingTotals(bookingId);
+            const primaryMenuId = calc.selectedMenuIds[0] || (customMenuName ? 'custom' : (current.menuId || 'm1'));
+
+            state.bookings[idx] = {
+                ...current,
+                date: newDate,
+                startTime: newTime,
+                customerName: newCustomerName,
+                customerPhone: newPhone,
+                isNew: calc.isNew,
+                menuId: primaryMenuId,
+                menuIds: calc.selectedMenuIds,
+                customMenuName,
+                customMenuPrice,
+                customMenuDuration,
+                addonIds: calc.selectedAddonIds,
+                basePrice: calc.basePrice,
+                extraFee: calc.extraFee,
+                discountAmount: calc.discountAmount,
+                treatmentMinutes: calc.treatmentMinutes,
+                totalPrice: calc.totalPrice,
+                updatedAt: new Date().toISOString()
+            };
+
+            state.selectedDateStr = newDate;
+            closeModal('modal-booking-detail');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('予約内容を保存しました');
+        }
+
+        function cancelBooking(bookingId) {
+            if (!canEditBookingAsOwner()) {
+                showToast('オーナー画面での認証が必要です', 'error');
+                return;
+            }
+            const idx = (state.bookings || []).findIndex(b => b.id === bookingId);
+            if (idx < 0) return;
+            const nextStatus = state.bookings[idx].status === 'cancelled' ? 'confirmed' : 'cancelled';
+            state.bookings[idx] = {
+                ...state.bookings[idx],
+                status: nextStatus,
+                updatedAt: new Date().toISOString()
+            };
+            closeModal('modal-booking-detail');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast(nextStatus === 'cancelled' ? '予約をキャンセルしました' : '予約を確定状態に戻しました');
+        }
+
+        function deleteBookingPermanently(bookingId) {
+            if (!canEditBookingAsOwner()) {
+                showToast('オーナー画面での認証が必要です', 'error');
+                return;
+            }
+            state.bookings = (state.bookings || []).filter(b => b.id !== bookingId);
+            closeModal('modal-booking-detail');
+            persistAllData();
+            refreshAllRenderedViews();
+            showToast('予約を削除しました');
         }
 
         function cancelBooking(bookingId) {
@@ -3706,17 +4027,31 @@
 
             const editListEl = document.getElementById('booking-sales-edit-list');
             if (editListEl) {
-                editListEl.innerHTML = monthBookings.length === 0
+                const allMonthBookings = (state.bookings || []).filter(b => String(b.date || '').startsWith(monthVal));
+                editListEl.innerHTML = allMonthBookings.length === 0
                     ? `<p class="text-xs text-noa-muted">対象月の予約はありません</p>`
-                    : monthBookings.map(b => `
-                        <div class="flex items-center justify-between gap-2 text-xs bg-noa-ivory px-3 py-2 rounded-xl">
-                            <div class="min-w-0">
-                                <div class="font-medium text-noa-text truncate">${escapeHtmlText(b.date)} ${escapeHtmlText(b.customerName)}様</div>
-                                <div class="text-[10px] text-noa-muted">¥${Number(b.totalPrice || 0).toLocaleString()}</div>
+                    : allMonthBookings.map(b => {
+                        const isCancelledRow = b.status === 'cancelled';
+                        const menuLabel = getBookingMenuName(b) || 'その他';
+                        const discVal = Number(b.discountAmount) || 0;
+                        const extraVal = Number(b.extraFee) || 0;
+                        const subNote = [
+                            menuLabel,
+                            extraVal > 0 ? `追加+¥${extraVal.toLocaleString()}` : '',
+                            discVal > 0 ? `割引-¥${discVal.toLocaleString()}` : '',
+                            isCancelledRow ? 'キャンセル済（通常売上対象外）' : ''
+                        ].filter(Boolean).join(' / ');
+                        return `
+                            <div class="flex items-center justify-between gap-2 text-xs bg-noa-ivory px-3 py-2 rounded-xl border border-noa-border/50">
+                                <div class="min-w-0">
+                                    <div class="font-medium text-noa-text truncate">${escapeHtmlText(b.date)} ${escapeHtmlText(b.startTime || '')} ${escapeHtmlText(b.customerName)}様</div>
+                                    <div class="text-[10px] text-noa-muted truncate">${escapeHtmlText(subNote)}</div>
+                                    <div class="text-[11px] font-semibold ${isCancelledRow ? 'text-noa-muted line-through' : 'text-noa-goldDark'}">¥${Number(b.totalPrice || 0).toLocaleString()}</div>
+                                </div>
+                                <button type="button" onclick="openBookingDetailModal('${escapeHtmlText(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-noa-gold hover:text-white border border-noa-border text-[10px] font-semibold text-noa-goldDark transition-all shrink-0 active:scale-95">編集・調整</button>
                             </div>
-                            <button type="button" onclick="adjustBookingPrice('${escapeHtmlText(b.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-noa-border text-[10px] font-medium text-noa-goldDark shrink-0">-¥1,000調整</button>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('');
             }
         }
 
