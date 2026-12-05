@@ -678,6 +678,7 @@
                         </button>
                         <div id="cloud-sync-status-box" class="p-2.5 rounded-xl bg-white border border-noa-border/80 text-[10px] text-noa-muted space-y-0.5 font-mono">
                             <div>クラウド状態: <span id="cloud-sync-state-text" class="text-noa-text font-semibold">確認中...</span></div>
+                            <div>エラー詳細: <span id="cloud-sync-error-text" class="text-red-700 break-all">なし</span></div>
                             <div>予約: <span id="cloud-count-bookings">0</span>件 / 顧客: <span id="cloud-count-customers">0</span>名 / 口コミ: <span id="cloud-count-reviews">0</span>件</div>
                             <div>最終送信: <span id="cloud-last-synced-at">未送信</span></div>
                         </div>
@@ -1723,7 +1724,10 @@
         }
 
         async function saveAllDataToCloud() {
-            if (!supabaseClient) return;
+            if (!supabaseClient) {
+                updateCloudSyncStatusUI('端末保存のみ', '', 'クラウド未接続（端末内に保存済み）');
+                return;
+            }
             if (isCloudSyncing) {
                 pendingCloudSave = true;
                 return;
@@ -1743,16 +1747,20 @@
                         { onConflict: 'id' }
                     );
                 if (error) {
-                    updateCloudSyncStatusUI('送信エラー', error.message || '通信失敗');
+                    const reason = error.message || error.code || '通信失敗';
+                    updateCloudSyncStatusUI('端末保存のみ', '', reason);
+                    showToast(`クラウド送信失敗（端末保存は完了）: ${reason}`, 'error');
                     return;
                 }
                 const nowTime = new Date().toLocaleTimeString('ja-JP');
                 try {
                     localStorage.setItem('noa_salon_last_cloud_sync_time_v1', nowTime);
                 } catch (e) {}
-                updateCloudSyncStatusUI('同期済み', nowTime);
+                updateCloudSyncStatusUI('同期済み', nowTime, 'なし');
             } catch (e) {
-                updateCloudSyncStatusUI('送信エラー', e?.message || '通信例外');
+                const reason = e?.message || '通信例外';
+                updateCloudSyncStatusUI('端末保存のみ', '', reason);
+                showToast(`クラウド送信失敗（端末保存は完了）: ${reason}`, 'error');
             } finally {
                 isCloudSyncing = false;
                 if (pendingCloudSave) {
@@ -1762,30 +1770,49 @@
             }
         }
 
-        async function loadFromCloudAndRefreshUI() {
-            if (!supabaseClient) return;
-            try {
-                const { data, error } = await supabaseClient
-                    .from('salon_state')
-                    .select('payload, updated_at')
-                    .eq('id', SUPABASE_CONFIG.stateDocId)
-                    .maybeSingle();
+        function withCloudTimeout(promise, ms = 12000) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('通信タイムアウト（12秒）')), ms))
+            ]);
+        }
 
-                if (!error && data && data.payload && Object.keys(data.payload).length > 0) {
+        async function loadFromCloudAndRefreshUI() {
+            if (!supabaseClient) {
+                updateCloudSyncStatusUI('端末データ使用中', '', 'クラウド未接続');
+                return;
+            }
+            try {
+                const { data, error } = await withCloudTimeout(
+                    supabaseClient
+                        .from('salon_state')
+                        .select('payload, updated_at')
+                        .eq('id', SUPABASE_CONFIG.stateDocId)
+                        .maybeSingle()
+                );
+
+                if (error) {
+                    updateCloudSyncStatusUI('端末データ使用中', '', error.message || error.code || '読込失敗');
+                    return;
+                }
+
+                if (data && data.payload && Object.keys(data.payload).length > 0) {
                     const cloudUpdatedMs = Date.parse(data.payload.updatedAt || data.updated_at || '') || 0;
                     const localUpdatedMs = getLocalSnapshotTimestampMs();
 
                     if (localUpdatedMs > cloudUpdatedMs + 1000) {
-                        await saveAllDataToCloud();
+                        await withCloudTimeout(saveAllDataToCloud());
                     } else {
                         applyStatePayloadToApp(data.payload);
                         saveToLocalStorageOnly();
                         refreshAllRenderedViews();
                     }
-                } else if (!error && !data) {
-                    await saveAllDataToCloud();
+                } else if (!data) {
+                    await withCloudTimeout(saveAllDataToCloud());
                 }
-            } catch (e) {}
+            } catch (e) {
+                updateCloudSyncStatusUI('端末データ使用中', '', e?.message || '読込例外');
+            }
         }
 
         function getLocalSnapshotTimestampMs() {
@@ -1813,17 +1840,19 @@
             try {
                 localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
             } catch (e) {}
+            if (!supabaseClient) initSupabaseClient();
             await saveAllDataToCloud();
-            showToast('この端末の最新データをクラウドへ送信しました');
+            showToast('この端末のデータを保存しました（クラウド同期を実行）');
         }
 
         async function forcePullCloudToLocal() {
             if (!supabaseClient) initSupabaseClient();
             if (!supabaseClient) {
+                updateCloudSyncStatusUI('端末データ使用中', '', 'Supabaseクライアント初期化失敗');
                 showToast('クラウド接続を初期化できませんでした', 'error');
                 return;
             }
-            updateCloudSyncStatusUI('受信中...', '');
+            updateCloudSyncStatusUI('受信中...', '', 'なし');
             try {
                 const { data, error } = await supabaseClient
                     .from('salon_state')
@@ -1832,12 +1861,13 @@
                     .maybeSingle();
 
                 if (error) {
-                    updateCloudSyncStatusUI('受信エラー', error.message || '通信失敗');
-                    showToast('クラウドからの受信に失敗しました', 'error');
+                    const reason = error.message || error.code || '通信失敗';
+                    updateCloudSyncStatusUI('受信エラー', '', reason);
+                    showToast(`受信エラー: ${reason}`, 'error');
                     return;
                 }
                 if (!data || !data.payload) {
-                    updateCloudSyncStatusUI('データなし', '');
+                    updateCloudSyncStatusUI('データなし', '', 'salon_state に該当行がありません');
                     showToast('クラウドに保存されたデータが見つかりません', 'error');
                     return;
                 }
@@ -1848,22 +1878,25 @@
                 } catch (e) {}
                 refreshAllRenderedViews();
                 const pulledTime = new Date().toLocaleTimeString('ja-JP');
-                updateCloudSyncStatusUI('同期済み', pulledTime);
+                updateCloudSyncStatusUI('同期済み', pulledTime, 'なし');
                 showToast('クラウドの最新データをこの端末に反映しました');
             } catch (e) {
-                updateCloudSyncStatusUI('受信エラー', e?.message || '通信例外');
-                showToast('クラウド受信中にエラーが発生しました', 'error');
+                const reason = e?.message || '通信例外';
+                updateCloudSyncStatusUI('受信エラー', '', reason);
+                showToast(`受信エラー: ${reason}`, 'error');
             }
         }
 
-        function updateCloudSyncStatusUI(statusLabel, timeStr) {
+        function updateCloudSyncStatusUI(statusLabel, timeStr, errorDetail = null) {
             const stateEl = document.getElementById('cloud-sync-state-text');
+            const errEl = document.getElementById('cloud-sync-error-text');
             const bookingsEl = document.getElementById('cloud-count-bookings');
             const customersEl = document.getElementById('cloud-count-customers');
             const reviewsEl = document.getElementById('cloud-count-reviews');
             const timeEl = document.getElementById('cloud-last-synced-at');
 
             if (stateEl && statusLabel) stateEl.textContent = statusLabel;
+            if (errEl && errorDetail !== null) errEl.textContent = errorDetail || 'なし';
             if (bookingsEl) bookingsEl.textContent = String((state.bookings || []).length);
             if (customersEl) customersEl.textContent = String((state.customers || []).length);
             if (reviewsEl) reviewsEl.textContent = String((state.reviews || []).length);
