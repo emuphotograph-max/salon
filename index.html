@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
         tailwind.config = {
@@ -1404,6 +1406,29 @@
             informations: 'noa_salon_informations_v1'
         };
 
+        const SUPABASE_CONFIG = {
+            url: 'https://ozmuncloxfypummmycyi.supabase.co',
+            publishableKey: 'sb_publishable_YttG185AeV055qH8fcPhtA_Cskqjkw2',
+            stateDocId: 'private_salon_noa_main'
+        };
+
+        let supabaseClient = null;
+        let isCloudSyncing = false;
+        let pendingCloudSave = false;
+
+        function initSupabaseClient() {
+            try {
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(
+                        SUPABASE_CONFIG.url,
+                        SUPABASE_CONFIG.publishableKey
+                    );
+                }
+            } catch (e) {
+                supabaseClient = null;
+            }
+        }
+
         let state = {
             appMode: 'customer',
             ownerTab: 'calendar',
@@ -1607,9 +1632,66 @@
         const AUTO_LOCK_MS = 5 * 60 * 1000;
 
         /* ==========================================================================
-           データの保存・復元
+           データの保存・復元（ローカル＋Supabaseクラウド同期）
            ========================================================================== */
-        function persistAllData() {
+        function buildCloudStateSnapshot() {
+            return {
+                settings: state.settings,
+                lineTemplate: state.lineTemplate,
+                bookings: state.bookings,
+                customers: state.customers,
+                dayOverrides: state.dayOverrides,
+                ownerEvents: state.ownerEvents,
+                ownerPin: state.security.ownerPin,
+                menus: MENUS,
+                addons: ADDONS,
+                reviews: state.reviews,
+                informations: state.informations,
+                updatedAt: new Date().toISOString()
+            };
+        }
+
+        function applyStatePayloadToApp(payload) {
+            if (!payload || typeof payload !== 'object') return;
+
+            if (Array.isArray(payload.menus)) {
+                MENUS.length = 0;
+                payload.menus.forEach(m => MENUS.push(m));
+            }
+            if (Array.isArray(payload.addons)) {
+                ADDONS.length = 0;
+                payload.addons.forEach(a => ADDONS.push(a));
+            }
+            if (payload.settings && typeof payload.settings === 'object') {
+                state.settings = { ...state.settings, ...payload.settings };
+            }
+            if (payload.lineTemplate && typeof payload.lineTemplate === 'object') {
+                state.lineTemplate = { ...state.lineTemplate, ...payload.lineTemplate };
+            }
+            if (Array.isArray(payload.bookings)) {
+                state.bookings = payload.bookings;
+            }
+            if (Array.isArray(payload.customers)) {
+                state.customers = payload.customers;
+            }
+            if (payload.dayOverrides && typeof payload.dayOverrides === 'object') {
+                state.dayOverrides = payload.dayOverrides;
+            }
+            if (Array.isArray(payload.ownerEvents)) {
+                state.ownerEvents = payload.ownerEvents;
+            }
+            if (payload.ownerPin && /^\d{4}$/.test(payload.ownerPin)) {
+                state.security.ownerPin = payload.ownerPin;
+            }
+            if (Array.isArray(payload.reviews) && payload.reviews.length > 0) {
+                state.reviews = payload.reviews;
+            }
+            if (Array.isArray(payload.informations)) {
+                state.informations = payload.informations;
+            }
+        }
+
+        function saveToLocalStorageOnly() {
             try {
                 localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
                 localStorage.setItem(STORAGE_KEYS.lineTemplate, JSON.stringify(state.lineTemplate));
@@ -1623,6 +1705,154 @@
                 localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(state.reviews));
                 localStorage.setItem(STORAGE_KEYS.informations, JSON.stringify(state.informations));
             } catch (e) {}
+        }
+
+        async function syncBookingsTableToCloud() {
+            if (!supabaseClient) return;
+            try {
+                const rows = state.bookings.map(b => ({
+                    id: String(b.id),
+                    booking_date: String(b.date || ''),
+                    start_time: String(b.startTime || ''),
+                    treatment_minutes: Number(b.treatmentMinutes) || 60,
+                    prep_minutes: Number(b.prepMinutes ?? SALON_INFO.prepMinutes) || 30,
+                    status: String(b.status || 'confirmed'),
+                    payload: b
+                }));
+                if (rows.length > 0) {
+                    await supabaseClient
+                        .from('salon_bookings')
+                        .upsert(rows, { onConflict: 'id' });
+                }
+            } catch (e) {}
+        }
+
+        async function saveAllDataToCloud() {
+            if (!supabaseClient) return;
+            if (isCloudSyncing) {
+                pendingCloudSave = true;
+                return;
+            }
+            isCloudSyncing = true;
+            try {
+                const snapshot = buildCloudStateSnapshot();
+                await supabaseClient
+                    .from('salon_state')
+                    .upsert(
+                        {
+                            id: SUPABASE_CONFIG.stateDocId,
+                            payload: snapshot,
+                            updated_at: new Date().toISOString()
+                        },
+                        { onConflict: 'id' }
+                    );
+                await syncBookingsTableToCloud();
+            } catch (e) {
+            } finally {
+                isCloudSyncing = false;
+                if (pendingCloudSave) {
+                    pendingCloudSave = false;
+                    saveAllDataToCloud();
+                }
+            }
+        }
+
+        async function loadFromCloudAndRefreshUI() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('salon_state')
+                    .select('payload')
+                    .eq('id', SUPABASE_CONFIG.stateDocId)
+                    .maybeSingle();
+
+                if (!error && data && data.payload && Object.keys(data.payload).length > 0) {
+                    applyStatePayloadToApp(data.payload);
+                    saveToLocalStorageOnly();
+                    refreshAllRenderedViews();
+                } else if (!error && !data) {
+                    await saveAllDataToCloud();
+                }
+            } catch (e) {}
+        }
+
+        async function verifyRemoteBookingSlotAvailable(dateStr, startTime, treatmentMinutes, excludeId = null) {
+            if (!supabaseClient) return true;
+            try {
+                const { data, error } = await supabaseClient.rpc('check_booking_conflict', {
+                    p_date: dateStr,
+                    p_start_time: startTime,
+                    p_treatment_minutes: treatmentMinutes,
+                    p_prep_minutes: SALON_INFO.prepMinutes,
+                    p_exclude_id: excludeId
+                });
+                if (error) return true;
+                return data === false;
+            } catch (e) {
+                return true;
+            }
+        }
+
+        function subscribeCloudRealtime() {
+            if (!supabaseClient) return;
+            try {
+                supabaseClient
+                    .channel('noa-salon-state-sync')
+                    .on(
+                        'postgres_changes',
+                        {
+                            event: '*',
+                            schema: 'public',
+                            table: 'salon_state',
+                            filter: `id=eq.${SUPABASE_CONFIG.stateDocId}`
+                        },
+                        (payload) => {
+                            if (payload && payload.new && payload.new.payload) {
+                                applyStatePayloadToApp(payload.new.payload);
+                                saveToLocalStorageOnly();
+                                refreshAllRenderedViews();
+                            }
+                        }
+                    )
+                    .subscribe();
+            } catch (e) {}
+        }
+
+        function refreshAllRenderedViews() {
+            const lunchChk = document.getElementById('setting-lunch-enabled');
+            const lunchStart = document.getElementById('setting-lunch-start');
+            const lunchEnd = document.getElementById('setting-lunch-end');
+            const pinDisplay = document.getElementById('current-pin-display');
+
+            if (lunchChk) lunchChk.checked = !!state.settings.lunchEnabled;
+            if (lunchStart) lunchStart.value = state.settings.lunchStart || '12:00';
+            if (lunchEnd) lunchEnd.value = state.settings.lunchEnd || '13:00';
+            if (pinDisplay) pinDisplay.textContent = state.security.ownerPin;
+
+            syncHoursAndLineInputs();
+            renderMenuSelectors();
+            renderCustomMenuManager();
+            renderCustomAddonManager();
+            renderOwnerInformationManager();
+            renderCustomerInformationSection();
+            renderRepeatCustomerSelect();
+            renderReviewSection();
+            renderOwnerReviewManager();
+            updateAvailableTimeSlots('owner');
+            updateAvailableTimeSlots('customer');
+
+            if (state.appMode === 'owner' && state.security.isUnlocked) {
+                renderCalendar();
+                renderSelectedDayPanel();
+                renderCustomerList();
+                renderSalesDashboard();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function persistAllData() {
+            saveToLocalStorageOnly();
+            saveAllDataToCloud();
         }
 
         function loadPersistedSettings() {
@@ -2080,10 +2310,11 @@
         /* ==========================================================================
            UI初期化 & 画面切替
            ========================================================================== */
-        window.onload = function () {
+        window.onload = async function () {
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
+            initSupabaseClient();
             loadPersistedSettings();
 
             document.getElementById('book-date').value = state.selectedDateStr;
@@ -2098,6 +2329,9 @@
             renderReviewSection();
             renderOwnerReviewManager();
             setupSecurityListeners();
+
+            await loadFromCloudAndRefreshUI();
+            subscribeCloudRealtime();
         };
 
         /* ==========================================================================
@@ -3405,13 +3639,14 @@
         function selectTimeSlot(mode, timeStr) {
             if (mode === 'owner') {
                 state.ownerForm.selectedTime = timeStr;
+                updateAvailableTimeSlots('owner');
             } else {
                 state.custForm.selectedTime = timeStr;
+                updateAvailableTimeSlots('customer');
             }
-            updateAvailableTimeSlots(mode);
         }
 
-        function submitBooking(mode) {
+        async function submitBooking(mode) {
             const formState = mode === 'owner' ? state.ownerForm : state.custForm;
             const dateInputId = mode === 'owner' ? 'book-date' : 'cust-book-date';
             const dateStr = document.getElementById(dateInputId).value;
@@ -3423,6 +3658,14 @@
 
             if (mode === 'customer' && isCustomerBeforeBookingOpen(dateStr)) {
                 showToast('このお日にちはご予約開始前のため受付停止中です', 'error');
+                return;
+            }
+
+            const { menu, addons, treatmentMinutes, totalPrice } = calculateFormTotals(formState);
+            const isSlotStillFree = await verifyRemoteBookingSlotAvailable(dateStr, formState.selectedTime, treatmentMinutes, null);
+            if (!isSlotStillFree) {
+                await loadFromCloudAndRefreshUI();
+                showToast('申し訳ございません。タッチの差でその時間帯のご予約が埋まりました。別の時間をお選びください。', 'error');
                 return;
             }
 
@@ -3568,7 +3811,6 @@
                 }
             }
 
-            const { menu, addons, treatmentMinutes, totalPrice } = calculateFormTotals(formState);
             const isOwnerCustomBooking = mode === 'owner' && formState.useCustomMenu;
 
             const newBooking = {
