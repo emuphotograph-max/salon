@@ -485,7 +485,7 @@
                                 <i data-lucide="clock" class="w-3.5 h-3.5 text-noa-goldDark"></i>
                                 営業時間・最終スタート時刻・1日枠数の設定
                             </p>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-noa-border text-noa-goldDark font-mono">v2026.12.05-sync</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-noa-border text-noa-goldDark font-mono">JST 18:00締切 / 15日公開</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <div>
@@ -508,6 +508,9 @@
                         <button type="button" onclick="saveBusinessHoursSettings()" class="w-full py-2 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
                             営業時間・1日枠数を保存して予約枠に反映
                         </button>
+                        <div id="owner-release-period-info" class="p-2.5 rounded-xl bg-white border border-noa-border/70 text-[10px] text-noa-muted leading-relaxed">
+                            現在の予約公開期間・締切ルールを確認中...
+                        </div>
                     </div>
 
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
@@ -753,7 +756,7 @@
 
                 <div class="space-y-2">
                     <label class="text-xs font-semibold text-noa-text">STEP 4. ご希望の日時</label>
-                    <p class="text-[11px] text-noa-muted">※毎月15日に翌月分スケジュールをご案内しています</p>
+                    <p id="cust-release-period-note" class="text-[11px] text-noa-muted">※毎月15日 0:00（JST）に翌月末までの予約スケジュールを公開・更新しています（前日18:00締切）</p>
                     <input type="date" id="cust-book-date" onchange="updateAvailableTimeSlots('customer')" class="w-full px-3.5 py-2.5 rounded-xl bg-noa-ivory border border-noa-border text-sm focus:outline-none focus:border-noa-gold">
                     <div id="cust-date-alert" class="hidden text-xs p-3 rounded-xl bg-noa-rose/15 text-red-700"></div>
                     <div id="cust-booked-summary" class="hidden text-[11px] p-2.5 rounded-xl bg-noa-ivory border border-noa-border/70 text-noa-muted"></div>
@@ -1246,7 +1249,9 @@
             prepMinutes: 30,
             newCustomerExtraMinutes: 30,
             maxDailyBookings: 3,
-            releaseDayOfMonth: 15
+            releaseDayOfMonth: 15,
+            deadlineHourJst: 18,
+            deadlineMinuteJst: 0
         };
 
         const MENUS = [
@@ -1313,11 +1318,12 @@
             },
             {
                 num: '02',
-                question: 'キャンセルはいつまで可能ですか？',
+                question: '予約のキャンセルや変更はできますか？',
                 paragraphs: [
-                    '前日18時までのキャンセルは無料です。',
-                    'キャンセル・変更の際は、公式LINEよりご連絡ください。',
-                    '前日18時以降のキャンセルは、施術料金の100％を頂戴しております。'
+                    'ご予約のキャンセルは、前日の18時まで無料で承っております。',
+                    '前日18時以降のキャンセルにつきましては、施術料金の100％をキャンセル料として頂戴しております。',
+                    'ご予約日時の変更は可能です。変更をご希望の場合は、お早めに公式LINEよりご連絡ください。',
+                    '皆さまに気持ちよくご利用いただくため、ご理解とご協力をお願いいたします。'
                 ]
             },
             {
@@ -1347,7 +1353,8 @@
             menus: 'noa_salon_menus_v1',
             addons: 'noa_salon_addons_v1',
             reviews: 'noa_salon_reviews_v1',
-            informations: 'noa_salon_informations_v1'
+            informations: 'noa_salon_informations_v1',
+            publishedSchedule: 'noa_salon_published_schedule_v1'
         };
 
         const SUPABASE_CONFIG = {
@@ -1379,8 +1386,8 @@
             calendarView: 'month',
             customerBirthdayFilterOnly: false,
             currentDate: new Date(2026, 11, 1),
-            selectedDateStr: '2026-12-02',
-            modalTargetDateStr: '2026-12-02',
+            selectedDateStr: '2026-12-07',
+            modalTargetDateStr: '2026-12-07',
             selectedDayOverride: 'auto',
 
             ownerForm: {
@@ -1433,6 +1440,12 @@
                     memo: 'サロン宣材写真・モデル撮影'
                 }
             ],
+
+            publishedSchedule: {
+                releasedThroughDate: '',
+                lastAutoReleaseCycle: '',
+                openDates: []
+            },
 
             customers: [
                 {
@@ -1565,6 +1578,164 @@
         const AUTO_LOCK_MS = 5 * 60 * 1000;
 
         /* ==========================================================================
+           日本時間（JST）基準の予約公開期間・予約締切（前日18:00）ロジック
+           ========================================================================== */
+        function getJstNowParts(referenceDate = new Date()) {
+            const jstDate = new Date(referenceDate.getTime() + 9 * 60 * 60 * 1000);
+            return {
+                year: jstDate.getUTCFullYear(),
+                month: jstDate.getUTCMonth() + 1, // 1-12
+                day: jstDate.getUTCDate(),
+                hour: jstDate.getUTCHours(),
+                minute: jstDate.getUTCMinutes(),
+                second: jstDate.getUTCSeconds(),
+                dateStr: `${jstDate.getUTCFullYear()}-${String(jstDate.getUTCMonth() + 1).padStart(2, '0')}-${String(jstDate.getUTCDate()).padStart(2, '0')}`,
+                minutesOfDay: jstDate.getUTCHours() * 60 + jstDate.getUTCMinutes()
+            };
+        }
+
+        function getEndOfMonthDateStr(year, month1Based) {
+            const lastDay = new Date(Date.UTC(year, month1Based, 0)).getUTCDate();
+            return `${year}-${String(month1Based).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        }
+
+        function addDaysToDateStr(dateStr, deltaDays) {
+            const parts = parseDateStr(dateStr);
+            const utc = new Date(Date.UTC(parts.getFullYear(), parts.getMonth(), parts.getDate() + Number(deltaDays || 0)));
+            return `${utc.getUTCFullYear()}-${String(utc.getUTCMonth() + 1).padStart(2, '0')}-${String(utc.getUTCDate()).padStart(2, '0')}`;
+        }
+
+        function getReleaseScheduleInfo(referenceDate = new Date()) {
+            const jst = getJstNowParts(referenceDate);
+            const releaseDay = Number(SALON_INFO.releaseDayOfMonth || 15);
+
+            // 毎月15日 0:00 (JST) 以降は「翌月末」まで公開。
+            // 15日未満の場合は「当月末」までを基本公開期間とし、15日0:00に翌月末へ自動更新する。
+            let targetYear = jst.year;
+            let targetMonth = jst.month;
+            let cycleKey = `${jst.year}-${String(jst.month).padStart(2, '0')}-before15`;
+
+            if (jst.day >= releaseDay) {
+                const nextMonthDate = new Date(Date.UTC(jst.year, jst.month, 1)); // jst.month is 1-based -> next month
+                targetYear = nextMonthDate.getUTCFullYear();
+                targetMonth = nextMonthDate.getUTCMonth() + 1;
+                cycleKey = `${jst.year}-${String(jst.month).padStart(2, '0')}-after15`;
+            }
+
+            const releasedThroughDate = getEndOfMonthDateStr(targetYear, targetMonth);
+
+            // 次回の15日 0:00 (JST)
+            let nextReleaseYear = jst.year;
+            let nextReleaseMonth = jst.month;
+            if (jst.day >= releaseDay) {
+                const nm = new Date(Date.UTC(jst.year, jst.month, 1));
+                nextReleaseYear = nm.getUTCFullYear();
+                nextReleaseMonth = nm.getUTCMonth() + 1;
+            }
+            const nextReleaseDateStr = `${nextReleaseYear}-${String(nextReleaseMonth).padStart(2, '0')}-${String(releaseDay).padStart(2, '0')}`;
+
+            return {
+                jst,
+                releaseDay,
+                cycleKey,
+                releasedThroughDate,
+                nextReleaseDateStr
+            };
+        }
+
+        function syncMonthlyScheduleRelease(referenceDate = new Date()) {
+            const info = getReleaseScheduleInfo(referenceDate);
+            if (!state.publishedSchedule || typeof state.publishedSchedule !== 'object') {
+                state.publishedSchedule = { releasedThroughDate: '', lastAutoReleaseCycle: '', openDates: [] };
+            }
+            if (!Array.isArray(state.publishedSchedule.openDates)) {
+                state.publishedSchedule.openDates = [];
+            }
+
+            // 既存の予約情報・営業設定（dayOverrides / ownerEvents / settings）は一切変更・削除しない
+            const existingSet = new Set(state.publishedSchedule.openDates);
+            let cur = info.jst.dateStr;
+            const end = info.releasedThroughDate;
+            let guard = 0;
+            while (cur <= end && guard < 400) {
+                if (!existingSet.has(cur)) {
+                    existingSet.add(cur);
+                    state.publishedSchedule.openDates.push(cur);
+                }
+                cur = addDaysToDateStr(cur, 1);
+                guard += 1;
+            }
+            state.publishedSchedule.openDates.sort();
+
+            if (!state.publishedSchedule.releasedThroughDate || state.publishedSchedule.releasedThroughDate < info.releasedThroughDate) {
+                state.publishedSchedule.releasedThroughDate = info.releasedThroughDate;
+            }
+            state.publishedSchedule.lastAutoReleaseCycle = info.cycleKey;
+            return info;
+        }
+
+        function checkBookingAvailabilityByJstRules(dateStr, referenceDate = new Date()) {
+            const jst = getJstNowParts(referenceDate);
+            const releaseInfo = getReleaseScheduleInfo(referenceDate);
+            const deadlineMins = (Number(SALON_INFO.deadlineHourJst ?? 18) * 60) + Number(SALON_INFO.deadlineMinuteJst ?? 0); // 18:00 = 1080分
+
+            // 当日または過去日の予約は不可
+            if (dateStr <= jst.dateStr) {
+                return {
+                    allowed: false,
+                    reason: `当日・過去日のWEB予約受付は終了しています（予約締切は前日18:00まで・JST）`
+                };
+            }
+
+            // 翌日の予約は「前日 18:00 ちょうど」までは受付可能。「前日 18:00 を過ぎた場合（18:01以降）」は受付終了。
+            const tomorrowStr = addDaysToDateStr(jst.dateStr, 1);
+            if (dateStr === tomorrowStr && jst.minutesOfDay > deadlineMins) {
+                return {
+                    allowed: false,
+                    reason: `${dateStr}（翌日）の予約受付は締切時刻（前日18:00・JST）を過ぎたため終了しました`
+                };
+            }
+
+            // 公開期間チェック（毎月15日 0:00 JST に翌月末まで公開）
+            const effectiveThrough = (state.publishedSchedule && state.publishedSchedule.releasedThroughDate && state.publishedSchedule.releasedThroughDate > releaseInfo.releasedThroughDate)
+                ? state.publishedSchedule.releasedThroughDate
+                : releaseInfo.releasedThroughDate;
+
+            if (dateStr > effectiveThrough) {
+                return {
+                    allowed: false,
+                    reason: `${dateStr} はまだ予約スケジュール公開期間外です（現在 ${effectiveThrough} 分まで公開中／次回15日0:00 JSTに翌月末まで更新）`
+                };
+            }
+
+            return {
+                allowed: true,
+                reason: ''
+            };
+        }
+
+        function updateReleaseScheduleNotices() {
+            const info = getReleaseScheduleInfo(new Date());
+            const effectiveThrough = (state.publishedSchedule && state.publishedSchedule.releasedThroughDate && state.publishedSchedule.releasedThroughDate > info.releasedThroughDate)
+                ? state.publishedSchedule.releasedThroughDate
+                : info.releasedThroughDate;
+
+            const custNote = document.getElementById('cust-release-period-note');
+            if (custNote) {
+                custNote.textContent = `※予約締切：前日18:00まで（JST）／現在 ${effectiveThrough} 分まで公開中（毎月15日 0:00 JSTに翌月末まで自動更新）`;
+            }
+
+            const ownerInfo = document.getElementById('owner-release-period-info');
+            if (ownerInfo) {
+                ownerInfo.innerHTML = [
+                    `<div>・基準時刻：日本時間（JST／現在 ${escapeHtmlText(info.jst.dateStr)} ${String(info.jst.hour).padStart(2, '0')}:${String(info.jst.minute).padStart(2, '0')}）</div>`,
+                    `<div>・予約締切：前日 18:00 ちょうどまで受付可（18:00超で翌日受付終了）</div>`,
+                    `<div>・公開期間：<b>${escapeHtmlText(effectiveThrough)}</b> まで公開中（毎月15日 0:00 JSTに翌月末まで自動更新・既存予約は保持）</div>`
+                ].join('');
+            }
+        }
+
+        /* ==========================================================================
            通知・モーダル・画面モード制御
            ========================================================================== */
         function showToast(message, type = 'success') {
@@ -1673,6 +1844,7 @@
                 customers: state.customers,
                 dayOverrides: state.dayOverrides,
                 ownerEvents: state.ownerEvents,
+                publishedSchedule: state.publishedSchedule,
                 ownerPin: state.security.ownerPin,
                 menus: MENUS,
                 addons: ADDONS,
@@ -1702,9 +1874,19 @@
             if (Array.isArray(payload.customers)) state.customers = payload.customers;
             if (payload.dayOverrides && typeof payload.dayOverrides === 'object') state.dayOverrides = payload.dayOverrides;
             if (Array.isArray(payload.ownerEvents)) state.ownerEvents = payload.ownerEvents;
+            if (payload.publishedSchedule && typeof payload.publishedSchedule === 'object') {
+                state.publishedSchedule = {
+                    ...state.publishedSchedule,
+                    ...payload.publishedSchedule,
+                    openDates: Array.isArray(payload.publishedSchedule.openDates)
+                        ? payload.publishedSchedule.openDates
+                        : (state.publishedSchedule?.openDates || [])
+                };
+            }
             if (payload.ownerPin && /^\d{4}$/.test(payload.ownerPin)) state.security.ownerPin = payload.ownerPin;
             if (Array.isArray(payload.reviews) && payload.reviews.length > 0) state.reviews = payload.reviews;
             if (Array.isArray(payload.informations)) state.informations = payload.informations;
+            syncMonthlyScheduleRelease(new Date());
         }
 
         function saveToLocalStorageOnly() {
@@ -1715,6 +1897,7 @@
                 localStorage.setItem(STORAGE_KEYS.customers, JSON.stringify(state.customers));
                 localStorage.setItem(STORAGE_KEYS.dayOverrides, JSON.stringify(state.dayOverrides));
                 localStorage.setItem(STORAGE_KEYS.ownerEvents, JSON.stringify(state.ownerEvents));
+                localStorage.setItem(STORAGE_KEYS.publishedSchedule, JSON.stringify(state.publishedSchedule));
                 localStorage.setItem(STORAGE_KEYS.pin, state.security.ownerPin);
                 localStorage.setItem(STORAGE_KEYS.menus, JSON.stringify(MENUS));
                 localStorage.setItem(STORAGE_KEYS.addons, JSON.stringify(ADDONS));
@@ -1836,6 +2019,7 @@
         }
 
         async function forceSyncLocalToCloud() {
+            syncMonthlyScheduleRelease(new Date());
             saveToLocalStorageOnly();
             try {
                 localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
@@ -1938,13 +2122,13 @@
 
         function parseDateStr(dateStr) {
             const match = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            if (!match) return new Date(2026, 11, 2);
+            if (!match) return new Date(2026, 11, 7);
             return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
         }
 
         function formatDateStr(dateObj) {
             const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
-            if (Number.isNaN(d.getTime())) return '2026-12-02';
+            if (Number.isNaN(d.getTime())) return '2026-12-07';
             const y = d.getFullYear();
             const m = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
@@ -2029,13 +2213,20 @@
             return { menu, addons: selectedAddons, treatmentMinutes, totalPrice };
         }
 
-        function getAvailableSlotsForDate(dateStr, treatmentMinutes, excludeBookingId = null) {
+        function getAvailableSlotsForDate(dateStr, treatmentMinutes, excludeBookingId = null, enforceWindowRules = true) {
             const info = getDayStatus(dateStr);
             const maxDailyBookings = getActiveMaxDailyBookings();
             const activeBookings = info.bookings.filter(b => b.id !== excludeBookingId);
 
             if (!info.bookable || activeBookings.length >= maxDailyBookings) {
                 return [];
+            }
+
+            if (enforceWindowRules) {
+                const ruleCheck = checkBookingAvailabilityByJstRules(dateStr);
+                if (!ruleCheck.allowed) {
+                    return [];
+                }
             }
 
             const openMins = Number(state.settings?.openHour ?? SALON_INFO.openHour) * 60;
@@ -2597,7 +2788,7 @@
         }
 
         function goToToday() {
-            const todayStr = formatDateStr(new Date());
+            const todayStr = getJstNowParts(new Date()).dateStr;
             const d = parseDateStr(todayStr);
             state.currentDate = new Date(d.getFullYear(), d.getMonth(), 1);
             state.selectedDateStr = todayStr;
@@ -2682,7 +2873,7 @@
         function renderSelectedDayPanel() {
             const panel = document.getElementById('selected-day-panel');
             if (!panel) return;
-            const dateStr = state.selectedDateStr || '2026-12-02';
+            const dateStr = state.selectedDateStr || '2026-12-07';
             const info = getDayStatus(dateStr);
             const maxDaily = getActiveMaxDailyBookings();
 
@@ -2744,17 +2935,21 @@
             const slotsContainerId = isOwner ? 'owner-time-slots' : 'cust-time-slots';
             const alertId = isOwner ? 'date-status-alert' : 'cust-date-alert';
 
-            const dateStr = document.getElementById(dateInputId)?.value || state.selectedDateStr || '2026-12-02';
+            const dateStr = document.getElementById(dateInputId)?.value || state.selectedDateStr || '2026-12-07';
             const formState = isOwner ? state.ownerForm : state.custForm;
             const totals = calculateFormTotals(formState);
-            const slots = getAvailableSlotsForDate(dateStr, totals.treatmentMinutes);
+            const slots = getAvailableSlotsForDate(dateStr, totals.treatmentMinutes, null, !isOwner);
 
             const alertEl = document.getElementById(alertId);
             const container = document.getElementById(slotsContainerId);
             const info = getDayStatus(dateStr);
+            const ruleCheck = !isOwner ? checkBookingAvailabilityByJstRules(dateStr) : { allowed: true, reason: '' };
 
             if (alertEl) {
-                if (!info.bookable) {
+                if (!ruleCheck.allowed) {
+                    alertEl.textContent = ruleCheck.reason;
+                    alertEl.classList.remove('hidden');
+                } else if (!info.bookable) {
                     alertEl.textContent = info.reason || 'この日は予約受付対象外です';
                     alertEl.classList.remove('hidden');
                 } else if (slots.length === 0) {
@@ -2860,6 +3055,15 @@
             const formState = isOwner ? state.ownerForm : state.custForm;
             const dateStr = document.getElementById(isOwner ? 'book-date' : 'cust-book-date')?.value || state.selectedDateStr;
             const startTime = formState.selectedTime;
+
+            if (!isOwner && dateStr) {
+                const ruleCheck = checkBookingAvailabilityByJstRules(dateStr);
+                if (!ruleCheck.allowed) {
+                    showToast(ruleCheck.reason, 'error');
+                    updateAvailableTimeSlots('customer');
+                    return;
+                }
+            }
 
             if (!dateStr || !startTime) {
                 showToast('予約日と開始時間を選択してください', 'error');
@@ -3078,7 +3282,7 @@
         }
 
         function openBulkScheduleModal() {
-            const base = state.selectedDateStr || '2026-12-02';
+            const base = state.selectedDateStr || '2026-12-07';
             const sEl = document.getElementById('bulk-start-date');
             const eEl = document.getElementById('bulk-end-date');
             if (sEl) sEl.value = base;
@@ -3196,7 +3400,7 @@
 
         function resetBeforeAfterForm() {
             document.getElementById('karte-ba-edit-id').value = '';
-            document.getElementById('karte-ba-date').value = formatDateStr(new Date());
+            document.getElementById('karte-ba-date').value = getJstNowParts(new Date()).dateStr;
             document.getElementById('karte-ba-note').value = '';
             clearKartePhoto('before');
             clearKartePhoto('after');
@@ -3232,7 +3436,7 @@
             const custId = document.getElementById('karte-id')?.value;
             const cust = (state.customers || []).find(c => c.id === custId);
             if (!cust) return;
-            const date = document.getElementById('karte-ba-date')?.value || formatDateStr(new Date());
+            const date = document.getElementById('karte-ba-date')?.value || getJstNowParts(new Date()).dateStr;
             const beforePhoto = document.getElementById('karte-before-data')?.value || '';
             const afterPhoto = document.getElementById('karte-after-data')?.value || '';
             const note = (document.getElementById('karte-ba-note')?.value || '').trim();
@@ -3270,7 +3474,7 @@
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
-            document.getElementById('karte-first-visit').value = formatDateStr(new Date());
+            document.getElementById('karte-first-visit').value = getJstNowParts(new Date()).dateStr;
             document.getElementById('karte-visit-count').value = '1';
             document.getElementById('karte-delete-btn')?.classList.add('hidden');
             resetBeforeAfterForm();
@@ -3373,7 +3577,7 @@
             if (!listEl) return;
 
             const q = (document.getElementById('customer-search')?.value || '').trim().toLowerCase();
-            const currentMonth = new Date().getMonth() + 1;
+            const currentMonth = getJstNowParts(new Date()).month;
             const bdayCustomers = (state.customers || []).filter(c => {
                 if (!c.birthday) return false;
                 const m = Number(String(c.birthday).split('-')[1] || 0);
@@ -3606,6 +3810,8 @@
         }
 
         function refreshAllRenderedViews() {
+            syncMonthlyScheduleRelease(new Date());
+            updateReleaseScheduleNotices();
             renderMenuSelectors();
             renderCustomMenuManager();
             renderCustomAddonManager();
@@ -3653,7 +3859,7 @@
                 ageGroup,
                 rating,
                 comment,
-                createdAt: formatDateStr(new Date())
+                createdAt: getJstNowParts(new Date()).dateStr
             });
 
             document.getElementById('review-comment').value = '';
@@ -3879,6 +4085,13 @@
                     if (rawOverrides) state.dayOverrides = JSON.parse(rawOverrides);
                     const rawEvents = localStorage.getItem(STORAGE_KEYS.ownerEvents);
                     if (rawEvents) state.ownerEvents = JSON.parse(rawEvents);
+                    const rawPublished = localStorage.getItem(STORAGE_KEYS.publishedSchedule);
+                    if (rawPublished) {
+                        const parsedPub = JSON.parse(rawPublished);
+                        if (parsedPub && typeof parsedPub === 'object') {
+                            state.publishedSchedule = { ...state.publishedSchedule, ...parsedPub };
+                        }
+                    }
                     const rawReviews = localStorage.getItem(STORAGE_KEYS.reviews);
                     if (rawReviews) {
                         const parsedReviews = JSON.parse(rawReviews);
@@ -3887,6 +4100,9 @@
                     const rawInfo = localStorage.getItem(STORAGE_KEYS.informations);
                     if (rawInfo) state.informations = JSON.parse(rawInfo);
                 } catch (e) {}
+
+                const jstNow = getJstNowParts(new Date());
+                syncMonthlyScheduleRelease(new Date());
 
                 const pinDisp = document.getElementById('current-pin-display');
                 if (pinDisp) pinDisp.textContent = state.security.ownerPin;
@@ -3913,19 +4129,31 @@
 
                 syncLineTemplateInputs();
 
-                const defaultDate = state.selectedDateStr || '2026-12-02';
+                const defaultDate = addDaysToDateStr(jstNow.dateStr, 1);
+                state.selectedDateStr = defaultDate;
+                state.currentDate = new Date(jstNow.year, jstNow.month - 1, 1);
+
                 const bookDateEl = document.getElementById('book-date');
                 const custDateEl = document.getElementById('cust-book-date');
                 const monthPickerEl = document.getElementById('sales-month-picker');
                 if (bookDateEl) bookDateEl.value = defaultDate;
                 if (custDateEl) custDateEl.value = defaultDate;
-                if (monthPickerEl) monthPickerEl.value = defaultDate.slice(0, 7);
+                if (monthPickerEl) monthPickerEl.value = jstNow.dateStr.slice(0, 7);
 
                 setReviewRating(state.reviewForm.rating || 5);
                 applyAppModeUI();
                 refreshAllRenderedViews();
 
+                // 毎月15日 0:00 (JST) 到達時の自動更新と締切表示の定期チェック
                 setInterval(() => {
+                    const prevCycle = state.publishedSchedule?.lastAutoReleaseCycle || '';
+                    const info = syncMonthlyScheduleRelease(new Date());
+                    if (prevCycle !== info.cycleKey) {
+                        saveToLocalStorageOnly();
+                        saveAllDataToCloud();
+                    }
+                    updateReleaseScheduleNotices();
+                    updateAvailableTimeSlots('customer');
                     if (state.appMode === 'owner' && state.security.isUnlocked) {
                         if (Date.now() - state.security.lastActivityAt >= AUTO_LOCK_MS) {
                             lockOwnerMode();
@@ -3938,6 +4166,7 @@
                         state.security.isUnlocked = false;
                         showOwnerAuthOverlay();
                     } else if (!document.hidden) {
+                        syncMonthlyScheduleRelease(new Date());
                         loadFromCloudAndRefreshUI();
                     }
                 });
