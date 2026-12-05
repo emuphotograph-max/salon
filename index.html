@@ -482,11 +482,14 @@
 
                     <!-- 営業時間・最終スタート編集（オーナー管理画面） -->
                     <div class="bg-noa-ivory p-3.5 rounded-2xl border border-noa-border/70 space-y-2.5">
-                        <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
-                            <i data-lucide="clock" class="w-3.5 h-3.5 text-noa-goldDark"></i>
-                            営業時間・最終スタート時刻の設定
-                        </p>
-                        <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold text-noa-text flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-noa-goldDark"></i>
+                                営業時間・最終スタート時刻・1日枠数の設定
+                            </p>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-noa-border text-noa-goldDark font-mono">v2026.12.05-sync</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
                             <div>
                                 <label class="block text-[10px] text-noa-muted mb-1">営業開始</label>
                                 <input type="time" id="setting-open-time" value="10:00" class="w-full bg-white border border-noa-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-noa-gold">
@@ -499,9 +502,13 @@
                                 <label class="block text-[10px] text-noa-muted mb-1">最終スタート</label>
                                 <input type="time" id="setting-last-start-time" value="14:00" class="w-full bg-white border border-noa-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-noa-gold">
                             </div>
+                            <div>
+                                <label class="block text-[10px] text-noa-muted mb-1">1日の最大予約枠数</label>
+                                <input type="number" id="setting-max-daily-bookings" min="1" max="20" step="1" value="3" class="w-full bg-white border border-noa-border rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-noa-gold">
+                            </div>
                         </div>
                         <button type="button" onclick="saveBusinessHoursSettings()" class="w-full py-2 rounded-xl bg-noa-gold hover:bg-noa-goldDark text-white text-xs font-medium shadow-xs active:scale-95">
-                            営業時間を保存して予約枠に反映
+                            営業時間・1日枠数を保存して予約枠に反映
                         </button>
                     </div>
 
@@ -683,6 +690,14 @@
                         <div class="flex gap-2">
                             <input type="password" id="new-owner-pin-input" maxlength="4" pattern="\d{4}" placeholder="新しい4桁PIN" class="flex-1 text-xs bg-white border border-noa-border rounded-lg px-2.5 py-1.5">
                             <button type="button" onclick="updateOwnerPin()" class="px-3 py-1.5 rounded-lg bg-noa-gold text-white text-xs font-medium active:scale-95">PIN変更</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="forceSyncLocalToCloud()" class="py-2 rounded-xl bg-noa-goldLight/70 hover:bg-noa-gold hover:text-white text-noa-goldDark text-xs font-semibold transition-all active:scale-95">
+                                この端末のデータをクラウド送信
+                            </button>
+                            <button type="button" onclick="forceReloadWithoutCache()" class="py-2 rounded-xl bg-white border border-noa-gold/50 text-noa-goldDark text-xs font-semibold hover:bg-noa-goldLight/40 transition-all active:scale-95">
+                                最新版を再読み込み
+                            </button>
                         </div>
                         <button type="button" onclick="lockOwnerMode()" class="w-full py-2 rounded-xl bg-white border border-noa-border text-xs font-medium text-noa-text hover:border-noa-gold">
                             今すぐオーナー画面をロックする
@@ -1762,18 +1777,61 @@
             try {
                 const { data, error } = await supabaseClient
                     .from('salon_state')
-                    .select('payload')
+                    .select('payload, updated_at')
                     .eq('id', SUPABASE_CONFIG.stateDocId)
                     .maybeSingle();
 
                 if (!error && data && data.payload && Object.keys(data.payload).length > 0) {
-                    applyStatePayloadToApp(data.payload);
-                    saveToLocalStorageOnly();
-                    refreshAllRenderedViews();
+                    const cloudUpdatedMs = Date.parse(data.payload.updatedAt || data.updated_at || '') || 0;
+                    const localUpdatedMs = getLocalSnapshotTimestampMs();
+
+                    if (localUpdatedMs > cloudUpdatedMs + 1000) {
+                        await saveAllDataToCloud();
+                    } else {
+                        applyStatePayloadToApp(data.payload);
+                        saveToLocalStorageOnly();
+                        refreshAllRenderedViews();
+                    }
                 } else if (!error && !data) {
                     await saveAllDataToCloud();
                 }
             } catch (e) {}
+        }
+
+        function getLocalSnapshotTimestampMs() {
+            try {
+                const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
+                const rawBookings = localStorage.getItem(STORAGE_KEYS.bookings);
+                const rawCustomers = localStorage.getItem(STORAGE_KEYS.customers);
+                const rawInfo = localStorage.getItem(STORAGE_KEYS.informations);
+                const hasAnyLocalData = !!(rawSettings || rawBookings || rawCustomers || rawInfo);
+                if (!hasAnyLocalData) return 0;
+
+                const metaKey = 'noa_salon_last_local_update_ms_v1';
+                const savedMs = Number(localStorage.getItem(metaKey) || 0);
+                return Number.isNaN(savedMs) ? 0 : savedMs;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function forceReloadWithoutCache() {
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('v', String(Date.now()));
+                window.location.replace(url.toString());
+            } catch (e) {
+                window.location.reload();
+            }
+        }
+
+        async function forceSyncLocalToCloud() {
+            saveToLocalStorageOnly();
+            try {
+                localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
+            } catch (e) {}
+            await saveAllDataToCloud();
+            showToast('この端末の最新データをクラウドへ送信しました');
         }
 
         async function verifyRemoteBookingSlotAvailable(dateStr, startTime, treatmentMinutes, excludeId = null) {
@@ -1851,6 +1909,9 @@
         }
 
         function persistAllData() {
+            try {
+                localStorage.setItem('noa_salon_last_local_update_ms_v1', String(Date.now()));
+            } catch (e) {}
             saveToLocalStorageOnly();
             saveAllDataToCloud();
         }
@@ -2104,14 +2165,24 @@
             return SALON_INFO.lastStartMinutes;
         }
 
+        function getActiveMaxDailyBookings() {
+            const val = Number(state.settings.maxDailyBookings);
+            if (!Number.isNaN(val) && val >= 1) {
+                return Math.min(20, Math.round(val));
+            }
+            return SALON_INFO.maxDailyBookings;
+        }
+
         function syncHoursAndLineInputs() {
             const openEl = document.getElementById('setting-open-time');
             const closeEl = document.getElementById('setting-close-time');
             const lastStartEl = document.getElementById('setting-last-start-time');
+            const maxSlotsEl = document.getElementById('setting-max-daily-bookings');
 
             if (openEl) openEl.value = minutesToTime(getActiveOpenMinutes());
             if (closeEl) closeEl.value = minutesToTime(getActiveCloseMinutes());
             if (lastStartEl) lastStartEl.value = minutesToTime(getActiveLastStartMinutes());
+            if (maxSlotsEl) maxSlotsEl.value = getActiveMaxDailyBookings();
 
             const addrEl = document.getElementById('line-template-address');
             const mapEl = document.getElementById('line-template-map-url');
@@ -2128,9 +2199,14 @@
             const openVal = document.getElementById('setting-open-time')?.value || '';
             const closeVal = document.getElementById('setting-close-time')?.value || '';
             const lastStartVal = document.getElementById('setting-last-start-time')?.value || '';
+            const maxSlotsVal = Number(document.getElementById('setting-max-daily-bookings')?.value);
 
             if (!openVal || !closeVal || !lastStartVal) {
                 showToast('営業開始・営業終了・最終スタートを入力してください', 'error');
+                return;
+            }
+            if (Number.isNaN(maxSlotsVal) || maxSlotsVal < 1 || maxSlotsVal > 20) {
+                showToast('1日の最大予約枠数は1〜20の範囲で入力してください', 'error');
                 return;
             }
 
@@ -2147,17 +2223,20 @@
                 return;
             }
 
+            const maxDaily = Math.round(maxSlotsVal);
             state.settings.openMinutes = openMins;
             state.settings.closeMinutes = closeMins;
             state.settings.lastStartMinutes = lastStartMins;
             state.settings.openHour = openMins / 60;
             state.settings.closeHour = closeMins / 60;
+            state.settings.maxDailyBookings = maxDaily;
 
             persistAllData();
             updateAvailableTimeSlots('owner');
             updateAvailableTimeSlots('customer');
             renderCalendar();
-            showToast(`営業時間を ${openVal}〜${closeVal}（最終スタート ${lastStartVal}）に更新しました`);
+            renderSelectedDayPanel();
+            showToast(`営業時間を ${openVal}〜${closeVal}（最終 ${lastStartVal}・1日最大${maxDaily}枠）に更新しました`);
         }
 
         function saveLineTemplateSettings() {
@@ -2254,8 +2333,9 @@
             const dayInfo = getDayStatus(dateStr);
             if (!dayInfo.bookable) return [];
 
+            const maxDailyBookings = getActiveMaxDailyBookings();
             const activeBookings = dayInfo.bookings.filter(b => !excludeBookingId || b.id !== excludeBookingId);
-            if (activeBookings.length >= SALON_INFO.maxDailyBookings) {
+            if (activeBookings.length >= maxDailyBookings) {
                 return [];
             }
 
@@ -2913,7 +2993,7 @@
                         dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-noa-slate"></span>`;
                     } else if (info.status === 'booked') {
                         cellBg = 'bg-noa-goldLight/60 border-noa-gold text-noa-text font-semibold';
-                        dotHtml = `<span class="text-[9px] font-bold text-noa-goldDark">${info.bookings.length}/${SALON_INFO.maxDailyBookings}名</span>`;
+                        dotHtml = `<span class="text-[9px] font-bold text-noa-goldDark">${info.bookings.length}/${getActiveMaxDailyBookings()}名</span>`;
                     } else {
                         dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-noa-gold/50"></span>`;
                     }
@@ -2955,10 +3035,10 @@
 
                     const displayLabel = state.appMode === 'customer' && info.status === 'owner_event' ? '予約済み' : info.label;
                     const weekDetailText = info.bookings.length > 0
-                        ? info.bookings.map(b => `${b.startTime} ${b.customerName}様`).join(' / ') + ` (${info.bookings.length}/${SALON_INFO.maxDailyBookings}名)`
+                        ? info.bookings.map(b => `${b.startTime} ${b.customerName}様`).join(' / ') + ` (${info.bookings.length}/${getActiveMaxDailyBookings()}名)`
                         : (info.ownerEvents.length > 0
                             ? (state.appMode === 'customer' ? '予約枠表示' : info.ownerEvents.map(ev => ev.allDay ? `【${ev.category}】終日` : `【${ev.category}】${ev.start}〜${ev.end}`).join(' / '))
-                            : (info.reason || `30分刻み・1日最大${SALON_INFO.maxDailyBookings}名・施術後30分準備`));
+                            : (info.reason || `30分刻み・1日最大${getActiveMaxDailyBookings()}名・施術後30分準備`));
 
                     html += `
                         <div onclick="selectCalendarDate('${dStr}')" class="p-3 rounded-2xl border ${isSelected ? 'border-noa-gold bg-noa-goldLight/20' : 'border-noa-border/70 bg-white'} flex items-center justify-between cursor-pointer">
@@ -3037,6 +3117,7 @@
             const d = parseDateStr(state.selectedDateStr);
             const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
             const info = getDayStatus(state.selectedDateStr);
+            const maxDailyBookings = getActiveMaxDailyBookings();
             const isReleaseDay = d.getDate() === SALON_INFO.releaseDayOfMonth;
 
             let badgeClass = 'bg-noa-ivory text-noa-goldDark border border-noa-gold/40';
@@ -3048,7 +3129,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <span class="text-sm font-semibold text-noa-text">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${weekdays[d.getDay()]})</span>
-                        <span class="ml-2 text-[10px] px-2.5 py-0.5 rounded-full ${badgeClass} font-medium">${info.label}（${info.bookings.length}/${SALON_INFO.maxDailyBookings}名）</span>
+                        <span class="ml-2 text-[10px] px-2.5 py-0.5 rounded-full ${badgeClass} font-medium">${info.label}（${info.bookings.length}/${maxDailyBookings}名）</span>
                     </div>
                     <button type="button" onclick="openDayConfigModal()" class="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-xl bg-noa-ivory border border-noa-border text-noa-text hover:border-noa-gold active:scale-95">
                         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-noa-goldDark"></i>
@@ -3122,10 +3203,10 @@
                 });
                 html += `</div>`;
             } else if (info.bookable) {
-                html += `<p class="text-xs text-noa-muted py-2">この日のご予約はまだありません（30分刻み・1日最大${SALON_INFO.maxDailyBookings}名・施術後30分準備）。</p>`;
+                html += `<p class="text-xs text-noa-muted py-2">この日のご予約はまだありません（30分刻み・1日最大${maxDailyBookings}名・施術後30分準備）。</p>`;
             }
 
-            if (info.bookable && info.bookings.length < SALON_INFO.maxDailyBookings) {
+            if (info.bookable && info.bookings.length < maxDailyBookings) {
                 html += `
                     <button type="button" onclick="openOwnerBookingForDate('${state.selectedDateStr}')" class="w-full py-2.5 rounded-2xl bg-noa-goldLight/70 hover:bg-noa-gold hover:text-white text-noa-goldDark text-xs font-semibold transition-all flex items-center justify-center gap-1.5 active:scale-95">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -3589,7 +3670,7 @@
             }
 
             const dayInfo = getDayStatus(dateStr);
-            if (!dayInfo.bookable) {
+            if (dayInfo.bookings.length >= getActiveMaxDailyBookings()) {
                 alertEl.classList.remove('hidden');
                 alertEl.textContent = '予約受付終了しました。';
                 slotsContainer.innerHTML = '';
@@ -3670,7 +3751,7 @@
             }
 
             const dayInfo = getDayStatus(dateStr);
-            if (!dayInfo.bookable || dayInfo.bookings.length >= SALON_INFO.maxDailyBookings) {
+            if (!dayInfo.bookable || dayInfo.bookings.length >= getActiveMaxDailyBookings()) {
                 showToast('選択した日付は予約枠の上限に達しているか受付停止中です', 'error');
                 return;
             }
